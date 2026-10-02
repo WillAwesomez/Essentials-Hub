@@ -50,3 +50,13 @@ CREATE TABLE IF NOT EXISTS services (
         REFERENCES departments(department_id)
         ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS students (
+    student_id INT AUTO_INCREMENT,
+    academic_status VARCHAR(50),
+    major VARCHAR(100),
+    minor VARCHAR(100),
+    gpa DECIMAL(3, 2),
+
+    PRIMARY KEY (student_id)
+);
