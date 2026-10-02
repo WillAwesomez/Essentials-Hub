@@ -18,3 +18,22 @@ CREATE TABLE IF NOT EXISTS departments (
     UNIQUE (department_name)   
 );
 
+CREATE TABLE IF NOT EXISTS users (
+    user_id INT AUTO_INCREMENT,
+    first_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    position VARCHAR(100),
+    department_id INT,
+    access_role VARCHAR(50) NOT NULL,
+
+    PRIMARY KEY (user_id),
+    UNIQUE (email),
+
+    CONSTRAINT fk_users_department
+        FOREIGN KEY (department_id)
+        REFERENCES departments(department_id)
+        ON DELETE SET NULL
+);
+
