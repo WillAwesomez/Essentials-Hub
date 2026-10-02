@@ -37,3 +37,16 @@ CREATE TABLE IF NOT EXISTS users (
         ON DELETE SET NULL
 );
 
+CREATE TABLE IF NOT EXISTS services (
+    service_id INT AUTO_INCREMENT,
+    service_name VARCHAR(100) NOT NULL,
+    category VARCHAR(100),
+    department_id INT NOT NULL,
+
+    PRIMARY KEY (service_id),
+
+    CONSTRAINT fk_services_department
+        FOREIGN KEY (department_id)
+        REFERENCES departments(department_id)
+        ON DELETE CASCADE
+);
