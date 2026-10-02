@@ -60,3 +60,100 @@ CREATE TABLE IF NOT EXISTS students (
 
     PRIMARY KEY (student_id)
 );
+
+CREATE TABLE IF NOT EXISTS service_usage (
+    usage_id INT AUTO_INCREMENT,
+    usage_date DATE NOT NULL,
+    student_id INT NOT NULL,
+    service_id INT NOT NULL,
+
+    PRIMARY KEY (usage_id),
+
+    CONSTRAINT fk_service_usage_student
+        FOREIGN KEY (student_id)
+        REFERENCES students(student_id),
+
+    CONSTRAINT fk_service_usage_service
+        FOREIGN KEY (service_id)
+        REFERENCES services(service_id)
+);
+
+CREATE TABLE IF NOT EXISTS food_usage (
+    usage_id INT,
+    pounds_of_food DECIMAL(10, 2) NOT NULL,
+
+    PRIMARY KEY (usage_id),
+
+    CONSTRAINT fk_food_usage_service_usage
+        FOREIGN KEY (usage_id)
+        REFERENCES service_usage(usage_id)
+        ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS swipe_usage (
+    usage_id INT,
+    number_of_swipes INT NOT NULL,
+
+    PRIMARY KEY (usage_id),
+
+    CONSTRAINT fk_swipe_usage_service_usage
+        FOREIGN KEY (usage_id)
+        REFERENCES service_usage(usage_id)
+        ON DELETE CASCADE
+);
+
+
+CREATE TABLE IF NOT EXISTS workshop_usage (
+    usage_id INT,
+    workshop_name VARCHAR(100) NOT NULL,
+    length_of_workshop INT NOT NULL,
+
+    PRIMARY KEY (usage_id),
+
+    CONSTRAINT fk_workshop_usage_service_usage
+        FOREIGN KEY (usage_id)
+        REFERENCES service_usage(usage_id)
+        ON DELETE CASCADE
+);
+
+
+CREATE TABLE IF NOT EXISTS scholarship_usage (
+    usage_id INT,
+    scholarship_donor VARCHAR(100) NOT NULL,
+    value_of_scholarship DECIMAL(10, 2) NOT NULL,
+
+    PRIMARY KEY (usage_id),
+
+    CONSTRAINT fk_scholarship_usage_service_usage
+        FOREIGN KEY (usage_id)
+        REFERENCES service_usage(usage_id)
+        ON DELETE CASCADE
+);
+
+
+CREATE TABLE IF NOT EXISTS counseling_usage (
+    usage_id INT,
+    counselor_name VARCHAR(100) NOT NULL,
+    length_of_session INT NOT NULL,
+    session_topic VARCHAR(255) NOT NULL,
+
+    PRIMARY KEY (usage_id),
+
+    CONSTRAINT fk_counseling_usage_service_usage
+        FOREIGN KEY (usage_id)
+        REFERENCES service_usage(usage_id)
+        ON DELETE CASCADE
+);
+
+
+CREATE TABLE IF NOT EXISTS form_usage (
+    usage_id INT,
+    form_name VARCHAR(100) NOT NULL,
+
+    PRIMARY KEY (usage_id),
+
+    CONSTRAINT fk_form_usage_service_usage
+        FOREIGN KEY (usage_id)
+        REFERENCES service_usage(usage_id)
+        ON DELETE CASCADE
+);
