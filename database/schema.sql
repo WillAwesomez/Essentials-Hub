@@ -1,6 +1,6 @@
 -- Essentials Hub Database Schema
 -- CMSC 447 - Principles of Software Engineering
--- Section 3 Team 5
+-- Section 6 Team 5
 
 CREATE DATABASE IF NOT EXISTS essentials_hub;
 
