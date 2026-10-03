@@ -10,9 +10,6 @@ CREATE TABLE IF NOT EXISTS departments (
     department_id INT AUTO_INCREMENT,
     department_name VARCHAR(100) NOT NULL,
     location VARCHAR(255),
-    director VARCHAR(100),
-    coordinator VARCHAR(100),
-    assistant_director VARCHAR(100),
 
     PRIMARY KEY (department_id), 
     UNIQUE (department_name)   
@@ -106,7 +103,7 @@ CREATE TABLE IF NOT EXISTS swipe_usage (
 CREATE TABLE IF NOT EXISTS workshop_usage (
     usage_id INT,
     workshop_name VARCHAR(100) NOT NULL,
-    length_of_workshop INT NOT NULL,
+    workshop_length INT NOT NULL,
 
     PRIMARY KEY (usage_id),
 
@@ -120,7 +117,7 @@ CREATE TABLE IF NOT EXISTS workshop_usage (
 CREATE TABLE IF NOT EXISTS scholarship_usage (
     usage_id INT,
     scholarship_donor VARCHAR(100) NOT NULL,
-    value_of_scholarship DECIMAL(10, 2) NOT NULL,
+    scholarship_value DECIMAL(10, 2) NOT NULL,
 
     PRIMARY KEY (usage_id),
 
@@ -134,7 +131,7 @@ CREATE TABLE IF NOT EXISTS scholarship_usage (
 CREATE TABLE IF NOT EXISTS counseling_usage (
     usage_id INT,
     counselor_name VARCHAR(100) NOT NULL,
-    length_of_session INT NOT NULL,
+    session_length INT NOT NULL,
     session_topic VARCHAR(255) NOT NULL,
 
     PRIMARY KEY (usage_id),
