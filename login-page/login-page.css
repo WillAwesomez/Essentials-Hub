@@ -18,16 +18,15 @@ body {
 }
 
 .navbar {
-  background-color: #FEB516;
+  background-color: #FEB516; /* UMBC gold */
   height: 90px;
   display: flex;
   align-items: center;
-  padding: 0 28px;
 }
 
 .logo {
-  height: 110px;
-  width: auto;
+  height: 117px;
+  width: 117px;
   display: block;
 }
 
@@ -41,7 +40,7 @@ body {
 }
 
 .login-card {
-  background-color: #C0C0C0;
+  background-color: rgba(192,192,192, 0.5); /* UMBC gray */
   width: 100%;
   max-width: 355px;
   border-radius: 24px;
@@ -102,11 +101,11 @@ input[type="password"]:focus {
 }
 /* Adds a red border when an input field is invalid */
 input.invalid {
-  border-color: #C0392B;
+  border-color: #B10000; /* UMBC red */
 }
 
 .error-message {
-  color: #C0392B;
+  color: #B10000; 
   font-size: 14.5px;
   min-height: 20px;
   text-align: center;
@@ -124,21 +123,21 @@ input.invalid {
   font-weight: 600;
   cursor: pointer;
   margin-top: 8px;
-  transition: background-color 0.2s ease, transform 0.1s ease;
+  transition: background-color 0.2s ease, transform 0.1s ease; /* Makes changes to the button happen smoothly */
 }
-
+/* Changes sign-in button's color when hovered */
 .sign-in-btn:hover {
-  background-color: #222;
+  background-color: #FEB516; 
 }
-
+/* Enlarges sign-in button when pressed */
 .sign-in-btn:active {
-  transform: scale(0.97);
+  transform: scale(1.1);
 }
 
 .create-account {
   margin-top: 17px;
   font-size: 14px;
-  color: #007176;
+  color: #007176; /* UMBC dark teal */
   text-decoration: underline;
 }
 
