@@ -12,9 +12,11 @@ The website design is implemented using HTML, CSS, and JavaScript.
 - `README.md`: The document you're reading right now!
 
 ## How to Run
-1. In VSCode, switch to the branch: `git switch feature/login-page`
-2. Select Run -> Run Without Debugging.
-3. Choose what browser you want to use.
+1. Open VSCode and locate the Essentials-Hub directory.
+2. Fetch the newly added branch: `git fetch`
+3. Switch to the branch: `git switch feature/login-page`
+4. Select Run -> Run Without Debugging.
+5. Choose what browser you want to use.
 
 ## Current Functionality
 The login page currently includes:
