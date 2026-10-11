@@ -43,7 +43,7 @@ h3 {
 }
 
 .navbar a {
-    color: black;
+    color: #000;
     font-size: 20px;
     font-weight: bold;
     text-decoration: none;
@@ -54,7 +54,7 @@ h3 {
 
 /* Changes text's color when hovered */
 .navbar a:hover {
-    color: white;
+    color: #FFFFFF;
 }
 
 /* Circular user icon area */

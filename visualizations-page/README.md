@@ -1,5 +1,5 @@
 # Visualizations Page
-This directory contains the files for the login page of the Essentials Hub website.
+This directory contains the files for the visualizations page of the Essentials Hub website.
 
 The website design is implemented using HTML and CSS. For the page's current needs, JavaScript is not required to provide functionality.
 
