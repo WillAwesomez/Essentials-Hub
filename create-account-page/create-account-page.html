@@ -4,38 +4,38 @@
 
 <!DOCTYPE html>
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Create Account</title>
-  <link rel="stylesheet" href="create-account-page.css">
-</head>
-<body>
-  <header class="navbar">
-    <img class="logo" src="essentials_hub_logo.png"> <!-- logo -->
-  </header>
-  <main class="main"> <!-- create account form -->
-    <div class="login-card">
-      <div class="avatar">
-        <img class="avatar-img" src="profile_default.PNG"> <!-- profile image -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account</title>
+    <link rel="stylesheet" href="create-account-page.css">
+  </head>
+  <body>
+    <header class="navbar">
+      <img class="logo" src="essentials_hub_logo.png"> <!-- logo -->
+    </header>
+    <main class="main"> <!-- create account form -->
+      <div class="login-card">
+        <div class="avatar">
+          <img class="avatar-img" src="profile_default.PNG"> <!-- profile image -->
+        </div>
+
+        <p class="instructions">
+          Username must be your UMBC email.<br>
+          Password must be at least 8 <br> 
+          characters long and contain at least 
+          <br> one special character and number.
+        </p>
+
+        <form id="create-account-form" novalidate> <!-- collect username and password from the user -->
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" autocomplete="username">
+
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autocomplete="new-password">
+          <p class="error-message" id="error-message"></p>
+          <button type="submit" class="sign-in-btn">Create account</button>
+        </form>
       </div>
-
-      <p class="instructions">
-        Username must be your UMBC email.<br>
-        Password must be at least 8 <br> 
-        characters long and contain at least 
-        <br> one special character and number.
-      </p>
-
-      <form id="create-account-form" novalidate> <!-- collect username and password from the user -->
-        <label for="username">Username</label>
-        <input type="text" id="username" name="username" autocomplete="username">
-
-        <label for="password">Password</label>
-        <input type="password" id="password" name="password" autocomplete="new-password">
-        <p class="error-message" id="error-message"></p>
-        <button type="submit" class="sign-in-btn">Create account</button>
-      </form>
-    </div>
-  </main>
-  <script src="create-account-page.js"></script>
+    </main>
+    <script src="create-account-page.js"></script>
 </body>
 </html>
