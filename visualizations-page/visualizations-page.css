@@ -75,13 +75,13 @@ h3 {
   display: block;
 }
 
-/* Centers the main content */
-.main {
+/* Centers the first main content */
+.main-1 {
   flex: 1;
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  padding: 60px 20px;
+  padding-top: 60px;
 }
 
 /* Positions the insights section */
@@ -94,6 +94,7 @@ h3 {
   display: flex;
   flex-direction: row;
   align-items: center;
+  justify-content: center;
 }
 
 .insights-title {
@@ -116,6 +117,40 @@ h3 {
 
 .neg-percent {
   color: red;
+}
+
+/* Centers the second main content */
+.main-2 {
+  flex: 2;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 20px;
+}
+
+/* Positions the charts table */
+.charts-table {
+  width: 100%;
+  max-width: 1500px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.chart-title {
+  font-size: 20px;
+  font-weight: bold;
+  text-align: center;
+  padding-top: 50px;
+}
+
+.chart-img {
+  text-align: center;
+  padding-top: 10px;
+}
+
+.chart-img:hover {
+  opacity: 80%;
 }
 
 /* Hides broken image icons while src is still blank */

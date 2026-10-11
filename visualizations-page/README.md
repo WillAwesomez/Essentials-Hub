@@ -8,6 +8,7 @@ The website design is implemented using HTML and CSS. For the page's current nee
 - `visualizations-page.html`: The basic UI for the visualizations page
 - `logo.png`: The Essentials Hub logo (transparent background)
 - `profile_default.png`: The default profile image used for the user icon
+- `*.png`: Sample charts
 - `README.md`: The document you're reading right now!
 
 ## How to Run
