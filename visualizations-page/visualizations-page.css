@@ -1,159 +1,160 @@
-/* Essentials Hub Login Page */
+/* Essentials Hub Visualizations Page */
 /* CMSC 447 - Principles of Software Engineering */
 /* Section 6 Team 5 */
 
 /* Applies basic sizing and removes default spacing from all elements */
 * {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
-  background-color: #FFFFFF;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #FFFFFF;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
 h2 {
-  font-size: 20px;
-  font-weight: bold;
+    font-size: 20px;
+    font-weight: bold;
 }
 
 h3 {
-  font-size: 15px;
-  font-weight: normal;
+    font-size: 15px;
+    font-weight: normal;
 }
 
 .navbar {
-  background-color: #FEB516; /* UMBC gold */
-  height: 90px;
-  display: flex;
-  align-items: center;
-  overflow: hidden;
+    background-color: #FEB516; /* UMBC gold */
+    height: 90px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
 }
 
 .logo {
-  height: 117px;
-  width: 117px;
-  display: block;
-  margin-right: 550px;
+    height: 117px;
+    width: 117px;
+    display: block;
+    margin-right: 550px;
 }
 
 .navbar a {
-  color: black;
-  font-size: 20px;
-  font-weight: bold;
-  text-decoration: none;
-  text-align: center;
-  cursor: pointer;
-  padding: 30px;
+    color: black;
+    font-size: 20px;
+    font-weight: bold;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    padding: 30px;
 }
 
-/* Changes color when the cursor hovers over the text */
+/* Changes text's color when hovered */
 .navbar a:hover {
-  color: white;
+    color: white;
 }
 
 /* Circular user icon area */
 .avatar {
-  width: 65px;
-  height: 65px;
-  border-radius: 50%;
-  background-color: #FFFFFF;
-  overflow: hidden;
-  margin-left: 30px;
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background-color: #FFFFFF;
+    overflow: hidden;
+    margin-left: 30px;
 }
 
 /* Fills the profile image in circular avatar area */
 .avatar-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
 }
 
 /* Centers the first main content */
 .main-1 {
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding-top: 60px;
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 60px;
 }
 
 /* Positions the insights section */
 .insights-section {
-  background-color: rgba(192,192,192, 0.5); /* UMBC gray */
-  width: 100%;
-  max-width: 470px;
-  border-radius: 24px;
-  padding: 20px 30px;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
+    background-color: rgba(192,192,192, 0.5); /* UMBC gray */
+    width: 100%;
+    max-width: 470px;
+    border-radius: 24px;
+    padding: 20px 30px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
 }
 
 .insights-title {
-  line-height: 150%;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+    line-height: 150%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
 }
 
 .insights-details {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  margin-left: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    margin-left: 40px;
 }
 
 .pos-percent {
-  color: limegreen;
+    color: limegreen;
 }
 
 .neg-percent {
-  color: red;
+    color: red;
 }
 
 /* Centers the second main content */
 .main-2 {
-  flex: 2;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding: 20px;
+    flex: 2;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px;
 }
 
 /* Positions the charts table */
 .charts-table {
-  width: 100%;
-  max-width: 1500px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+    width: 100%;
+    max-width: 1500px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 .chart-title {
-  font-size: 20px;
-  font-weight: bold;
-  text-align: center;
-  padding-top: 50px;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+    padding-top: 50px;
 }
 
 .chart-img {
-  text-align: center;
-  padding-top: 10px;
+    text-align: center;
+    padding-top: 10px;
 }
 
+/* Changes chart's opacity when hovered */
 .chart-img:hover {
-  opacity: 80%;
+    opacity: 80%;
 }
 
 /* Hides broken image icons while src is still blank */
 img[src=""] {
-  visibility: hidden;
+    visibility: hidden;
 }

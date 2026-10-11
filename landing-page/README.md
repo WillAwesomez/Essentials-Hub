@@ -11,6 +11,8 @@ The website design is implemented using HTML and CSS. For the page's current nee
 - `README.md`: The document you're reading right now!
 
 ## How to Run
-1. In VSCode, switch to the branch: `git switch feature/landing-page`
-2. Select Run -> Run Without Debugging.
-3. Choose what browser you want to use. I would suggest using Chrome, if possible, since the page scrolls around weirdly on Edge (Edge's fault, not mine).
+1. Open VSCode and locate the Essentials-Hub directory.
+2. Fetch the newly added branch: `git fetch`
+3. Switch to the branch: `git switch feature/landing-page`
+4. Select Run -> Run Without Debugging.
+5. Choose what browser you want to use.

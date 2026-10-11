@@ -19,3 +19,4 @@ The website design is implemented using HTML and CSS. For the page's current nee
 5. Choose what browser you want to use.
 
 ## Current Functionality
+There is no functionality currently. The actual displaying of charts and data insights has not been implemented yet and will be added when the frontend is connected to the backend.
