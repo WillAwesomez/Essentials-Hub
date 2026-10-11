@@ -39,7 +39,7 @@ h3 {
     height: 117px;
     width: 117px;
     display: block;
-    margin-right: 550px;
+    margin-right: auto;
 }
 
 .navbar a {
@@ -65,6 +65,7 @@ h3 {
     background-color: #FFFFFF;
     overflow: hidden;
     margin-left: 30px;
+    margin-right: 20px;
 }
 
 /* Fills the profile image in circular avatar area */
