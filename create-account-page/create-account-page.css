@@ -4,150 +4,150 @@
 
 /* Applies basic sizing and removes default spacing from all elements */
 * {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
-  background-color: #FFFFFF;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #FFFFFF;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
 .navbar {
-  background-color: #FEB516; /* UMBC gold */
-  height: 90px;
-  display: flex;
-  align-items: center;
+    background-color: #FEB516; /* UMBC gold */
+    height: 90px;
+    display: flex;
+    align-items: center;
 }
 
 .logo {
-  height: 117px;
-  width: 117px;
-  display: block;
+    height: 117px;
+    width: 117px;
+    display: block;
 }
 
 /* Centers the card */
 .main {
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding: 60px 20px;
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 60px 20px;
 }
 
 .login-card {
-  background-color: rgba(192,192,192, 0.5); /* UMBC gray */
-  width: 100%;
-  max-width: 355px;
-  border-radius: 24px;
-  padding: 43px 27px 29px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+    background-color: rgba(192,192,192, 0.5); /* UMBC gray */
+    width: 100%;
+    max-width: 355px;
+    border-radius: 24px;
+    padding: 43px 27px 29px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 /* Circular user icon area */
 .avatar {
-  width: 152px;
-  height: 152px;
-  border-radius: 50%;
-  background-color: #FFFFFF;
-  overflow: hidden;
-  margin-bottom: 20px;
+    width: 152px;
+    height: 152px;
+    border-radius: 50%;
+    background-color: #FFFFFF;
+    overflow: hidden;
+    margin-bottom: 20px;
 }
 
 /* Fills the profile image in circular avatar area */
 .avatar-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
 }
 
 /* Requirements text under the avatar */
 .instructions {
-  font-size: 15px;
-  color: #000;
-  text-align: center;
-  line-height: 1.35;
-  margin-bottom: 25px;
+    font-size: 15px;
+    color: #000;
+    text-align: center;
+    line-height: 1.35;
+    margin-bottom: 25px;
 }
 
 /* Sets the form to fill the card and arrange its contents vertically */
 form {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
 }
 
 /* Styles the text labels above the input fields */
 label {
-  font-size: 15px;
-  color: #000;
-  margin-bottom: 5px;
+    font-size: 15px;
+    color: #000;
+    margin-bottom: 5px;
 }
 
 input[type="text"],
 input[type="password"] {
-  width: 100%;
-  height: 50px;
-  border: 2px solid transparent;
-  border-radius: 7px;
-  background-color: #FFFFFF;
-  padding: 0 14px;
-  font-size: 20px;
-  margin-bottom: 17px;
-  outline: none;
+    width: 100%;
+    height: 50px;
+    border: 2px solid transparent;
+    border-radius: 7px;
+    background-color: #FFFFFF;
+    padding: 0 14px;
+    font-size: 20px;
+    margin-bottom: 17px;
+    outline: none;
 }
 
 /* Adds a black border when an input field is selected */
 input[type="text"]:focus,
 input[type="password"]:focus {
-  border-color: #000;
+    border-color: #000;
 }
 
 /* Adds a red border when an input field is invalid */
 input.invalid {
-  border-color: #B10000; /* UMBC red */
+    border-color: #B10000; /* UMBC red */
 }
 
 .error-message {
-  color: #B10000;
-  font-size: 15px;
-  min-height: 20px;
-  text-align: center;
-  margin-bottom: 6px;
+    color: #B10000;
+    font-size: 15px;
+    min-height: 20px;
+    text-align: center;
+    margin-bottom: 6px;
 }
 
 .sign-in-btn {
-  align-self: center;
-  background-color: #000;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 999px;
-  padding: 16px 55px;
-  font-size: 20px;
-  font-weight: bold;
-  cursor: pointer;
-  margin-top: 8px;
-  transition: background-color 0.2s ease, transform 0.1s ease; /* Makes changes to the button happen smoothly */
+    align-self: center;
+    background-color: #000;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 999px;
+    padding: 16px 55px;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background-color 0.2s ease, transform 0.1s ease; /* Makes changes to the button happen smoothly */
 }
 
 /* Changes button's color when hovered */
 .sign-in-btn:hover {
-  background-color: #FEB516;
+    background-color: #FEB516;
 }
 
 /* Enlarges button when pressed */
 .sign-in-btn:active {
-  transform: scale(1.1);
+    transform: scale(1.1);
 }
 
 /* Hides broken image icons while src is still blank */
 img[src=""] {
-  visibility: hidden;
+    visibility: hidden;
 }
