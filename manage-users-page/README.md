@@ -16,6 +16,3 @@ The website design is implemented using HTML and CSS. For the page's current nee
 3. Switch to the branch: `git switch feature/manage-users-page`
 4. Select Run -> Run Without Debugging.
 5. Choose what browser you want to use.
-
-## Current Functionality
-There is no functionality currently. The actual displaying of charts and data insights has not been implemented yet and will be added when the frontend is connected to the backend.
