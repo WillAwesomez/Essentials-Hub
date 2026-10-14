@@ -1,0 +1,68 @@
+<!-- Essentials Hub Filter Page -->
+<!-- CMSC 447 - Principles of Software Engineering -->
+<!-- Section 6 Team 5 -->
+
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Visualizations Page</title>
+        <link rel="stylesheet" href="filter-page.css">
+    </head>
+    <body>
+        <!-- navigation bar -->
+        <header class="navbar">
+            <img class="logo" src="logo.png"> <!-- logo -->
+            <a href="../visualizations-page/visualizations-page.html">Home</a>
+            <a href="#">Filter Data</a>
+            <a href="../upload-page/upload-page.html">Upload Data</a>
+            <a href="../management-page/management-page.html">Manage Users</a>
+            <div class="avatar">
+                <img class="avatar-img" src="profile_default.PNG"> <!-- profile image -->
+            </div>
+        </header>
+        
+        <!-- filtering options -->
+        <main class="main-1">
+            <div class="filter-row">
+                <div class="filter-option"> <!-- chart selection -->
+                    <button onclick="selectChart()" id="chart-button" class="drop-button">
+                        Select chart
+                        <span class="triangle"></span>
+                    </button>
+                    <div id="chart-option" class="drop-option">
+                        <a href="#">Chart - Counseling Topics</a>                       
+                        <a href="#">Chart - Form Submissions</a>
+                        <a href="#">Chart - Pounds of Food Distributed</a>
+                        <a href="#">Chart - Scholarship Funding</a>
+                        <a href="#">Chart - Top Three Services</a>
+                        <a href="#">Chart - Total Service Usage</a>
+                    </div>
+                </div>
+                <div class="filter-option"> <!-- date-range selection -->
+                    <button onclick="selectDateRange()" id="date-range-button" class="drop-button">
+                        Select date range
+                        <span class="triangle"></span>
+                    </button>
+                    <div id="date-range-option" class="drop-option">
+                        <a href="#">Last 1 week</a>
+                        <a href="#">Last 30 days</a>
+                        <a href="#">Last 6 months</a>
+                        <a href="#">Last 1 year</a>
+                        <a href="#">Last 5 years</a>
+                    </div>
+                </div>
+                <div class="filter-option"> <!-- apply-filters button -->
+                    <a class="apply-button" href="#">Apply Filters</a>
+                </div>
+            </div>
+        </main>
+
+        <!-- chart and table section -->
+        <main class="main-2">
+            <img src="filtered-forms-chart.png" class="data-img" width="1000">
+            <img src="filtered-forms-table.png" class="data-img" width="1000">
+        </main>
+        <script src="filter-page.js"></script>
+    </body>
+</html>
