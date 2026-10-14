@@ -17,16 +17,6 @@ body {
     flex-direction: column;
 }
 
-h2 {
-    font-size: 20px;
-    font-weight: bold;
-}
-
-h3 {
-    font-size: 15px;
-    font-weight: normal;
-}
-
 .navbar {
     background-color: #FEB516; /* UMBC gold */
     height: 90px;
@@ -83,6 +73,7 @@ h3 {
     justify-content: center;
     align-items: flex-start;
     padding-top: 60px;
+    padding-bottom: 30px;
 }
 
 .add-button {
@@ -128,10 +119,22 @@ table {
     background-color: rgba(192,192,192, 0.5); /* UMBC gray */
     width: auto;
     max-width: 1500px;
-    border-radius: 10px;
+    border-collapse: collapse;
     display: flex;
     flex-direction: column;
     align-items: center;
+}
+
+.table-header {
+    background-color: #FEB516; /* UMBC gold */
+    border-radius: 20px;
+}
+
+th {
+    font-size: 15px;
+    font-weight: 800;
+    text-align: left;
+    padding: 15px 20px;
 }
 
 td {
