@@ -88,7 +88,7 @@ h3 {
 /* Positions the filtering-options row */
 .filter-row {
     width: 100%;
-    max-width: 1000px;
+    max-width: 2000px;
     display: flex;
     flex-direction: row;
     align-items: flex-start;
@@ -116,6 +116,16 @@ h3 {
     background-color: #C0C0C0; /* UMBC gray */
 }
 
+.drop-button span.selected {
+    color: #FEB516; /* UMBC gold */
+}
+
+.calendar-icon {
+    color: #FFFFFF;
+    margin-left: 5px;
+    margin-right: auto;
+}
+
 .triangle {
     width: 0;
     height: 0;
@@ -124,15 +134,34 @@ h3 {
     border-top: 10px solid #FFFFFF;
     margin-left: auto;
     margin-right: 5px;
+    transition: transform 0.2s;
+}
+
+.drop-button.open .triangle {
+    transform: rotate(180deg);
+}
+
+/* Positions the date-range options, both dropdown and calendar select */
+.drop-calendar-options {
+    display: flex;
+    flex-direction: row;
 }
 
 .drop-option {
-    display: none;
-    background-color: rgba(192,192,192, 0.25); /* UMBC gray */;
-    z-index: 1; /* Positions the dropdown options in front of other objects */
+    background-color: rgba(192,192,192, 0.25); /* UMBC gray */
+    opacity: 0;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
 }
 
-.drop-option a {
+.drop-option.open {
+    opacity: 1;
+    cursor: pointer;
+    pointer-events: all;
+}
+
+.drop-option li {
     color: #000;
     font-size: 15px;
     padding: 10px;
@@ -141,10 +170,76 @@ h3 {
     flex-direction: column;
 }
 
-.drop-option a:hover {
-    background-color: #FEB516; /* UMBC gold */;
+.drop-option li:hover {
+    background-color: #FEB516; /* UMBC gold */
 }
 
+/* Displays the calendar */
+.calendar {
+    background-color: rgba(192,192,192, 0.25); /* UMBC gray */
+    min-width: 500px;
+    opacity: 0;
+    pointer-events: none;
+    padding: 20px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.calendar.open {
+    opacity: 1;
+    cursor: pointer;
+    pointer-events: all;
+}
+
+/* Positions the two-month layout on the calendar */
+.months-display {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    gap: 0 15px;
+}
+
+.month {
+    background-color: #FFFFFF;
+    min-width: 0;
+    padding: 10px;
+}
+
+.month-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.month-name {    
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.nav-spacer {
+    width: 25px;
+}
+
+.nav-button {
+    background-color: rgba(192,192,192, 0.25); /* UMBC gray */
+    width: 20px;
+    height: 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nav-button:hover {
+    background-color: #C0C0C0; /* UMBC gray */
+    color: #FFFFFF;
+}
+
+/* Displays the apply-filters button */
 .apply-button {
     background-color: #000;
     padding: 10px 30px;

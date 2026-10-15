@@ -2,71 +2,43 @@
 // CMSC 447 - Principles of Software Engineering
 // Section 6 Team 5
 
-// Gets the filtering options, input fields, and error messages from the HTML
-const table = document.getElementById("filter-table");
-const errorMessage = document.getElementById("error-message");
+// Get today's date
+const today = new Date();
+today.setHours(0,0,0,0);
+let currentYear = today.getFullYear(); // get the year
+let currentMonth = today.getMonth(); // get the month
 
-// Show the chart dropdown menu when the user clicks it
-function selectChart() {
-    let chartDropdown = document.getElementById("chart-option");
-    if (chartDropdown.style.display == "block") {
-        chartDropdown.style.display = "none";
-    } else {
-        chartDropdown.style.display = "block";
-    }
+let start = null;
+let end = null;
+let hovering = null;
+let isOpen = false;
+
+// Get information from the HTML
+const chartTrigger = document.getElementById("chart-button");
+const calendarTrigger = document.getElementById("date-range-button");
+const chartOption = document.getElementById("chart-option");
+const dateRangeOption = document.getElementById("date-range-option");
+const calendar = document.getElementById("calendar");
+const monthFirst = document.getElementById("month-name-1");
+const monthSecond = document.getElementById("month-name-2");
+const daysFirst = document.getElementById("days-1");
+const daysSecond = document.getElementById("days-2");
+
+// Opens the calendar dropdown
+function open() {
+    isOpen = true;
+    calendar.classList.add("open");
+    dateRangeOption.classList.add("open");
+    calendarTrigger.classList.add("open");
 }
 
-// Show the date-range dropdown menu when the user clicks it
-function selectDateRange() {
-    let dateRangeDropdown = document.getElementById("date-range-option");
-    if (dateRangeDropdown.style.display == "block") {
-        dateRangeDropdown.style.display = "none";
-    } else {
-        dateRangeDropdown.style.display = "block";
-    }
+// Closes the calendar dropdown
+function close() {
+    isOpen = false;
+    calendar.classList.remove("open");
+    dateRangeOption.classList.remove("open");
+    calendarTrigger.classList.remove("open");
+    hovering = null;
 }
 
-// Re-checks a flagged field as the user types and clears its error once it's valid
-function recheck(input, isValid) {
-    if (!input.classList.contains("invalid")) return;
-
-    if (isValid()) {
-        input.classList.remove("invalid");
-    }
-
-    // Remove the message once neither field is flagged anymore
-    if (!username.classList.contains("invalid") && !password.classList.contains("invalid")) {
-        errorMessage.textContent = "";
-    }
-}
-
-// Checks the username and password again whenever the user types
-username.addEventListener("input", () => recheck(username, isUsernameValid));
-password.addEventListener("input", () => recheck(password, isPasswordValid));
-
-form.addEventListener("submit", function (e) {
-    e.preventDefault();
-
-    // Reset previous errors
-    username.classList.remove("invalid");
-    password.classList.remove("invalid");
-    errorMessage.textContent = "";
-
-    let hasError = false;
-
-    if (!isUsernameValid()) {
-        username.classList.add("invalid"); // Adds the CSS class that highlights the field
-        hasError = true;
-    }
-
-    if (!isPasswordValid()) {
-        password.classList.add("invalid");
-        hasError = true;
-    }
-
-    // Error Message
-    if (hasError) {
-        errorMessage.textContent = "Invalid credentials; please try again";
-        return;
-    }
-});
+calendarTrigger.addEventListener("click", ()=>{isOpen ? close() : open()});
