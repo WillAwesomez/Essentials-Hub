@@ -2,43 +2,240 @@
 // CMSC 447 - Principles of Software Engineering
 // Section 6 Team 5
 
-// Get today's date
-const today = new Date();
-today.setHours(0,0,0,0);
-let currentYear = today.getFullYear(); // get the year
-let currentMonth = today.getMonth(); // get the month
-
-let start = null;
-let end = null;
-let hovering = null;
-let isOpen = false;
+// ----- CHART SELECT -----
 
 // Get information from the HTML
 const chartTrigger = document.getElementById("chart-button");
-const calendarTrigger = document.getElementById("date-range-button");
 const chartOption = document.getElementById("chart-option");
+const chartDisplay = document.getElementById("chart-display");
+let isChartOpen = false; // is the chart dropdown open?
+
+// Opens the chart dropdown
+function openChart() {
+    isChartOpen = true;
+    chartOption.classList.add("open");
+    chartTrigger.classList.add("open");
+}
+
+// Closes the chart dropdown
+function closeChart() {
+    isChartOpen = false;
+    chartOption.classList.remove("open");
+    chartTrigger.classList.remove("open");
+}
+
+// Switches between opening and closing the chart dropdown on click
+chartTrigger.addEventListener("click", () => {isChartOpen ? closeChart() : openChart()});
+
+// Updates the chart-button display with the chart selected
+function updateChartButton(chartTitle) {
+    chartDisplay.textContent = chartTitle;
+}
+
+
+// ----- CALENDAR SELECT -----
+
+// Get information from the HTML
+const calendarWrap = document.getElementById("calendar-wrap");
+const calendarTrigger = document.getElementById("date-range-button");
 const dateRangeOption = document.getElementById("date-range-option");
+const dateRangeDisplay = document.getElementById("date-range-display");
 const calendar = document.getElementById("calendar");
 const monthFirst = document.getElementById("month-name-1");
 const monthSecond = document.getElementById("month-name-2");
 const daysFirst = document.getElementById("days-1");
 const daysSecond = document.getElementById("days-2");
 
+// Get today's date
+const today = new Date();
+today.setHours(0,0,0,0);
+let currentYear = today.getFullYear(); // get the current year
+let currentMonth = today.getMonth(); // get the current month
+let start = null; // the start of the selected date range
+let end = null; // the end of the selected date range
+let hovering = null; // a date hovered
+let isCalendarOpen = false; // is the calender dropdown open?
+
 // Opens the calendar dropdown
-function open() {
-    isOpen = true;
+function openCalendar() {
+    isCalendarOpen = true;
     calendar.classList.add("open");
     dateRangeOption.classList.add("open");
     calendarTrigger.classList.add("open");
+    render();
 }
 
 // Closes the calendar dropdown
-function close() {
-    isOpen = false;
+function closeCalendar() {
+    isCalendarOpen = false;
     calendar.classList.remove("open");
     dateRangeOption.classList.remove("open");
     calendarTrigger.classList.remove("open");
     hovering = null;
 }
 
-calendarTrigger.addEventListener("click", ()=>{isOpen ? close() : open()});
+// Switches between opening and closing the calendar dropdown on click
+calendarTrigger.addEventListener("click", () => {isCalendarOpen ? closeCalendar() : openCalendar()});
+
+// Navigates to the previous month
+document.getElementById("prev-button").addEventListener("click", () => {
+    currentMonth--;
+    if (currentMonth < 0) { currentMonth = 11; currentYear--; } // wrap around to previous year
+    render();
+});
+
+// Navigates to the next month
+document.getElementById("next-button").addEventListener("click", () => {
+    currentMonth++;
+    if (currentMonth > 11) { currentMonth = 0; currentYear++; } // wrap around to next year
+    render();
+});
+
+// Selects a date
+function pick(date) {
+    if (!start || (start && end)) { // selects a new start date
+        start = new Date(date);
+        end = null;
+    } else {
+        // Swaps the days if the second date selected is before the first
+        if (date < start) {
+            end = new Date(start);
+            start = new Date(date);
+        } else { // selects the new end date
+            end = new Date(date);
+        }
+    }
+    hovering = null;
+    render();
+}
+
+// Hovers over a date
+function hover(date) {
+    if (start && !end) {
+        if (hovering && sameDay(hovering, date)) return;
+        hovering = new Date(date);
+        render();
+    }
+}
+
+// Renders the calendar dropdown
+function render() {
+    // Configure the right panel to start one month after the left panel
+    let rightMonth = currentMonth + 1;
+    let rightYear = currentYear;
+    if (rightMonth > 11) { rightMonth = 0; rightYear++; } // wrap around to next year
+
+    monthFirst.textContent = monthLabel(currentYear, currentMonth); // assign the left month
+    monthSecond.textContent = monthLabel(rightYear, rightMonth); // assign the right month
+    renderPanel(daysFirst, currentYear, currentMonth); // display the left month
+    renderPanel(daysSecond, rightYear, rightMonth); // display the right month
+    updateDisplay(); // update the display based on user selection
+}
+
+// Formats the label for the month
+function monthLabel(year, month) {
+    return new Date(year, month, 1).toLocaleString("default", {month: "long", year: "numeric"});
+}
+
+// Displays each month panel
+function renderPanel(container, year, month) {
+    container.innerHTML = ""; // create an empty container
+
+    const firstDay = new Date(year, month, 1).getDay(); // get the first day in the current month
+    const daysInMonth = new Date(year, month + 1, 0).getDate(); // get the # of days in the month
+    const prevMonthLength = new Date(year, month, 0).getDate(); // get the # of days in the previous month
+
+    // Display the leading days from the preceding month
+    for (let i = firstDay - 1; i >= 0; i--) {
+        addDay(container, prevMonthLength - i, null, ["other"]); // add the day to the container
+    }
+
+    // Display the days for the current month
+    for (let d = 1; d <= daysInMonth; d++) {
+        const date = new Date(year, month, d);
+        const classes = classesFor(date);
+        addDay(container, d, date, classes); // add the day to the container
+    }
+
+    // Display the trailing days for the following month
+    const total = firstDay + daysInMonth;
+    const remainder = total % 7; // calculate the number of trailing days
+    if (remainder) {
+        for (let i = 1; i <= 7 - remainder; i++) {
+            addDay(container, i, null, ["other"]); // add the day to the container
+        }
+    }
+}
+
+// Configures the class attributes of dates within the selected range
+function classesFor(date) {
+    const cls = []; // create an empty list
+
+    // Check if the date is today
+    if (sameDay(date, today)) {
+        cls.push("today-marker");
+    }
+
+    const rangeEnd = end || (start && hovering ? hovering : null); // find the end of the range
+    if (start && sameDay(date, start)) {
+        cls.push("in-range", "range-start"); // start of the range
+    } else if (rangeEnd && sameDay(date, rangeEnd) && start) {
+        cls.push("in-range", "range-end"); // end of the range
+    } else if (start && rangeEnd) {
+        const lo = start < rangeEnd ? start : rangeEnd;
+        const hi = start < rangeEnd ? rangeEnd : start;
+        if (date > lo && date < hi) {
+            cls.push("in-range"); // in the range
+        }
+    }
+    return cls;
+}
+
+// Adds a day to the month container
+function addDay(container, n, date, classes) {
+    const dateButton = document.createElement("button"); // create a button for the date
+    dateButton.className = "day";
+    if (classes && classes.length) {
+        dateButton.className += " " + classes.join(" "); // append the class information
+    }
+    dateButton.textContent = n; // set the day number for the button
+
+    if (date) { // enable click and hover interactions for a date that exists
+        dateButton.addEventListener("click", () => pick(date));
+        dateButton.addEventListener("mouseenter", () => hover(date))
+    } else {
+        dateButton.disabled = true; // disable the button for a date that does not exist
+    }
+
+    container.appendChild(dateButton); // add the button to the container
+}
+
+// Updates the date-range-selection button with the date range selected
+function updateDisplay() {
+    if (!start && !end) {
+        dateRangeDisplay.textContent = "Select date range"; // default message
+        return;
+    }
+
+    const format = d => d.toLocaleDateString("default", {month: "short", day: "numeric"});
+    if (start && end) { // show the entire date range
+        dateRangeDisplay.textContent = format(start) + " - " + format(end);
+    } else { // show only the first date selected
+        dateRangeDisplay.textContent = format(start) + " - ...";
+    }
+}
+
+// Disables hovering preview when the mouse leaves the calendar dropdown
+calendar.addEventListener("mouseleave", () => {
+    if (start && !end && hovering) {
+        hovering = null;
+        render();
+    }
+});
+
+// Checks if two dates are the same
+function sameDay(a, b) {
+    return a.getFullYear() === b.getFullYear() &&
+           a.getMonth() === b.getMonth() &&
+           a.getDate() === b.getDate();
+}

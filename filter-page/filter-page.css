@@ -80,8 +80,8 @@ h3 {
 .main-1 {
     flex: 1;
     display: flex;
-    justify-content: center;
     align-items: flex-start;
+    justify-content: center;
     padding-top: 60px;
 }
 
@@ -116,10 +116,6 @@ h3 {
     background-color: #C0C0C0; /* UMBC gray */
 }
 
-.drop-button span.selected {
-    color: #FEB516; /* UMBC gold */
-}
-
 .calendar-icon {
     color: #FFFFFF;
     margin-left: 5px;
@@ -138,7 +134,7 @@ h3 {
 }
 
 .drop-button.open .triangle {
-    transform: rotate(180deg);
+    transform: rotate(180deg); /* Flips the triangle upside-down when the button is clicked */
 }
 
 /* Positions the date-range options, both dropdown and calendar select */
@@ -153,17 +149,18 @@ h3 {
     pointer-events: none;
     display: flex;
     flex-direction: column;
+    justify-content: center;
 }
 
 .drop-option.open {
     opacity: 1;
-    cursor: pointer;
     pointer-events: all;
 }
 
 .drop-option li {
     color: #000;
     font-size: 15px;
+    cursor: pointer;
     padding: 10px;
     text-decoration: none;
     display: flex;
@@ -189,7 +186,6 @@ h3 {
 
 .calendar.open {
     opacity: 1;
-    cursor: pointer;
     pointer-events: all;
 }
 
@@ -197,7 +193,7 @@ h3 {
 .months-display {
     display: grid;
     grid-template-columns: 1fr 1px 1fr;
-    gap: 0 15px;
+    gap: 0 10px;
 }
 
 .month {
@@ -218,10 +214,6 @@ h3 {
     font-weight: bold;
 }
 
-.nav-spacer {
-    width: 25px;
-}
-
 .nav-button {
     background-color: rgba(192,192,192, 0.25); /* UMBC gray */
     width: 20px;
@@ -237,6 +229,86 @@ h3 {
 .nav-button:hover {
     background-color: #C0C0C0; /* UMBC gray */
     color: #FFFFFF;
+}
+
+/* Positions the weekday header */
+.day-header {
+    font-size: 12px;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    margin-bottom: 4px;
+}
+
+/* Positions the grid of days */
+.days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
+/* Displays each date */
+.day {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 0;
+    transition: color 0.1s;
+}
+
+.day.disabled {
+    opacity: 0.35;
+    cursor: none;
+}
+
+.day.other {
+    color: #C0C0C0; /* UMBC gray */
+}
+
+.day.today-marker {
+    font-weight: bold;
+    color: #FEB516; /* UMBC gold */
+}
+
+/* Provides a background overlay for the range of dates selected */
+.day.in-range::before {
+    content: "";
+    background: rgba(254,181,22, 0.5); /* UMBC gold */
+    inset: 0;
+    position: absolute;
+    z-index: -1;
+}
+
+/* Styles border rounding for dates within and at the endpoints of the range selected */
+.day.range-start::before { border-radius: 5px 0px 0px 5px; }
+.day.range-end::before { border-radius: 0px 5px 5px 0px; }
+.day.range-start.range-end::before { border-radius: 5px; }
+
+/* Accents dates at the endpoints of the range selected */
+.day.range-start::after, .day.range-end::after {
+    content: "";
+    background: #FEB516; /* UMBC gold */
+    border-radius: 5px;
+    inset: 0;
+    position: absolute;
+    z-index: -1;
+}
+
+.day.range-start, .day.range-end {
+    color: #FFFFFF;
+    font-weight: bold;
+}
+
+/* Styles hovered dates not in the range */
+.day:not(.range-start):not(.range-end):not(.disabled):not(.other):hover {
+    background: rgba(192,192,192, 0.25); /* UMBC gray */
+    border-radius: 5px;
 }
 
 /* Displays the apply-filters button */
@@ -284,8 +356,8 @@ h3 {
     flex: 2;
     display: flex;
     flex-direction: column;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
     padding: 20px;
 }
 
