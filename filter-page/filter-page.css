@@ -104,12 +104,13 @@ h3 {
     padding: 10px 20px;
     margin: 10px;
     width: 100%;
+    font-size: 15px;
     border: none;
     border-radius: 50px;
     cursor: pointer;
-    font-size: 15px;
     display: flex;
     align-items: center;
+    justify-content: center;
 }
 
 .drop-button:hover {
@@ -139,6 +140,8 @@ h3 {
 
 /* Positions the date-range options, both dropdown and calendar select */
 .drop-calendar-options {
+    width: 100%;
+    margin-left: 5px;
     display: flex;
     flex-direction: row;
 }
@@ -146,6 +149,8 @@ h3 {
 .drop-option {
     background-color: rgba(192,192,192, 0.25); /* UMBC gray */
     opacity: 0;
+    width: 100%;
+    margin-left: 10px;
     pointer-events: none;
     display: flex;
     flex-direction: column;
@@ -279,7 +284,7 @@ h3 {
 /* Provides a background overlay for the range of dates selected */
 .day.in-range::before {
     content: "";
-    background: rgba(254,181,22, 0.5); /* UMBC gold */
+    background: rgba(254,181,22, 0.25); /* UMBC gold */
     inset: 0;
     position: absolute;
     z-index: -1;
