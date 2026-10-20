@@ -1,0 +1,250 @@
+/* Essentials Hub File Upload Page */
+/* CMSC 447 - Principles of Software Engineering */
+/* Section 6 Team 5 */
+
+/* Applies basic sizing and removes default spacing from all elements */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #FFFFFF;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.navbar {
+    background-color: #FEB516; /* UMBC gold */
+    height: 90px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+}
+
+.logo {
+    height: 117px;
+    width: 117px;
+    display: block;
+    margin-right: auto;
+}
+
+.navbar a {
+    color: #000;
+    font-size: 20px;
+    font-weight: bold;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    padding: 30px;
+}
+
+/* Changes text's color when hovered */
+.navbar a:hover {
+    color: #FFFFFF;
+}
+
+/* Circular user icon area */
+.avatar {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background-color: #FFFFFF;
+    overflow: hidden;
+    margin-left: 30px;
+    margin-right: 20px;
+}
+
+/* Fills the profile image in circular avatar area */
+.avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Hides broken image icons while src is still blank */
+img[src=""] {
+    visibility: hidden;
+}
+
+/* Centers the card under the navbar */
+.main-upload {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 20px;
+}
+
+.card {
+    width: 100%;
+    max-width: 500px;
+    border-radius: 20px;
+    padding: 45px 35px;
+    text-align: center;
+}
+
+/* Hides the success message */
+.card[hidden] {
+    display: none;
+}
+
+/* "Upload your file here." */
+.card h1 {
+    font-size: 35px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+/* "It should contain data for the month of-." */
+.subtext {
+    font-size: 15px;
+    margin-bottom: 25px;
+}
+
+/* Card colors */
+.card-gray {
+    background-color: #DEDEDE; /* UMBC gray */
+}
+
+.card-gold {
+    background-color: #FEB516; /* UMBC gold */
+    padding-top: 25px;
+    padding-bottom: 25px;
+}
+
+.card-gold .subtext {
+    margin-bottom: 18px;
+}
+
+/* File chooser row */
+.file-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
+    text-align: left;
+    font-size: 15px;
+    margin-bottom: 38px;
+}
+
+/* Wraps the Browse button and the hint so the hint stays under the button */
+.browse-group {
+    position: relative;
+}
+
+/* Hides the default file input; the label acts as the button */
+#file-input {
+    display: none;
+}
+
+.browse-button {
+    display: block;
+    background-color: #FFFFFF;
+    border-radius: 50px;
+    padding: 10px 30px;
+    font-size: 15px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s ease;
+}
+
+.browse-button:hover {
+    background-color: #FEB516; /* UMBC gold */
+}
+
+#file-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Only .csv files allowed */
+.hint {
+    font-size: 12px;
+    white-space: nowrap;
+    position: absolute;
+    top: 100%;  
+    left: 15%;    
+    margin-top: 3px;
+}
+
+/* White file preview area */
+.preview-box {
+    background-color: #FFFFFF;
+    border-radius: 12px;
+    height: 300px;
+    overflow: auto;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 25px;
+}
+/* "File preview" */
+.preview-placeholder {
+    font-size: 15px;
+    color: #BBBBBB;
+}
+
+.preview-table {
+    border-collapse: collapse;
+    font-size: 9px;
+    align-self: flex-start;
+    width: 100%;
+}
+
+.preview-table[hidden] {
+    display: none;
+}
+
+.preview-table th,
+.preview-table td {
+    padding: 2px 6px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.preview-table th {
+    font-weight: bold;
+    position: sticky;
+    top: -8px;
+    background-color: #FFFFFF;
+}
+
+.submit-button,
+.action-button {
+    background-color: #000;
+    padding: 15px 35px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transform: translateY(10px);
+    transition: background-color 0.2s ease, transform 0.1s ease;
+
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.submit-button:hover:not(:disabled),
+.action-button:hover {
+    background-color: #FEB516; /* UMBC gold */
+    color: #000;
+}
+
+.submit-button:active:not(:disabled),
+.action-button:active {
+    transform: scale(1.1);
+}
+
+/* Grayed-out Submit until a valid file is chosen */
+.submit-button:disabled {
+    background-color: #C4C4C4;
+    color: #FFFFFF;
+    cursor: not-allowed;
+}
