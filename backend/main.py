@@ -2,8 +2,9 @@ from fastapi import FastAPI, HTTPException
 from sqlalchemy import select
 
 from database import SessionLocal
-from models import Service
-from schemas import ServiceResponse
+from models import Department, Service
+from schemas import DepartmentResponse, ServiceResponse
+from sqlalchemy.orm import selectinload
 
 
 app = FastAPI()
@@ -22,7 +23,10 @@ def home():
 )
 def get_services():
     with SessionLocal() as session:
-        statement = select(Service)
+        statement = (
+            select(Service)
+            .options(selectinload(Service.department))
+        )
 
         result = session.execute(statement)
         services = result.scalars().all()
@@ -45,3 +49,36 @@ def get_service(service_id: int):
             )
 
         return service
+
+@app.get(
+    "/api/departments",
+    response_model=list[DepartmentResponse]
+)
+def get_departments():
+    with SessionLocal() as session:
+        statement = select(Department)
+
+        result = session.execute(statement)
+        departments = result.scalars().all()
+
+        return departments
+
+
+@app.get(
+    "/api/departments/{department_id}",
+    response_model=DepartmentResponse
+)
+def get_department(department_id: int):
+    with SessionLocal() as session:
+        department = session.get(
+            Department,
+            department_id
+        )
+
+        if department is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Department not found"
+            )
+
+        return department

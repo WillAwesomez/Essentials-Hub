@@ -1,5 +1,5 @@
 from sqlalchemy import ForeignKey, String
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
 class Base(DeclarativeBase):
@@ -25,6 +25,10 @@ class Department(Base):
         nullable=True
     )
 
+    services: Mapped[list["Service"]] = relationship(
+        back_populates="department"
+    )
+
 
 class Service(Base):
     __tablename__ = "services"
@@ -47,4 +51,8 @@ class Service(Base):
     department_id: Mapped[int] = mapped_column(
         ForeignKey("departments.department_id"),
         nullable=False
+    )
+
+    department: Mapped["Department"] = relationship(
+        back_populates="services"
     )
