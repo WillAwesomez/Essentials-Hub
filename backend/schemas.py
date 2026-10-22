@@ -25,7 +25,7 @@ class ServiceResponse(BaseModel):
     department: DepartmentSummary
 
     model_config = ConfigDict(from_attributes=True)
-    
+
 
 class ServiceSummary(BaseModel):
     service_id: int
@@ -41,3 +41,13 @@ class UsageResponse(BaseModel):
     service: ServiceSummary
 
     model_config = ConfigDict(from_attributes=True)
+
+class ServiceUsageSummary(BaseModel):
+    service_id: int
+    service_name: str
+    usage_count: int
+
+
+class UsageSummaryResponse(BaseModel):
+    total_usage: int
+    services: list[ServiceUsageSummary]

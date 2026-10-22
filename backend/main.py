@@ -1,7 +1,7 @@
 from datetime import date
 
 from fastapi import FastAPI, HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 
 from database import SessionLocal
@@ -9,7 +9,8 @@ from models import Department, Service, ServiceUsage
 from schemas import (
     DepartmentResponse,
     ServiceResponse,
-    UsageResponse
+    UsageResponse,
+    UsageSummaryResponse
 )
 
 
@@ -129,3 +130,74 @@ def get_usage(
         usages = session.scalars(statement).all()
 
         return usages
+
+
+@app.get(
+    "/api/usage/summary",
+    response_model=UsageSummaryResponse
+)
+def get_usage_summary(
+    start_date: date | None = None,
+    end_date: date | None = None
+):
+    if (
+        start_date is not None
+        and end_date is not None
+        and start_date > end_date
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Start date cannot be after end date"
+        )
+
+    with SessionLocal() as session:
+        statement = (
+            select(
+                Service.service_id,
+                Service.service_name,
+                func.count(ServiceUsage.usage_id).label("usage_count")
+            )
+            .join(
+                ServiceUsage,
+                Service.service_id == ServiceUsage.service_id
+            )
+        )
+
+        if start_date is not None:
+            statement = statement.where(
+                ServiceUsage.usage_date >= start_date
+            )
+
+        if end_date is not None:
+            statement = statement.where(
+                ServiceUsage.usage_date <= end_date
+            )
+
+        statement = statement.group_by(
+            Service.service_id,
+            Service.service_name
+        )
+
+        result = session.execute(statement)
+        rows = result.all()
+
+        services = []
+
+        for row in rows:
+            services.append(
+                {
+                    "service_id": row.service_id,
+                    "service_name": row.service_name,
+                    "usage_count": row.usage_count
+                }
+            )
+
+        total_usage = sum(
+            service["usage_count"]
+            for service in services
+        )
+
+        return {
+            "total_usage": total_usage,
+            "services": services
+        }
