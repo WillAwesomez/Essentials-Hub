@@ -23,8 +23,7 @@ The website design is implemented using HTML, CSS, and JavaScript.
 ## Current Functionality
 The filter page currently includes:
 - Dropdown options
-- Calendar date select
-- Error messages
+- Calendar date-range select
 - Apply Filters button
 
 The actual displaying and filtering of charts and tables has not been implemented yet and will be added when the frontend is connected to the backend.

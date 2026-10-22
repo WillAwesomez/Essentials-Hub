@@ -131,7 +131,7 @@ h3 {
     border-top: 10px solid #FFFFFF;
     margin-left: auto;
     margin-right: 5px;
-    transition: transform 0.2s;
+    transition: transform 0.4s ease;
 }
 
 .drop-button.open .triangle {
@@ -214,7 +214,7 @@ h3 {
     margin-bottom: 10px;
 }
 
-.month-name {    
+.month-name {
     font-size: 15px;
     font-weight: bold;
 }
@@ -231,9 +231,13 @@ h3 {
     justify-content: center;
 }
 
-.nav-button:hover {
+.nav-button:hover:not(:disabled) {
     background-color: #C0C0C0; /* UMBC gray */
     color: #FFFFFF;
+}
+
+.nav-button:disabled {
+    cursor: not-allowed;
 }
 
 /* Positions the weekday header */
@@ -274,11 +278,6 @@ h3 {
 
 .day.other {
     color: #C0C0C0; /* UMBC gray */
-}
-
-.day.today-marker {
-    font-weight: bold;
-    color: #FEB516; /* UMBC gold */
 }
 
 /* Provides a background overlay for the range of dates selected */
@@ -339,13 +338,20 @@ h3 {
 }
 
 /* Changes button's color when hovered */
-.apply-button:hover {
+.apply-button:hover:not(:disabled) {
     background-color: #FEB516; /* UMBC gold */
 }
 
 /* Enlarges button when pressed */
-.sign-in-btn:active {
+.apply-button:active:not(:disabled) {
     transform: scale(1.1);
+}
+
+/* Grays out the apply-filters button until filters are chosen */
+.apply-button:disabled {
+    background-color: #C4C4C4;
+    color: #FFFFFF;
+    cursor: not-allowed;
 }
 
 .error-message {

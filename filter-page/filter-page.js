@@ -9,6 +9,7 @@ const chartTrigger = document.getElementById("chart-button");
 const chartOption = document.getElementById("chart-option");
 const chartDisplay = document.getElementById("chart-display");
 let isChartOpen = false; // is the chart dropdown open?
+let isChartSelected = false; // has a chart been selected?
 
 // Opens the chart dropdown
 function openChart() {
@@ -24,12 +25,15 @@ function closeChart() {
     chartTrigger.classList.remove("open");
 }
 
-// Switches between opening and closing the chart dropdown on click
-chartTrigger.addEventListener("click", () => {isChartOpen ? closeChart() : openChart()});
+// Toggles between opening and closing the chart dropdown on click
+chartTrigger.addEventListener("click", () => { isChartOpen ? closeChart() : openChart(); });
 
 // Updates the chart-button display with the chart selected
 function updateChartButton(chartTitle) {
     chartDisplay.textContent = chartTitle;
+    isChartSelected = true;
+    closeChart(); // close the dropdown
+    enableApplyButton(); // attempt to enable the apply-filters button
 }
 
 
@@ -45,16 +49,22 @@ const monthFirst = document.getElementById("month-name-1");
 const monthSecond = document.getElementById("month-name-2");
 const daysFirst = document.getElementById("days-1");
 const daysSecond = document.getElementById("days-2");
+const prevButton = document.getElementById("prev-button");
+const nextButton = document.getElementById("next-button");
 
-// Get today's date
-const today = new Date();
+// Get date-range information
+// TODO: Replace with dates retrieved from backend, based on the range of the data available
+const today = new Date(); // get today's date
 today.setHours(0,0,0,0);
 let currentYear = today.getFullYear(); // get the current year
-let currentMonth = today.getMonth(); // get the current month
+let currentMonth = today.getMonth() - 2; // start two months before now
+
+// Get selected-range information
 let start = null; // the start of the selected date range
 let end = null; // the end of the selected date range
 let hovering = null; // a date hovered
 let isCalendarOpen = false; // is the calender dropdown open?
+let isDateRangeSelected = false; // has a date range been selected?
 
 // Opens the calendar dropdown
 function openCalendar() {
@@ -74,18 +84,18 @@ function closeCalendar() {
     hovering = null;
 }
 
-// Switches between opening and closing the calendar dropdown on click
-calendarTrigger.addEventListener("click", () => {isCalendarOpen ? closeCalendar() : openCalendar()});
+// Toggles between opening and closing the calendar dropdown on click
+calendarTrigger.addEventListener("click", () => { isCalendarOpen ? closeCalendar() : openCalendar(); });
 
 // Navigates to the previous month
-document.getElementById("prev-button").addEventListener("click", () => {
+prevButton.addEventListener("click", () => {
     currentMonth--;
     if (currentMonth < 0) { currentMonth = 11; currentYear--; } // wrap around to previous year
     render();
 });
 
 // Navigates to the next month
-document.getElementById("next-button").addEventListener("click", () => {
+nextButton.addEventListener("click", () => {
     currentMonth++;
     if (currentMonth > 11) { currentMonth = 0; currentYear++; } // wrap around to next year
     render();
@@ -129,6 +139,17 @@ function render() {
     monthSecond.textContent = monthLabel(rightYear, rightMonth); // assign the right month
     renderPanel(daysFirst, currentYear, currentMonth); // display the left month
     renderPanel(daysSecond, rightYear, rightMonth); // display the right month
+
+    // Disable navigating to next month if beyond this month in the current year or beyond this year
+    if (currentYear > today.getFullYear() ||
+        (currentMonth + 2) >= today.getMonth() && currentYear == today.getFullYear()) {
+        nextButton.disabled = true;
+    }
+    // Otherwise, enable navigating to next month
+    else {
+        nextButton.disabled = false;
+    }
+
     updateDisplay(); // update the display based on user selection
 }
 
@@ -171,17 +192,14 @@ function renderPanel(container, year, month) {
 function classesFor(date) {
     const cls = []; // create an empty list
 
-    // Check if the date is today
-    if (sameDay(date, today)) {
-        cls.push("today-marker");
-    }
-
     const rangeEnd = end || (start && hovering ? hovering : null); // find the end of the range
     if (start && sameDay(date, start)) {
         cls.push("in-range", "range-start"); // start of the range
-    } else if (rangeEnd && sameDay(date, rangeEnd) && start) {
+    }
+    else if (rangeEnd && sameDay(date, rangeEnd) && start) {
         cls.push("in-range", "range-end"); // end of the range
-    } else if (start && rangeEnd) {
+    }
+    else if (start && rangeEnd) {
         const lo = start < rangeEnd ? start : rangeEnd;
         const hi = start < rangeEnd ? rangeEnd : start;
         if (date > lo && date < hi) {
@@ -206,7 +224,6 @@ function addDay(container, n, date, classes) {
     } else {
         dateButton.disabled = true; // disable the button for a date that does not exist
     }
-
     container.appendChild(dateButton); // add the button to the container
 }
 
@@ -214,14 +231,19 @@ function addDay(container, n, date, classes) {
 function updateDisplay() {
     if (!start && !end) {
         dateRangeDisplay.textContent = "Select date range"; // default message
+        isDateRangeSelected = false;
         return;
     }
 
     const format = d => d.toLocaleDateString("default", {month: "short", day: "numeric"});
     if (start && end) { // show the entire date range
         dateRangeDisplay.textContent = format(start) + " - " + format(end);
-    } else { // show only the first date selected
+        isDateRangeSelected = true;
+        enableApplyButton(); // attempt to enable the apply-filters button
+    }
+    else { // show only the first date selected
         dateRangeDisplay.textContent = format(start) + " - ...";
+        isDateRangeSelected = false;
     }
 }
 
@@ -238,4 +260,19 @@ function sameDay(a, b) {
     return a.getFullYear() === b.getFullYear() &&
            a.getMonth() === b.getMonth() &&
            a.getDate() === b.getDate();
+}
+
+
+// ----- FILTER APPLICATION -----
+
+// Get information from the HTML
+const applyButton = document.getElementById("apply-button");
+
+// Enable the apply-filters button if all filters have been selected
+function enableApplyButton() {
+    if (isChartSelected && isDateRangeSelected) {
+        applyButton.disabled = false;
+    } else {
+        applyButton.disabled = true;
+    }
 }
