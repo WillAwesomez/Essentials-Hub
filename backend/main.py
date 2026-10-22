@@ -1,10 +1,16 @@
+from datetime import date
+
 from fastapi import FastAPI, HTTPException
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 from database import SessionLocal
-from models import Department, Service
-from schemas import DepartmentResponse, ServiceResponse
-from sqlalchemy.orm import selectinload
+from models import Department, Service, ServiceUsage
+from schemas import (
+    DepartmentResponse,
+    ServiceResponse,
+    UsageResponse
+)
 
 
 app = FastAPI()
@@ -82,3 +88,44 @@ def get_department(department_id: int):
             )
 
         return department
+
+
+@app.get(
+    "/api/usage",
+    response_model=list[UsageResponse]
+)
+def get_usage(
+    start_date: date | None = None,
+    end_date: date | None = None
+):
+    if (
+        start_date is not None
+        and end_date is not None
+        and start_date > end_date
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Start date cannot be after end date"
+        )
+
+    with SessionLocal() as session:
+        statement = (
+            select(ServiceUsage)
+            .options(
+                selectinload(ServiceUsage.service)
+            )
+        )
+
+        if start_date is not None:
+            statement = statement.where(
+                ServiceUsage.usage_date >= start_date
+            )
+
+        if end_date is not None:
+            statement = statement.where(
+                ServiceUsage.usage_date <= end_date
+            )
+
+        usages = session.scalars(statement).all()
+
+        return usages

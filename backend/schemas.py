@@ -1,4 +1,5 @@
 from pydantic import BaseModel, ConfigDict
+from datetime import date
 
 
 class DepartmentSummary(BaseModel):
@@ -22,5 +23,21 @@ class ServiceResponse(BaseModel):
     category: str | None
     department_id: int
     department: DepartmentSummary
+
+    model_config = ConfigDict(from_attributes=True)
+    
+
+class ServiceSummary(BaseModel):
+    service_id: int
+    service_name: str
+    category: str | None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class UsageResponse(BaseModel):
+    usage_id: int
+    usage_date: date
+    service: ServiceSummary
 
     model_config = ConfigDict(from_attributes=True)
