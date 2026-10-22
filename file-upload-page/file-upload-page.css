@@ -1,4 +1,4 @@
-/* Essentials Hub File Upload Page */
+/* Essentials Hub File-Upload Page */
 /* CMSC 447 - Principles of Software Engineering */
 /* Section 6 Team 5 */
 
@@ -107,7 +107,7 @@ img[src=""] {
 
 /* Card colors */
 .card-gray {
-    background-color: #DEDEDE; /* UMBC gray */
+    background-color: rgba(192,192,192, 0.5); /* UMBC gray */
 }
 
 .card-gold {

@@ -90,6 +90,16 @@ fileInput.addEventListener('change', () => {
     reader.readAsText(file);
 });
 
+// Send file to the server
+form.addEventListener('submit', (event) => {
+    event.preventDefault(); // stops the page from reloading / changing the URL
+    const file = fileInput.files[0];
+    if (!file) return;
+
+    successMessage.textContent = 'You just submitted ' + file.name + '.';
+    showView('success');
+});
+
 // "Upload another file" returns to a fresh upload card
 document.getElementById('upload-another').addEventListener('click', () => {
     resetUpload();
