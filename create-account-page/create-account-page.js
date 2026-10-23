@@ -4,6 +4,8 @@
 
 // Get information from the HTML
 const form = document.getElementById("create-account-form");
+const firstName = document.getElementById("first-name");
+const lastName = document.getElementById("last-name");
 const username = document.getElementById("username");
 const password = document.getElementById("password");
 const errorMessage = document.getElementById("error-message");
@@ -41,14 +43,26 @@ form.addEventListener("submit", function (e) {
     e.preventDefault();
 
     // Reset previous errors
+    firstName.classList.remove("invalid");
+    lastName.classList.remove("invalid");
     username.classList.remove("invalid");
     password.classList.remove("invalid");
     errorMessage.textContent = "";
 
     let hasError = false;
 
+    if (!firstName.value) {
+        firstName.classList.add("invalid"); // Adds the CSS class that highlights the field
+        hasError = true;
+    }
+
+    if (!lastName.value) {
+        lastName.classList.add("invalid"); // Adds the CSS class that highlights the field
+        hasError = true;
+    }
+
     if (!isUsernameValid()) {
-        username.classList.add("invalid"); // Adds the CSS class that highlights the field
+        username.classList.add("invalid");
         hasError = true;
     }
 
@@ -62,4 +76,11 @@ form.addEventListener("submit", function (e) {
         errorMessage.textContent = "Invalid credentials; please try again";
         return;
     }
+
+    // TODO: Replace this with a real request to backend
+    let name = firstName.value + " " + lastName.value; // concatenate first name and last name
+    console.log("Account created for:", username);
+
+    // Transition to login page
+    document.location.href = "../login-page/login-page.html";
 });
