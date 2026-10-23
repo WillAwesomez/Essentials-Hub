@@ -1,6 +1,7 @@
 from datetime import date
+from upload_validation import validate_csv
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 
@@ -201,3 +202,36 @@ def get_usage_summary(
             "total_usage": total_usage,
             "services": services
         }
+
+
+@app.post("/api/uploads")
+async def upload_file(
+    file: UploadFile = File(...)
+):
+    if not file.filename:
+        raise HTTPException(
+            status_code=400,
+            detail="No file was provided"
+        )
+
+    if not file.filename.lower().endswith(".csv"):
+        raise HTTPException(
+            status_code=400,
+            detail="Only CSV files are supported"
+        )
+
+    contents = await file.read()
+
+    rows, errors = validate_csv(contents)
+
+    if errors:
+        raise HTTPException(
+            status_code=400,
+            detail=errors
+        )
+
+    return {
+        "message": "CSV file validated successfully",
+        "filename": file.filename,
+        "rows": len(rows)
+    }

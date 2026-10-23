@@ -3,3 +3,4 @@ uvicorn
 SQLAlchemy
 PyMySQL
 python-dotenv
+python-multipart
