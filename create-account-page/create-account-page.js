@@ -25,7 +25,7 @@ function isPasswordValid() {
 function recheckName(input) {
     if (!input.classList.contains("invalid")) return;
 
-    if (input) {
+    if (input.value.trim()) {
         input.classList.remove("invalid");
     }
 
@@ -55,7 +55,7 @@ lastName.addEventListener("input", () => recheckName(lastName));
 username.addEventListener("input", () => recheckCredentials(username, isUsernameValid));
 password.addEventListener("input", () => recheckCredentials(password, isPasswordValid));
 
-form.addEventListener("submit", function (e) {
+form.addEventListener("submit", async function (e) {
     e.preventDefault();
 
     // Reset previous errors
@@ -68,12 +68,12 @@ form.addEventListener("submit", function (e) {
     let hasNameError = false;
     let hasCredentialsError = false;
 
-    if (!firstName.value) {
+    if (!firstName.value.trim()) {
         firstName.classList.add("invalid"); // Adds the CSS class that highlights the field
         hasNameError = true;
     }
 
-    if (!lastName.value) {
+    if (!lastName.value.trim()) {
         lastName.classList.add("invalid"); // Adds the CSS class that highlights the field
         hasNameError = true;
     }
@@ -97,10 +97,44 @@ form.addEventListener("submit", function (e) {
         return;
     }
 
-    // TODO: Replace this with a real request to backend
-    let name = firstName.value + " " + lastName.value; // concatenate first name and last name
-    console.log("Account created for:", username.value);
+    const accountData = {
+        first_name: firstName.value.trim(),
+        last_name: lastName.value.trim(),
+        email: username.value.trim(),
+        password: password.value
+    };
 
-    // Transition to login page
-    document.location.href = "../login-page/login-page.html";
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:8000/api/users",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(accountData)
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            if (typeof data.detail === "string") {
+                errorMessage.textContent = data.detail;
+            } else {
+                errorMessage.textContent = "Unable to create account.";
+            }
+
+            return;
+        }
+
+        document.location.href =
+            "../login-page/login-page.html";
+
+    } catch (error) {
+        console.error("Create account error:", error);
+
+        errorMessage.textContent =
+            "Unable to connect to the server.";
+    }
 });

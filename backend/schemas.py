@@ -51,3 +51,27 @@ class ServiceUsageSummary(BaseModel):
 class UsageSummaryResponse(BaseModel):
     total_usage: int
     services: list[ServiceUsageSummary]
+
+
+class UserCreate(BaseModel):
+    first_name: str
+    last_name: str
+    email: str
+    password: str
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+class UserResponse(BaseModel):
+    user_id: int
+    first_name: str
+    last_name: str
+    email: str
+    position: str | None
+    department_id: int | None
+    access_role: str
+
+    model_config = ConfigDict(from_attributes=True)

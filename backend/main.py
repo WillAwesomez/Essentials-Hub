@@ -1,3 +1,5 @@
+from fastapi.middleware.cors import CORSMiddleware
+from auth import hash_password, verify_password
 from datetime import date
 from upload_validation import validate_csv
 
@@ -6,16 +8,31 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 
 from database import SessionLocal
-from models import Department, Service, ServiceUsage
+from models import Department, Service, ServiceUsage, User
 from schemas import (
     DepartmentResponse,
     ServiceResponse,
     UsageResponse,
-    UsageSummaryResponse
+    UsageSummaryResponse,
+    UserCreate,
+    UserResponse,
+    LoginRequest
 )
 
 
+
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:8080",
+        "http://127.0.0.1:8080"
+    ],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.get("/")
@@ -235,3 +252,77 @@ async def upload_file(
         "filename": file.filename,
         "rows": len(rows)
     }
+
+
+@app.post(
+    "/api/users",
+    response_model=UserResponse,
+    status_code=201
+)
+def create_user(user_data: UserCreate):
+    with SessionLocal() as session:
+        statement = select(User).where(
+            User.email == user_data.email
+        )
+
+        existing_user = session.scalar(statement)
+
+        if existing_user is not None:
+            raise HTTPException(
+                status_code=409,
+                detail="An account with this email already exists"
+            )
+
+        new_user = User(
+            first_name=user_data.first_name,
+            last_name=user_data.last_name,
+            email=user_data.email,
+            password_hash=hash_password(
+                user_data.password
+            ),
+            position=None,
+            department_id=None,
+            access_role="viewer"
+        )
+
+        session.add(new_user)
+        session.commit()
+        session.refresh(new_user)
+
+        return new_user
+
+
+@app.post("/api/auth/login")
+def login(login_data: LoginRequest):
+    with SessionLocal() as session:
+        statement = select(User).where(
+            User.email == login_data.email
+        )
+
+        user = session.scalar(statement)
+
+        if user is None:
+            raise HTTPException(
+                status_code=401,
+                detail="Invalid email or password"
+            )
+
+        if not verify_password(
+            login_data.password,
+            user.password_hash
+        ):
+            raise HTTPException(
+                status_code=401,
+                detail="Invalid email or password"
+            )
+
+        return {
+            "message": "Login successful",
+            "user": {
+                "user_id": user.user_id,
+                "first_name": user.first_name,
+                "last_name": user.last_name,
+                "email": user.email,
+                "access_role": user.access_role
+            }
+        }
