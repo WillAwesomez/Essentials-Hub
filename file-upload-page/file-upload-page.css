@@ -112,8 +112,9 @@ img[src=""] {
 
 .card-gold {
     background-color: #FEB516; /* UMBC gold */
-    padding-top: 25px;
-    padding-bottom: 25px;
+    padding-top: 35px;
+    padding-bottom: 50px;
+    margin-top: -50px;
 }
 
 .card-gold .subtext {
@@ -222,7 +223,6 @@ img[src=""] {
     border: none;
     border-radius: 50px;
     cursor: pointer;
-    transform: translateY(10px);
     transition: background-color 0.2s ease, transform 0.1s ease;
 
     color: #FFFFFF;
@@ -231,9 +231,12 @@ img[src=""] {
     text-align: center;
 }
 
-.submit-button:hover:not(:disabled),
-.action-button:hover {
+.submit-button:hover:not(:disabled) {
     background-color: #FEB516; /* UMBC gold */
+    color: #000;
+}
+.action-button:hover {
+    background-color: #FFFFFF; 
     color: #000;
 }
 
