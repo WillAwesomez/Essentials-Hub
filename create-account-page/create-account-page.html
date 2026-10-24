@@ -26,7 +26,12 @@
                     <br> one special character and number.
                 </p>
 
-                <form id="create-account-form" novalidate> <!-- collect username and password from the user -->
+                <!-- collect name, username, and password from the user -->
+                <form id="create-account-form" novalidate>
+                    <label for="first-name">First name</label>
+                    <input type="text" id="first-name" name="first-name" autocomplete="first-name">
+                    <label for="last-name">Last name</label>
+                    <input type="text" id="last-name" name="last-name" autocomplete="last-name">
                     <label for="username">Username</label>
                     <input type="text" id="username" name="username" autocomplete="username">
                     <label for="password">Password</label>
