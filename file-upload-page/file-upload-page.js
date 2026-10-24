@@ -81,6 +81,12 @@ function renderPreview(text) {
 fileInput.addEventListener('change', () => {
     const file = fileInput.files[0];
     if (!file) { resetUpload(); return; }
+    
+    if (!file.name.toLowerCase().endsWith('.csv')) {
+        alert('Only .csv files are allowed.');
+        resetUpload();
+        return;
+    }
 
     fileName.textContent = file.name;
     submitButton.disabled = false;
