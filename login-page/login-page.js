@@ -50,6 +50,9 @@ form.addEventListener("submit", (event) => {
 
     // TODO: Replace this with a real request to backend
     console.log("Login submitted for:", username);
+
+    // Transition to home page
+    document.location.href = "../visualizations-page/visualizations-page.html";
 });
 
 // Clears the error state as the user starts typing again
