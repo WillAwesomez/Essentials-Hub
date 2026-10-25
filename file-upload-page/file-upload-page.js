@@ -96,14 +96,44 @@ fileInput.addEventListener('change', () => {
     reader.readAsText(file);
 });
 
-// Send file to the server
-form.addEventListener('submit', (event) => {
-    event.preventDefault(); // stops the page from reloading / changing the URL
+form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
     const file = fileInput.files[0];
     if (!file) return;
 
-    successMessage.textContent = 'You just submitted ' + file.name + '.';
-    showView('success');
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+        const response = await fetch(
+            'http://127.0.0.1:8000/api/uploads',
+            {
+                method: 'POST',
+                body: formData
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            const detail = Array.isArray(data.detail)
+                ? data.detail.join(' ')
+                : data.detail;
+
+            alert(detail || 'Unable to upload file.');
+            return;
+        }
+
+        successMessage.textContent =
+            data.message + ' (' + data.rows + ' rows)';
+
+        showView('success');
+
+    } catch (error) {
+        console.error('Upload error:', error);
+        alert('Unable to connect to the server.');
+    }
 });
 
 // "Upload another file" returns to a fresh upload card
