@@ -76,9 +76,133 @@ body {
     padding-bottom: 30px;
 }
 
-.add-button {
+/* Positions the invitation-options row */
+.invitation-row {
+    width: 100%;
+    max-width: 2000px;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.invitation-option {
+    padding: 20px 30px;
+}
+
+.drop-button {
+    background-color: rgba(192,192,192, 0.5); /* UMBC gray */
+    padding: 10px 20px;
+    margin: 10px;
+    width: 100%;
+    font-size: 15px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.drop-button:hover {
+    background-color: #C0C0C0; /* UMBC gray */
+}
+
+.triangle {
+    width: 0;
+    height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-top: 10px solid #FFFFFF;
+    margin-left: auto;
+    margin-right: 5px;
+    transition: transform 0.4s ease;
+}
+
+.drop-button.open .triangle {
+    transform: rotate(180deg); /* Flips the triangle upside-down when the button is clicked */
+}
+
+.drop-option {
+    background-color: rgba(192,192,192, 0.25); /* UMBC gray */
+    opacity: 0;
+    width: 100%;
+    margin-left: 10px;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.drop-option.open {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.drop-option li {
+    color: #000;
+    font-size: 15px;
+    cursor: pointer;
+    padding: 10px;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+}
+
+.drop-option li:hover {
+    background-color: #FEB516; /* UMBC gold */
+}
+
+/* Sets the form to fill the card and arrange its contents vertically */
+form {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+}
+
+/* Wraps the email input and the error message so the error stays under the input field */
+.input-group {
+    position: relative;
+    align-items: center;
+    justify-content: center;
+}
+
+input[type="text"] {
+    width: 400px;
+    border: 1px solid #C0C0C0; /* UMBC gray */
+    border-radius: 7px;
+    background-color: #FFFFFF;
+    padding: 10px;
+    margin-top: 10px;
+    font-size: 15px;
+    outline: none;
+    display: block;
+}
+
+/* Adds a black border when an input field is selected */
+input[type="text"]:focus {
+    border: 2px solid #000;
+}
+
+/* Adds a red border when an input field is invalid */
+input.invalid {
+    border: 2px solid #B10000; /* UMBC red */
+}
+
+.error-message {
+    color: #B10000;
+    font-size: 15px;
+    min-height: 20px;
+    text-align: left;
+    white-space: nowrap;
+    position: absolute;
+    margin: 5px;
+}
+
+.invite-button {
     background-color: #000;
     padding: 10px 30px;
+    margin: 0px 10px;
     border: none;
     border-radius: 50px;
     cursor: pointer;
@@ -86,23 +210,32 @@ body {
 
     /* Text style */
     color: #FFFFFF;
-    font-size: 20px;
+    font-size: 15px;
     font-weight: bold;
     text-decoration: none;
     text-align: center;
 
     /* Position on page */
     display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 /* Changes button's color when hovered */
-.add-button:hover {
+.invite-button:hover:not(:disabled) {
     background-color: #FEB516; /* UMBC gold */
 }
 
 /* Enlarges button when pressed */
-.add-button:active {
+.invite-button:active:not(:disabled) {
     transform: scale(1.1);
+}
+
+/* Grays out the invite-user button until options are chosen */
+.invite-button:disabled {
+    background-color: #C4C4C4;
+    color: #FFFFFF;
+    cursor: not-allowed;
 }
 
 /* Centers the second main content */
