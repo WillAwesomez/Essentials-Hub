@@ -32,6 +32,59 @@ class Department(Base):
         back_populates="department"
     )
 
+    users: Mapped[list["User"]] = relationship(
+    back_populates="department"
+    )
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    user_id: Mapped[int] = mapped_column(
+        primary_key=True,
+        autoincrement=True
+    )
+
+    first_name: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False
+    )
+
+    last_name: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False
+    )
+
+    email: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False,
+        unique=True
+    )
+
+    password_hash: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False
+    )
+
+    position: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True
+    )
+
+    department_id: Mapped[int | None] = mapped_column(
+        ForeignKey("departments.department_id"),
+        nullable=True
+    )
+
+    access_role: Mapped[str] = mapped_column(
+        String(50),
+        nullable=False
+    )
+
+    department: Mapped["Department | None"] = relationship(
+        back_populates="users"
+    )
+
 
 class Service(Base):
     __tablename__ = "services"
