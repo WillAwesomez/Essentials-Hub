@@ -1,0 +1,385 @@
+/* Essentials Hub Filter Page */
+/* CMSC 447 - Principles of Software Engineering */
+/* Section 6 Team 5 */
+
+/* Applies basic sizing and removes default spacing from all elements */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #FFFFFF;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+h2 {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+h3 {
+    font-size: 15px;
+    font-weight: normal;
+}
+
+.navbar {
+    background-color: #FEB516; /* UMBC gold */
+    height: 90px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+}
+
+.logo {
+    height: 117px;
+    width: 117px;
+    display: block;
+    margin-right: auto;
+}
+
+.navbar a {
+    color: #000;
+    font-size: 20px;
+    font-weight: bold;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    padding: 30px;
+}
+
+/* Changes text's color when hovered */
+.navbar a:hover {
+    color: #FFFFFF;
+}
+
+/* Circular user icon area */
+.avatar {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background-color: #FFFFFF;
+    overflow: hidden;
+    margin-left: 30px;
+    margin-right: 20px;
+}
+
+/* Fills the profile image in circular avatar area */
+.avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Centers the first main content */
+.main-1 {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 60px;
+}
+
+/* Positions the filtering-options row */
+.filter-row {
+    width: 100%;
+    max-width: 2000px;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.filter-option {
+    padding: 20px 30px;
+}
+
+.drop-button {
+    background-color: rgba(192,192,192, 0.5); /* UMBC gray */
+    padding: 10px 20px;
+    margin: 10px;
+    width: 100%;
+    font-size: 15px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.drop-button:hover {
+    background-color: #C0C0C0; /* UMBC gray */
+}
+
+.calendar-icon {
+    color: #FFFFFF;
+    margin-left: 5px;
+    margin-right: auto;
+}
+
+.triangle {
+    width: 0;
+    height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-top: 10px solid #FFFFFF;
+    margin-left: auto;
+    margin-right: 5px;
+    transition: transform 0.4s ease;
+}
+
+.drop-button.open .triangle {
+    transform: rotate(180deg); /* Flips the triangle upside-down when the button is clicked */
+}
+
+/* Positions the date-range options, both dropdown and calendar select */
+.drop-calendar-options {
+    width: 100%;
+    margin-left: 5px;
+    display: flex;
+    flex-direction: row;
+}
+
+.drop-option {
+    background-color: rgba(192,192,192, 0.25); /* UMBC gray */
+    opacity: 0;
+    width: 100%;
+    margin-left: 10px;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.drop-option.open {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.drop-option li {
+    color: #000;
+    font-size: 15px;
+    cursor: pointer;
+    padding: 10px;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+}
+
+.drop-option li:hover {
+    background-color: #FEB516; /* UMBC gold */
+}
+
+/* Displays the calendar */
+.calendar {
+    background-color: rgba(192,192,192, 0.25); /* UMBC gray */
+    min-width: 500px;
+    opacity: 0;
+    pointer-events: none;
+    padding: 20px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.calendar.open {
+    opacity: 1;
+    pointer-events: all;
+}
+
+/* Positions the two-month layout on the calendar */
+.months-display {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    gap: 0 10px;
+}
+
+.month {
+    background-color: #FFFFFF;
+    min-width: 0;
+    padding: 10px;
+}
+
+.month-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.month-name {
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.nav-button {
+    background-color: rgba(192,192,192, 0.25); /* UMBC gray */
+    width: 20px;
+    height: 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nav-button:hover:not(:disabled) {
+    background-color: #C0C0C0; /* UMBC gray */
+    color: #FFFFFF;
+}
+
+.nav-button:disabled {
+    cursor: not-allowed;
+}
+
+/* Positions the weekday header */
+.day-header {
+    font-size: 12px;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    margin-bottom: 4px;
+}
+
+/* Positions the grid of days */
+.days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
+/* Displays each date */
+.day {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 0;
+    transition: color 0.1s;
+}
+
+.day.disabled {
+    opacity: 0.35;
+    cursor: none;
+}
+
+.day.other {
+    color: #C0C0C0; /* UMBC gray */
+}
+
+/* Provides a background overlay for the range of dates selected */
+.day.in-range::before {
+    content: "";
+    background: rgba(254,181,22, 0.25); /* UMBC gold */
+    inset: 0;
+    position: absolute;
+    z-index: -1;
+}
+
+/* Styles border rounding for dates within and at the endpoints of the range selected */
+.day.range-start::before { border-radius: 5px 0px 0px 5px; }
+.day.range-end::before { border-radius: 0px 5px 5px 0px; }
+.day.range-start.range-end::before { border-radius: 5px; }
+
+/* Accents dates at the endpoints of the range selected */
+.day.range-start::after, .day.range-end::after {
+    content: "";
+    background: #FEB516; /* UMBC gold */
+    border-radius: 5px;
+    inset: 0;
+    position: absolute;
+    z-index: -1;
+}
+
+.day.range-start, .day.range-end {
+    color: #FFFFFF;
+    font-weight: bold;
+}
+
+/* Styles hovered dates not in the range */
+.day:not(.range-start):not(.range-end):not(.disabled):not(.other):hover {
+    background: rgba(192,192,192, 0.25); /* UMBC gray */
+    border-radius: 5px;
+}
+
+/* Displays the apply-filters button */
+.apply-button {
+    background-color: #000;
+    padding: 10px 30px;
+    margin: 10px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease; /* Makes changes to the button happen smoothly */
+
+    /* Text style */
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: bold;
+    text-decoration: none;
+    text-align: center;
+
+    /* Position on page */
+    display: flex;
+    align-items: center;
+}
+
+/* Changes button's color when hovered */
+.apply-button:hover:not(:disabled) {
+    background-color: #FEB516; /* UMBC gold */
+}
+
+/* Enlarges button when pressed */
+.apply-button:active:not(:disabled) {
+    transform: scale(1.1);
+}
+
+/* Grays out the apply-filters button until filters are chosen */
+.apply-button:disabled {
+    background-color: #C4C4C4;
+    color: #FFFFFF;
+    cursor: not-allowed;
+}
+
+.error-message {
+    color: #B10000; /* UMBC red */
+    font-size: 15px;
+    min-height: 20px;
+    text-align: center;
+    margin-bottom: 6px;
+}
+
+/* Centers the second main content */
+.main-2 {
+    flex: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+/* Positions the chart and table */
+.data-img {
+    display: flex;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+/* Hides broken image icons while src is still blank */
+img[src=""] {
+    visibility: hidden;
+}
