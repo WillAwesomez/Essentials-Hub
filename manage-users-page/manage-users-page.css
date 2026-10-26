@@ -199,6 +199,10 @@ input.invalid {
     margin: 5px;
 }
 
+.invite-button-wrapper {
+    padding: 10px 30px;
+}
+
 .invite-button {
     background-color: #000;
     padding: 10px 30px;
