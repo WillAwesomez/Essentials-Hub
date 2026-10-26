@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 
 from database import SessionLocal
-from models import Department, Service, ServiceUsage, User
+from models import Department, Service, ServiceUsage, Student, User
 from schemas import (
     DepartmentResponse,
     ServiceResponse,
@@ -247,8 +247,62 @@ async def upload_file(
             detail=errors
         )
 
+    with SessionLocal() as session:
+        database_errors = []
+
+        # Validate every database reference first
+        for row_number, row in enumerate(rows, start=2):
+            student_id = int(row["student_id"])
+            service_id = int(row["service_id"])
+
+            student = session.get(
+                Student,
+                student_id
+            )
+
+            service = session.get(
+                Service,
+                service_id
+            )
+
+            if student is None:
+                database_errors.append(
+                    f"Row {row_number}: "
+                    f"student_id {student_id} does not exist"
+                )
+
+            if service is None:
+                database_errors.append(
+                    f"Row {row_number}: "
+                    f"service_id {service_id} does not exist"
+                )
+
+        # Do not insert anything if any row is invalid
+        if database_errors:
+            raise HTTPException(
+                status_code=400,
+                detail=database_errors
+            )
+
+        # All rows are valid, so now create the records
+        usage_records = []
+
+        for row in rows:
+            usage = ServiceUsage(
+                student_id=int(row["student_id"]),
+                service_id=int(row["service_id"]),
+                usage_date=date.fromisoformat(
+                    row["usage_date"]
+                )
+            )
+
+            usage_records.append(usage)
+
+        session.add_all(usage_records)
+        session.commit()
+
     return {
-        "message": "CSV file validated successfully",
+        "message": "CSV data uploaded successfully",
         "filename": file.filename,
         "rows": len(rows)
     }
