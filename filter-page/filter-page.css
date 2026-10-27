@@ -410,3 +410,34 @@ h3 {
 img[src=""] {
     visibility: hidden;
 }
+
+.filter-results {
+    width: 100%;
+    max-width: 800px;
+    text-align: center;
+    padding: 30px;
+}
+
+.result-card {
+    background-color: rgba(192,192,192,0.25);
+    border-radius: 20px;
+    padding: 40px;
+}
+
+.result-card h2 {
+    font-size: 28px;
+    margin-bottom: 20px;
+}
+
+.total-number {
+    font-size: 72px;
+    font-weight: bold;
+    color: #FEB516;
+}
+
+.service-list {
+    display: inline-block;
+    text-align: left;
+    font-size: 20px;
+    line-height: 2;
+}

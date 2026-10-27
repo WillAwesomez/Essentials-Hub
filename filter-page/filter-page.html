@@ -5,6 +5,7 @@
 <!DOCTYPE html>
 <html>
     <head>
+        <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Visualizations Page</title>
         <link rel="stylesheet" href="filter-page.css">
@@ -112,8 +113,13 @@
 
         <!-- chart and table section -->
         <main class="main-2">
-            <img src="filtered-forms-chart.png" class="data-img" width="1000">
-            <img src="filtered-forms-table.png" class="data-img" width="1000">
+            <div id="filter-results" class="filter-results">
+                <p id="results-message">
+                    Select a chart and date range, then apply the filters.
+                </p>
+
+                <div id="results-content"></div>
+            </div>
         </main>
         <script src="filter-page.js"></script>
     </body>
