@@ -85,7 +85,11 @@ form.addEventListener("submit", async function (e) {
 
     // TODO: Add call to backend to send email invitation and add user to the database
     alert('Success! An email invitation has been sent to ' + email.value.trim() + '.');
+    
+    // Reset the invitation options
     form.reset();
+    roleDisplay.textContent = "Select role";
+    inviteButton.disabled = true;
 });
 
 
@@ -102,3 +106,15 @@ function enableInviteButton() {
         inviteButton.disabled = true;
     }
 }
+
+// Closes the dropdown when the user clicks outside of it
+document.addEventListener("click", (event) => {
+    const path = event.composedPath();
+
+    if (isRoleOpen &&
+        !path.includes(roleTrigger) &&
+        !path.includes(roleOption)) {
+
+        closeRole();
+    }
+});
