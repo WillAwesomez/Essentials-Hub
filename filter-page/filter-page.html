@@ -57,12 +57,11 @@
                     </button>
                     <div class="drop-calendar-options">
                         <div id="date-range-option" class="drop-option"> <!-- dropdown menu -->
-                            <li>Today</li>
-                            <li>Last 7 days</li>
-                            <li>Last 30 days</li>
-                            <li>Last 6 months</li>
-                            <li>Last year</li>
-                            <li>Last 5 years</li>
+                            <li onclick="selectPreset('7days')">Last 7 days</li>
+                            <li onclick="selectPreset('30days')">Last 30 days</li>
+                            <li onclick="selectPreset('6months')">Last 6 months</li>
+                            <li onclick="selectPreset('1year')">Last year</li>
+                            <li onclick="selectPreset('5years')">Last 5 years</li>
                         </div>
                         <div id="calendar" class="calendar"> <!-- calendar -->
                             <div class="months-display">

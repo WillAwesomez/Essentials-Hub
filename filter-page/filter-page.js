@@ -58,6 +58,8 @@ const today = new Date(); // get today's date
 today.setHours(0,0,0,0);
 let currentYear = today.getFullYear(); // get the current year
 let currentMonth = today.getMonth() - 2; // start two months before now
+if (currentMonth < 0) { currentMonth += 12; currentYear--; } // wrap around to previous year
+const latestDate = new Date(today.getFullYear(), today.getMonth(), 0);
 
 // Get selected-range information
 let start = null; // the start of the selected date range
@@ -128,6 +130,28 @@ function hover(date) {
     }
 }
 
+// Selects a preset date range ending on the latest date with data (the last day of the previous month)
+function selectPreset(preset) {
+    let presetStart = new Date(latestDate);
+    switch (preset) {
+        case "7days":   presetStart.setDate(latestDate.getDate() - 6); break;
+        case "30days":  presetStart.setDate(latestDate.getDate() - 29); break;
+        case "6months": presetStart = new Date(latestDate.getFullYear(), latestDate.getMonth() - 5, 1); break;
+        case "1year":   presetStart = new Date(latestDate.getFullYear(), latestDate.getMonth() - 11, 1); break;
+        case "5years":  presetStart = new Date(latestDate.getFullYear(), latestDate.getMonth() - 59, 1); break;
+        default: return;
+    }
+    start = presetStart;
+    end = new Date(latestDate);
+    hovering = null;
+
+    // Show the end date's month in the right panel (the left panel is one month before it)
+    currentYear = end.getFullYear();
+    currentMonth = end.getMonth() - 1;
+    if (currentMonth < 0) { currentMonth += 12; currentYear--; } // wrap around to previous year
+    render();
+}
+
 // Renders the calendar dropdown
 function render() {
     // Configure the right panel to start one month after the left panel
@@ -141,14 +165,7 @@ function render() {
     renderPanel(daysSecond, rightYear, rightMonth); // display the right month
 
     // Disable navigating to next month if beyond this month in the current year or beyond this year
-    if (currentYear > today.getFullYear() ||
-        (currentMonth + 2) >= today.getMonth() && currentYear == today.getFullYear()) {
-        nextButton.disabled = true;
-    }
-    // Otherwise, enable navigating to next month
-    else {
-        nextButton.disabled = false;
-    }
+    nextButton.disabled = (currentYear * 12 + currentMonth + 1) >= (today.getFullYear() * 12 + today.getMonth() - 1);
 
     updateDisplay(); // update the display based on user selection
 }
@@ -276,3 +293,23 @@ function enableApplyButton() {
         applyButton.disabled = true;
     }
 }
+
+// Closes the dropdowns when the user clicks outside of them
+document.addEventListener("click", (event) => {
+    const path = event.composedPath();
+
+    if (isChartOpen &&
+        !path.includes(chartTrigger) &&
+        !path.includes(chartOption)) {
+
+        closeChart();
+    }
+
+    if (isCalendarOpen &&
+        !path.includes(calendarTrigger) &&
+        !path.includes(dateRangeOption) &&
+        !path.includes(calendar)) {
+        
+        closeCalendar();
+    }
+});

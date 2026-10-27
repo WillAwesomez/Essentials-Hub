@@ -78,11 +78,11 @@ h3 {
 
 /* Centers the first main content */
 .main-1 {
-    flex: 1;
+    flex: 0 0 auto;
     display: flex;
     align-items: flex-start;
     justify-content: center;
-    padding-top: 60px;
+    padding-top: 30px;
 }
 
 /* Positions the filtering-options row */
@@ -96,7 +96,9 @@ h3 {
 }
 
 .filter-option {
+    min-width: 280px;
     padding: 20px 30px;
+    position: relative;
 }
 
 .drop-button {
@@ -140,14 +142,20 @@ h3 {
 
 /* Positions the date-range options, both dropdown and calendar select */
 .drop-calendar-options {
-    width: 100%;
-    margin-left: 5px;
+    width: auto;
+    margin-left: 0;
+    top: calc(100% - 15px);
+    left: 40px;
+    right: 20px;
+    position: absolute;
     display: flex;
     flex-direction: row;
+    pointer-events: none;
+    z-index: 10;
 }
 
 .drop-option {
-    background-color: rgba(192,192,192, 0.25); /* UMBC gray */
+    background-color: #E5E5E5;
     opacity: 0;
     width: 100%;
     margin-left: 10px;
@@ -176,9 +184,28 @@ h3 {
     background-color: #FEB516; /* UMBC gold */
 }
 
+.filter-option > .drop-option {
+    position: absolute;
+    top: calc(100% - 15px);
+    left: 40px;
+    width: max-content;
+    min-width: calc(100% - 60px);
+    margin-left: 0;
+    z-index: 10;
+}
+
+.filter-option:has(.drop-calendar-options) {
+    width: 740px;
+}
+
+.drop-calendar-options > .drop-option {
+    width: max-content;
+    flex-shrink: 0;
+}
+
 /* Displays the calendar */
 .calendar {
-    background-color: rgba(192,192,192, 0.25); /* UMBC gray */
+    background-color: #E5E5E5;
     min-width: 500px;
     opacity: 0;
     pointer-events: none;
@@ -364,11 +391,11 @@ h3 {
 
 /* Centers the second main content */
 .main-2 {
-    flex: 2;
+    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     padding: 20px;
 }
 
