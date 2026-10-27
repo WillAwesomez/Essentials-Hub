@@ -285,6 +285,25 @@ function sameDay(a, b) {
 // Get information from the HTML
 const applyButton = document.getElementById("apply-button");
 
+const resultsMessage = document.getElementById("results-message");
+
+const resultsContent = document.getElementById("results-content");
+
+// Date helper
+function formatApiDate(date) {
+    const year = date.getFullYear();
+
+    const month = String(
+        date.getMonth() + 1
+    ).padStart(2, "0");
+
+    const day = String(
+        date.getDate()
+    ).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
 // Enable the apply-filters button if all filters have been selected
 function enableApplyButton() {
     if (isChartSelected && isDateRangeSelected) {
@@ -313,3 +332,121 @@ document.addEventListener("click", (event) => {
         closeCalendar();
     }
 });
+
+applyButton.addEventListener("click", async () => {
+    if (!start || !end) {
+        return;
+    }
+
+    const startDate = formatApiDate(start);
+    const endDate = formatApiDate(end);
+
+    try {
+        const response = await fetch(
+            `http://127.0.0.1:8000/api/usage/summary?start_date=${startDate}&end_date=${endDate}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            resultsMessage.textContent =
+                data.detail || "Unable to load filtered data.";
+
+            resultsContent.innerHTML = "";
+            return;
+        }
+
+        displayResults(data);
+
+    } catch (error) {
+        console.error("Filter error:", error);
+
+        resultsMessage.textContent =
+            "Unable to connect to the server.";
+
+        resultsContent.innerHTML = "";
+    }
+});
+
+function displayResults(data) {
+    const selectedChart = chartDisplay.textContent;
+
+    resultsMessage.textContent = "";
+
+    if (selectedChart === "Total Service Usage") {
+        displayTotalUsage(data);
+        return;
+    }
+
+    if (selectedChart === "Top Three Services") {
+        displayTopServices(data);
+        return;
+    }
+
+    resultsContent.innerHTML = `
+        <p>
+            This visualization is not yet connected
+            to backend data.
+        </p>
+    `;
+}
+
+function displayTotalUsage(data) {
+    const usageWord =
+        data.total_usage === 1 ? "service usage" : "service usages";
+
+    resultsContent.innerHTML = `
+        <div class="result-card">
+            <h2>Total Service Usage</h2>
+            <p class="total-number">
+                ${data.total_usage}
+            </p>
+            <p>
+                ${usageWord} during the selected period
+            </p>
+        </div>
+    `;
+}
+
+function displayTopServices(data) {
+    const topServices = [...data.services]
+        .sort((a, b) =>
+            b.usage_count - a.usage_count
+        )
+        .slice(0, 3);
+
+    if (topServices.length === 0) {
+        resultsContent.innerHTML = `
+            <p>
+                No service usage was found
+                for this date range.
+            </p>
+        `;
+        return;
+    }
+
+    let html = `
+        <div class="result-card">
+            <h2>Top Three Services</h2>
+            <ol class="service-list">
+    `;
+
+    topServices.forEach(service => {
+        const usageWord =
+            service.usage_count === 1 ? "usage" : "usages";
+
+        html += `
+            <li>
+                <strong>${service.service_name}</strong>
+                — ${service.usage_count} ${usageWord}
+            </li>
+        `;
+    });
+
+    html += `
+            </ol>
+        </div>
+    `;
+
+    resultsContent.innerHTML = html;
+}
