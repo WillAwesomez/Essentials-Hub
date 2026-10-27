@@ -1,0 +1,382 @@
+from fastapi.middleware.cors import CORSMiddleware
+from auth import hash_password, verify_password
+from datetime import date
+from upload_validation import validate_csv
+
+from fastapi import FastAPI, File, HTTPException, UploadFile
+from sqlalchemy import func, select
+from sqlalchemy.orm import selectinload
+
+from database import SessionLocal
+from models import Department, Service, ServiceUsage, Student, User
+from schemas import (
+    DepartmentResponse,
+    ServiceResponse,
+    UsageResponse,
+    UsageSummaryResponse,
+    UserCreate,
+    UserResponse,
+    LoginRequest
+)
+
+
+
+app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:8080",
+        "http://127.0.0.1:8080"
+    ],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/")
+def home():
+    return {
+        "message": "Essentials Hub backend is running!"
+    }
+
+
+@app.get(
+    "/api/services",
+    response_model=list[ServiceResponse]
+)
+def get_services():
+    with SessionLocal() as session:
+        statement = (
+            select(Service)
+            .options(selectinload(Service.department))
+        )
+
+        result = session.execute(statement)
+        services = result.scalars().all()
+
+        return services
+
+
+@app.get(
+    "/api/services/{service_id}",
+    response_model=ServiceResponse
+)
+def get_service(service_id: int):
+    with SessionLocal() as session:
+        service = session.get(Service, service_id)
+
+        if service is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Service not found"
+            )
+
+        return service
+
+@app.get(
+    "/api/departments",
+    response_model=list[DepartmentResponse]
+)
+def get_departments():
+    with SessionLocal() as session:
+        statement = select(Department)
+
+        result = session.execute(statement)
+        departments = result.scalars().all()
+
+        return departments
+
+
+@app.get(
+    "/api/departments/{department_id}",
+    response_model=DepartmentResponse
+)
+def get_department(department_id: int):
+    with SessionLocal() as session:
+        department = session.get(
+            Department,
+            department_id
+        )
+
+        if department is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Department not found"
+            )
+
+        return department
+
+
+@app.get(
+    "/api/usage",
+    response_model=list[UsageResponse]
+)
+def get_usage(
+    start_date: date | None = None,
+    end_date: date | None = None
+):
+    if (
+        start_date is not None
+        and end_date is not None
+        and start_date > end_date
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Start date cannot be after end date"
+        )
+
+    with SessionLocal() as session:
+        statement = (
+            select(ServiceUsage)
+            .options(
+                selectinload(ServiceUsage.service)
+            )
+        )
+
+        if start_date is not None:
+            statement = statement.where(
+                ServiceUsage.usage_date >= start_date
+            )
+
+        if end_date is not None:
+            statement = statement.where(
+                ServiceUsage.usage_date <= end_date
+            )
+
+        usages = session.scalars(statement).all()
+
+        return usages
+
+
+@app.get(
+    "/api/usage/summary",
+    response_model=UsageSummaryResponse
+)
+def get_usage_summary(
+    start_date: date | None = None,
+    end_date: date | None = None
+):
+    if (
+        start_date is not None
+        and end_date is not None
+        and start_date > end_date
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Start date cannot be after end date"
+        )
+
+    with SessionLocal() as session:
+        statement = (
+            select(
+                Service.service_id,
+                Service.service_name,
+                func.count(ServiceUsage.usage_id).label("usage_count")
+            )
+            .join(
+                ServiceUsage,
+                Service.service_id == ServiceUsage.service_id
+            )
+        )
+
+        if start_date is not None:
+            statement = statement.where(
+                ServiceUsage.usage_date >= start_date
+            )
+
+        if end_date is not None:
+            statement = statement.where(
+                ServiceUsage.usage_date <= end_date
+            )
+
+        statement = statement.group_by(
+            Service.service_id,
+            Service.service_name
+        )
+
+        result = session.execute(statement)
+        rows = result.all()
+
+        services = []
+
+        for row in rows:
+            services.append(
+                {
+                    "service_id": row.service_id,
+                    "service_name": row.service_name,
+                    "usage_count": row.usage_count
+                }
+            )
+
+        total_usage = sum(
+            service["usage_count"]
+            for service in services
+        )
+
+        return {
+            "total_usage": total_usage,
+            "services": services
+        }
+
+
+@app.post("/api/uploads")
+async def upload_file(
+    file: UploadFile = File(...)
+):
+    if not file.filename:
+        raise HTTPException(
+            status_code=400,
+            detail="No file was provided"
+        )
+
+    if not file.filename.lower().endswith(".csv"):
+        raise HTTPException(
+            status_code=400,
+            detail="Only CSV files are supported"
+        )
+
+    contents = await file.read()
+
+    rows, errors = validate_csv(contents)
+
+    if errors:
+        raise HTTPException(
+            status_code=400,
+            detail=errors
+        )
+
+    with SessionLocal() as session:
+        database_errors = []
+
+        # Validate every database reference first
+        for row_number, row in enumerate(rows, start=2):
+            student_id = int(row["student_id"])
+            service_id = int(row["service_id"])
+
+            student = session.get(
+                Student,
+                student_id
+            )
+
+            service = session.get(
+                Service,
+                service_id
+            )
+
+            if student is None:
+                database_errors.append(
+                    f"Row {row_number}: "
+                    f"student_id {student_id} does not exist"
+                )
+
+            if service is None:
+                database_errors.append(
+                    f"Row {row_number}: "
+                    f"service_id {service_id} does not exist"
+                )
+
+        # Do not insert anything if any row is invalid
+        if database_errors:
+            raise HTTPException(
+                status_code=400,
+                detail=database_errors
+            )
+
+        # All rows are valid, so now create the records
+        usage_records = []
+
+        for row in rows:
+            usage = ServiceUsage(
+                student_id=int(row["student_id"]),
+                service_id=int(row["service_id"]),
+                usage_date=date.fromisoformat(
+                    row["usage_date"]
+                )
+            )
+
+            usage_records.append(usage)
+
+        session.add_all(usage_records)
+        session.commit()
+
+    return {
+        "message": "CSV data uploaded successfully",
+        "filename": file.filename,
+        "rows": len(rows)
+    }
+
+
+@app.post(
+    "/api/users",
+    response_model=UserResponse,
+    status_code=201
+)
+def create_user(user_data: UserCreate):
+    with SessionLocal() as session:
+        statement = select(User).where(
+            User.email == user_data.email
+        )
+
+        existing_user = session.scalar(statement)
+
+        if existing_user is not None:
+            raise HTTPException(
+                status_code=409,
+                detail="An account with this email already exists"
+            )
+
+        new_user = User(
+            first_name=user_data.first_name,
+            last_name=user_data.last_name,
+            email=user_data.email,
+            password_hash=hash_password(
+                user_data.password
+            ),
+            position=None,
+            department_id=None,
+            access_role="viewer"
+        )
+
+        session.add(new_user)
+        session.commit()
+        session.refresh(new_user)
+
+        return new_user
+
+
+@app.post("/api/auth/login")
+def login(login_data: LoginRequest):
+    with SessionLocal() as session:
+        statement = select(User).where(
+            User.email == login_data.email
+        )
+
+        user = session.scalar(statement)
+
+        if user is None:
+            raise HTTPException(
+                status_code=401,
+                detail="Invalid email or password"
+            )
+
+        if not verify_password(
+            login_data.password,
+            user.password_hash
+        ):
+            raise HTTPException(
+                status_code=401,
+                detail="Invalid email or password"
+            )
+
+        return {
+            "message": "Login successful",
+            "user": {
+                "user_id": user.user_id,
+                "first_name": user.first_name,
+                "last_name": user.last_name,
+                "email": user.email,
+                "access_role": user.access_role
+            }
+        }

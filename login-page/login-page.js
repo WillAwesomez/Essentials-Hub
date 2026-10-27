@@ -22,7 +22,7 @@ function clearError() {
 }
 
 // Runs when the user submits the login form
-form.addEventListener("submit", (event) => {
+form.addEventListener("submit", async (event) => {
     event.preventDefault(); // Prevents the browser from refreshing or submitting the form normally
 
     const username = usernameInput.value.trim(); // Removes extra spaces
@@ -48,8 +48,51 @@ form.addEventListener("submit", (event) => {
 
     clearError(); // Clears any previous errors when both fields are filled
 
-    // TODO: Replace this with a real request to backend
-    console.log("Login submitted for:", username);
+    const loginData = {
+        email: username,
+        password: password
+    };
+
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:8000/api/auth/login",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(loginData)
+            }
+        );
+
+        const data = await response.json();
+
+        console.log("Login response status:", response.status);
+        console.log("Login response data:", data);
+
+        if (!response.ok) {
+            showError(
+                data.detail || "Invalid email or password.",
+                usernameInput,
+                passwordInput
+            );
+            return;
+        }
+
+        console.log("LOGIN ACCEPTED - REDIRECTING");
+
+        document.location.href =
+            "../visualizations-page/visualizations-page.html";
+
+    } catch (error) {
+        console.error("Login error:", error);
+
+        showError(
+            "Unable to connect to the server.",
+            usernameInput,
+            passwordInput
+        );
+    }
 });
 
 // Clears the error state as the user starts typing again
