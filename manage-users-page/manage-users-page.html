@@ -22,9 +22,36 @@
             </div>
         </header>
 
-        <!-- add-user button -->
+        <!-- invite-user options -->
         <main class="main-1">
-            <a class="add-button" href="../add-user-page/add-user-page.html">Add User</a>
+            <div class="invitation-row">
+
+                <!-- role selection -->
+                <div class="invitation-option">
+                    <button id="role-button" class="drop-button">
+                        <span id="role-display">Select role</span>
+                        <svg class="triangle"></svg>
+                    </button>
+                    <div id="role-option" class="drop-option"> <!-- dropdown menu -->
+                        <li onclick="updateRoleButton('Viewer')">Viewer</li>
+                        <li onclick="updateRoleButton('Contributor')">Contributor</li>
+                        <li onclick="updateRoleButton('Administrator')">Administrator</li>
+                    </div>
+                </div>
+
+                <!-- email input and invite-user button -->
+                <div class="invitation-option">
+                    <form id="invite-user-form" novalidate>
+                        <div class="input-group">
+                            <input type="text" id="email" name="email" autocomplete="email" placeholder="Email address">
+                            <p class="error-message" id="error-message"></p>
+                        </div>
+                        <div class="invite-button-wrapper">
+                            <button type="submit" id="invite-button" class="invite-button" disabled>Invite user</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </main>
 
         <!-- user table -->
@@ -58,7 +85,7 @@
                     <td>Assistant Director, Retriever Essentials</td> <!-- position -->
                     <td>Contributor</td> <!-- role -->
                     <td> <!-- remove-user button -->
-                        <a class="remove-button" href="../remove-user-page/remove-user-page.html">Remove</a>
+                        <button class="remove-button">Remove</button>
                     </td>
                 </tr>
                 <tr>
@@ -71,7 +98,7 @@
                     <td>Director, Essentials Needs and Connections</td> <!-- position -->
                     <td>Viewer</td> <!-- role -->
                     <td> <!-- remove-user button -->
-                        <a class="remove-button" href="../remove-user-page/remove-user-page.html">Remove</a>
+                        <button class="remove-button">Remove</button>
                     </td>
                 </tr>
                 <tr>
@@ -84,7 +111,7 @@
                     <td>N/A, Veteran Student Success</td> <!-- position -->
                     <td>Contributor</td> <!-- role -->
                     <td> <!-- remove-user button -->
-                        <a class="remove-button" href="../remove-user-page/remove-user-page.html">Remove</a>
+                        <button class="remove-button">Remove</button>
                     </td>
                 </tr>
                 <tr>
@@ -97,7 +124,7 @@
                     <td>Director, Retriever Cares</td> <!-- position -->
                     <td>Viewer</td> <!-- role -->
                     <td> <!-- remove-user button -->
-                        <a class="remove-button" href="../remove-user-page/remove-user-page.html">Remove</a>
+                        <button class="remove-button">Remove</button>
                     </td>
                 </tr>
                 <tr>
@@ -110,10 +137,11 @@
                     <td>Case Manager, Retriever Cares</td> <!-- position -->
                     <td>Contributor</td> <!-- role -->
                     <td> <!-- remove-user button -->
-                        <a class="remove-button" href="../remove-user-page/remove-user-page.html">Remove</a>
+                        <button class="remove-button">Remove</button>
                     </td>
                 </tr>
             </table>
         </main>
+        <script src="manage-users-page.js"></script>
     </body>
 </html>
