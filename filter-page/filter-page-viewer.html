@@ -1,0 +1,124 @@
+<!-- Essentials Hub Filter Page -->
+<!-- CMSC 447 - Principles of Software Engineering -->
+<!-- Section 6 Team 5 -->
+
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Visualizations Page</title>
+        <link rel="stylesheet" href="filter-page.css">
+    </head>
+    <body>
+        <!-- navigation bar -->
+        <header class="navbar">
+            <img class="logo" src="logo.png"> <!-- logo -->
+            <a href="../visualizations-page/visualizations-page-viewer.html">Home</a>
+            <a href="#">Filter Data</a>
+            <div class="avatar">
+                <img class="avatar-img" src="profile_default.PNG"> <!-- profile image -->
+            </div>
+        </header>
+        
+        <!-- filtering options -->
+        <main class="main-1">
+            <div class="filter-row">
+
+                <!-- chart selection -->
+                <div class="filter-option">
+                    <button id="chart-button" class="drop-button">
+                        <span id="chart-display">Select chart</span>
+                        <svg class="triangle"></svg>
+                    </button>
+                    <div id="chart-option" class="drop-option"> <!-- dropdown menu -->
+                        <li onclick="updateChartButton('Counseling Topics')">Counseling Topics</li>
+                        <li onclick="updateChartButton('Form Submissions')">Form Submissions</li>
+                        <li onclick="updateChartButton('Pounds of Food Distributed')">Pounds of Food Distributed</li>
+                        <li onclick="updateChartButton('Scholarship Funding')">Scholarship Funding</li>
+                        <li onclick="updateChartButton('Top Three Services')">Top Three Services</li>
+                        <li onclick="updateChartButton('Total Service Usage')">Total Service Usage</li>
+                    </div>
+                </div>
+
+                <!-- date-range selection -->
+                <!-- based on https://webdevpuneet.com/ui-snippets/date-range-picker/ -->
+                <div class="filter-option">
+                    <button id="date-range-button" class="drop-button">
+                        <svg class="calendar-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6"/>
+                            <line x1="8" y1="2" x2="8" y2="6"/>
+                            <line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                        <span id="date-range-display">Select date range</span>
+                        <svg class="triangle"></svg>
+                    </button>
+                    <div class="drop-calendar-options">
+                        <div id="date-range-option" class="drop-option"> <!-- dropdown menu -->
+                            <li onclick="selectPreset('7days')">Last 7 days</li>
+                            <li onclick="selectPreset('30days')">Last 30 days</li>
+                            <li onclick="selectPreset('6months')">Last 6 months</li>
+                            <li onclick="selectPreset('1year')">Last year</li>
+                            <li onclick="selectPreset('5years')">Last 5 years</li>
+                        </div>
+                        <div id="calendar" class="calendar"> <!-- calendar -->
+                            <div class="months-display">
+                                <div id="month-1" class="month"> <!-- first month -->
+                                    <div class="month-header">
+                                        <button id="prev-button" class="nav-button">&#8249;</button>
+                                        <span id="month-name-1" class="month-name"></span>
+                                    </div>
+                                    <div class="day-header">
+                                        <span>Su</span>
+                                        <span>Mo</span>
+                                        <span>Tu</span>
+                                        <span>We</span>
+                                        <span>Th</span>
+                                        <span>Fr</span>
+                                        <span>Sa</span>
+                                    </div>
+                                    <div id="days-1" class="days"></div>
+                                </div>
+                                <div></div> <!-- space between months -->
+                                <div id="month-2" class="month"> <!-- second month -->
+                                    <div class="month-header">
+                                        <span id="month-name-2" class="month-name"></span>
+                                        <button id="next-button" class="nav-button" disabled>&#8250;</button>
+                                    </div>
+                                    <div class="day-header">
+                                        <span>Su</span>
+                                        <span>Mo</span>
+                                        <span>Tu</span>
+                                        <span>We</span>
+                                        <span>Th</span>
+                                        <span>Fr</span>
+                                        <span>Sa</span>
+                                    </div>
+                                    <div id="days-2" class="days"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- apply-filters button -->
+                <div class="filter-option">
+                    <button type="submit" id="apply-button" class="apply-button" disabled>Apply Filters</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- chart and table section -->
+        <main class="main-2">
+            <div id="filter-results" class="filter-results">
+                <p id="results-message">
+                    Select a chart and date range, then apply the filters.
+                </p>
+
+                <div id="results-content"></div>
+            </div>
+        </main>
+        <script src="filter-page.js"></script>
+    </body>
+</html>
