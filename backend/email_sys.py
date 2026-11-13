@@ -15,23 +15,14 @@ receiver_email = os.getenv("GMAIL_USER")
 
 # Helper function to decide whether we're in debug or normal mode
 def send(msg, sender_email, debug=False):
-    # Debug mode: use localhost and send messages without encryption
-    if debug:
-        smtp_server = "localhost"
-        port = 8025
-        with smtplib.SMTP(smtp_server, port) as server:
-            server.send_message(msg)
-    
-    # Normal mode: use gmail account and send messages with encryption
-    else:
-        smtp_server = "smtp.gmail.com"
-        port = 465
-        password = os.getenv("GMAIL_PASSWORD")
+    smtp_server = "smtp.gmail.com"
+    port = 465
+    password = os.getenv("GMAIL_PASSWORD")
 
-        context = ssl.create_default_context()
-        with smtplib.SMTP_SSL(smtp_server, port, context=context) as server:
-            server.login(sender_email, password)
-            server.send_message(msg)
+    context = ssl.create_default_context()
+    with smtplib.SMTP_SSL(smtp_server, port, context=context) as server:
+        server.login(sender_email, password)
+        server.send_message(msg)
 
 
 # Call when an Admin invites a new user
