@@ -22,7 +22,7 @@ body {
     height: 90px;
     display: flex;
     align-items: center;
-    overflow: hidden;
+    overflow: visible; /* Allows logout dropdown to show outside the navigation bar */
 }
 
 .logo {
@@ -32,7 +32,7 @@ body {
     margin-right: auto;
 }
 
-.navbar a {
+.navbar > a {
     color: #000;
     font-size: 20px;
     font-weight: bold;
@@ -43,19 +43,22 @@ body {
 }
 
 /* Changes text's color when hovered */
-.navbar a:hover {
+.navbar > a:hover {
     color: #FFFFFF;
 }
 
-/* Circular user icon area */
+.user-icon {
+    display: block;
+    padding: 0;
+}
+
+/* Circular user-icon area */
 .avatar {
     width: 65px;
     height: 65px;
     border-radius: 50%;
     background-color: #FFFFFF;
     overflow: hidden;
-    margin-left: 30px;
-    margin-right: 20px;
 }
 
 /* Fills the profile image in circular avatar area */
@@ -64,6 +67,64 @@ body {
     height: 100%;
     object-fit: cover;
     display: block;
+}
+
+.logout-container {
+    position: relative;
+    height: 100%;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+}
+
+.logout-container:hover {
+    background-color: #C0C0C0; /* UMBC gray */
+}
+
+.logout-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: max-content;
+    min-width: 100%;
+    opacity: 0; 
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    transition: opacity 0.2s ease; /* Smooths the dropdown menu's transition */
+    z-index: 10;
+}
+
+/* Opens the logout-option dropdown */
+.logout-container:hover > .logout-dropdown,
+.logout-dropdown.open {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.logout-dropdown li {
+    background-color: rgba(192,192,192, 0.5); /* UMBC gray */
+    list-style: none;
+}
+
+.logout-dropdown li a {
+    color: #B10000; /* UMBC red */
+    font-size: 15px;
+    font-weight: bold;
+    text-decoration: none;
+    padding: 15px 0px 15px 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.logout-dropdown li:hover {
+    background-color: #FEB516; /* UMBC gold */
+}
+
+.logout-icon {
+    width: 20px;
+    height: 20px;
 }
 
 /* Hides broken image icons while src is still blank */

@@ -8,6 +8,7 @@ The website design is implemented using HTML and CSS. For the page's current nee
 - `manage-users-page.html`: The basic UI for the manage-users page
 - `logo.png`: The Essentials Hub logo (transparent background)
 - `profile_default.png`: The default profile image used for the user icon
+- `logout-line-svgrepo-com.svg`: The logout icon
 - `README.md`: The document you're reading right now!
 
 ## How to Run
@@ -25,5 +26,6 @@ The manage-users page currently includes:
 - Success alert
 - Invalid-field highlighting
 - Invite User button
+- Logout option
 
-Note: Adding a user to the database and sending the email invitation has not yet been implemented. This functionality will be added when the frontend is connected to the backend.
+Note: Adding and removing users, sending the email notifications, and updating user roles has not yet been implemented. This functionality will be added when the frontend is connected to the backend.

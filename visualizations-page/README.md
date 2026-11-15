@@ -8,6 +8,7 @@ The website design is implemented using HTML and CSS. For the page's current nee
 - `visualizations-page.html`: The basic UI for the visualizations page
 - `logo.png`: The Essentials Hub logo (transparent background)
 - `profile_default.png`: The default profile image used for the user icon
+- `logout-line-svgrepo-com.svg`: The logout icon
 - `*.png`: Sample charts
 - `README.md`: The document you're reading right now!
 
@@ -19,4 +20,7 @@ The website design is implemented using HTML and CSS. For the page's current nee
 5. Choose what browser you want to use.
 
 ## Current Functionality
-There is no functionality currently. The actual displaying of charts and data insights has not been implemented yet and will be added when the frontend is connected to the backend.
+The visualizations page currently includes:
+- Logout option
+
+Note: The actual displaying of charts and data insights has not been implemented yet and will be added when the frontend is connected to the backend.

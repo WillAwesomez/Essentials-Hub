@@ -9,6 +9,7 @@ The website design is implemented using HTML, CSS, and JavaScript.
 - `filter-page.js`: Handles filter dropdowns and validation
 - `logo.png`: The Essentials Hub logo (transparent background)
 - `profile_default.png`: The default profile image used for the user icon
+- `logout-line-svgrepo-com.svg`: The logout icon
 - `filtered-forms-chart.png`: Sample chart
 - `filtered-forms-table.png`: Sample data table
 - `README.md`: The document you're reading right now!
@@ -25,5 +26,6 @@ The filter page currently includes:
 - Dropdown options
 - Calendar date-range select
 - Apply Filters button
+- Logout option
 
-The actual displaying and filtering of charts and tables has not been implemented yet and will be added when the frontend is connected to the backend.
+Note: The actual displaying and filtering of charts and tables has not been implemented yet and will be added when the frontend is connected to the backend.
