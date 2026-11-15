@@ -49,7 +49,7 @@ def send_removal(removed_user_name, removed_user_email):
 def send_monthly_reminders():
     contributors = select(User).where(User.access_role == "Contributor")
     for c in contributors:
-        msg = monthly_reminder_email(c.first_name + c.last_name, c.email, sender_email)
+        msg = monthly_reminder_email(c.first_name + " " + c.last_name, c.email, sender_email)
         try:
             send(msg, sender_email)
             print("Email successfuly sent!")
@@ -61,7 +61,7 @@ def send_monthly_reminders():
 def send_monthly_notifications():
     viewers = User.query.all()
     for v in viewers:
-        msg = monthly_notification_email(v.first_name + v.last_name, v.email, sender_email)
+        msg = monthly_notification_email(v.first_name + " " + v.last_name, v.email, sender_email)
         try:
             send(msg, sender_email)
             print("Email successfuly sent!")
