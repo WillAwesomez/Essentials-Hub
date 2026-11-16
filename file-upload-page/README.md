@@ -1,5 +1,5 @@
 # File Upload Page
-This directory contains the files for the file upload page of the Essentials Hub website.
+This directory contains the files for the file-upload page of the Essentials Hub website.
 
 The website design is implemented using HTML, CSS, and JavaScript.
 
@@ -9,6 +9,7 @@ The website design is implemented using HTML, CSS, and JavaScript.
 - `file-upload-page.js`: Handles file preview and displaying correct information
 - `logo.png`: The Essentials Hub logo (transparent background)
 - `profile_default.png`: The default profile image used for the user icon
+- `logout-line-svgrepo-com.svg`: The logout icon
 - `README.md`: The document you're reading right now!
 
 ## How to Run
@@ -19,10 +20,11 @@ The website design is implemented using HTML, CSS, and JavaScript.
 5. Choose what browser you want to use.
 
 ## Current Functionality
-The file upload page currently includes:
-- Selecting a file for upload.
-- Previewing the selected file before submission.
-- Displaying a success card after the file is submitted through the current frontend interaction.
-- Disabling the submit button until a supported file is selected.
+The file-upload page currently includes:
+- Selecting a file for upload
+- Previewing the selected file before submission
+- Displaying a success card after the file is submitted through the current frontend interaction
+- Disabling the submit button until a supported file is selected
+- Logout option
 
 Note: Uploading the file to the database has not yet been implemented. This functionality will be added when the frontend is connected to the backend.
