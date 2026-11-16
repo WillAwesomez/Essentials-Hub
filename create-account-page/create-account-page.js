@@ -51,30 +51,11 @@ function recheckCredentials(input, isValid) {
     }
 }
 
-// Re-checks the department and position fields as the user types and clears the error once valid
-function recheckProfile(input) {
-    if (!input.classList.contains("invalid")) return;
-
-    if (input.value.trim()) {
-        input.classList.remove("invalid");
-    }
-
-    // Remove the message once neither field is flagged anymore
-    if (!department.classList.contains("invalid") && !position.classList.contains("invalid")) {
-        errorMessage.textContent = "";
-    } else if (errorMessage.textContent === DEPARTMENT_ERROR || errorMessage.textContent === POSITION_ERROR) {
-        // Switch to the message for whichever field is still flagged
-        errorMessage.textContent = department.classList.contains("invalid") ? DEPARTMENT_ERROR : POSITION_ERROR;
-    }
-}
-
 // Checks the username and password again whenever the user types
 firstName.addEventListener("input", () => recheckName(firstName));
 lastName.addEventListener("input", () => recheckName(lastName));
 username.addEventListener("input", () => recheckCredentials(username, isUsernameValid));
 password.addEventListener("input", () => recheckCredentials(password, isPasswordValid));
-department.addEventListener("input", () => recheckProfile(department));
-position.addEventListener("input", () => recheckProfile(position));
 
 form.addEventListener("submit", async function (e) {
     e.preventDefault();
@@ -84,14 +65,10 @@ form.addEventListener("submit", async function (e) {
     lastName.classList.remove("invalid");
     username.classList.remove("invalid");
     password.classList.remove("invalid");
-    department.classList.remove("invalid");
-    position.classList.remove("invalid");
     errorMessage.textContent = "";
 
     let hasNameError = false;
     let hasCredentialsError = false;
-    let hasDepartmentError = false;
-    let hasPositionError = false;
 
     if (!firstName.value.trim()) {
         firstName.classList.add("invalid"); // Adds the CSS class that highlights the field
@@ -101,16 +78,6 @@ form.addEventListener("submit", async function (e) {
     if (!lastName.value.trim()) {
         lastName.classList.add("invalid"); // Adds the CSS class that highlights the field
         hasNameError = true;
-    }
-
-    if (!department.value.trim()) {
-        department.classList.add("invalid");
-        hasDepartmentError = true;
-    }
-
-    if (!position.value.trim()) {
-        position.classList.add("invalid");
-        hasPositionError = true;
     }
 
     if (!isUsernameValid()) {
@@ -129,12 +96,6 @@ form.addEventListener("submit", async function (e) {
         return;
     } else if (hasNameError) {
         errorMessage.textContent = "Invalid name; please try again.";
-        return;
-    } else if (hasDepartmentError) {
-        errorMessage.textContent = "Empty input; please try again.";
-        return;
-    } else if (hasPositionError) {
-        errorMessage.textContent = "Empty input; please try again.";
         return;
     }
 

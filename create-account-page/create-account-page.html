@@ -26,16 +26,16 @@
                     Password must be at least 8 characters long and contain at least one special character and number.
                 </p>
 
-                <!-- collect name, username, and password from the user -->
+                <!-- collect username, password, name, department, and position from the user -->
                 <form id="create-account-form" novalidate>
-                    <label for="first-name">First name</label>
-                    <input type="text" id="first-name" name="first-name" autocomplete="first-name">
-                    <label for="last-name">Last name</label>
-                    <input type="text" id="last-name" name="last-name" autocomplete="last-name">
-                    <label for="username">Username</label>
+                    <label for="username">Username<span class="required">*</span></label>
                     <input type="text" id="username" name="username" autocomplete="username">
-                    <label for="password">Password</label>
+                    <label for="password">Password<span class="required">*</span></label>
                     <input type="password" id="password" name="password" autocomplete="new-password">
+                    <label for="first-name">First name<span class="required">*</span></label>
+                    <input type="text" id="first-name" name="first-name" autocomplete="first-name">
+                    <label for="last-name">Last name<span class="required">*</span></label>
+                    <input type="text" id="last-name" name="last-name" autocomplete="last-name">
                     <label for="department">Department</label>
                     <input type="text" id="department" name="department" autocomplete="organization">
                     <label for="position">Position</label>
