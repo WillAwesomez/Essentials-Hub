@@ -97,7 +97,7 @@ h3 {
     right: 0;
     width: max-content;
     min-width: 100%;
-    opacity: 0; 
+    opacity: 0;
     pointer-events: none;
     display: flex;
     flex-direction: column;
@@ -299,7 +299,6 @@ img[src=""] {
         flex-wrap: nowrap;
         align-items: center;
         justify-content: space-between;
-        padding: 0 8px;
     }
 
     .logo {
@@ -309,7 +308,7 @@ img[src=""] {
     }
 
     .navbar a {
-        font-size: 12px;
+        font-size: 10px;
         padding: 10px 5px;
         white-space: nowrap;
         flex-shrink: 1;
@@ -320,6 +319,26 @@ img[src=""] {
         height: 35px;
         margin: 0 5px;
         flex-shrink: 0;
+    }
+
+    .logout-container {
+        padding: 0 10px;
+        flex-shrink: 0;
+    }
+
+    .navbar > a {
+        min-width: 0;
+    }
+
+    .logout-dropdown li a {
+        font-size: 12px;
+        padding: 10px 0px 10px 10px;
+        gap: 5px;
+    }
+
+    .logout-icon {
+        width: 14px;
+        height: 14px;
     }
 
     .main-1 {
