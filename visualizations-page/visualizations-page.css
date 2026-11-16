@@ -220,3 +220,169 @@ h3 {
 img[src=""] {
     visibility: hidden;
 }
+
+/* Adjust for tablets  */
+@media (min-width: 481px) and (max-width: 1300px) {
+    .navbar {
+        height: 75px;
+    }
+
+    .logo {
+        width: 90px;
+        height: 90px;
+    }
+
+    .navbar a {
+        font-size: 15px;
+        padding: 15px 10px;
+    }
+
+    .avatar {
+        width: 50px;
+        height: 50px;
+        margin-left: 10px;
+        margin-right: 10px;
+    }
+
+    .main-1 {
+        padding: 40px 20px 0;
+    }
+
+    .insights-section {
+        max-width: 470px;
+    }
+
+    .main-2 {
+        padding: 10px 20px 30px;
+    }
+
+    /* two columns with space between them, like the desktop version */
+    .charts-table {
+        width: 100%;
+        max-width: 900px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 30px;
+        justify-items: center;
+    }
+
+    /* lets the table cells sit directly in the grid:
+       title, title, chart, chart, title, title, ... */
+    .charts-table tbody,
+    .charts-table tr {
+        display: contents;
+    }
+
+    .charts-table td {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    /* slightly smaller charts (was 400px) */
+    .chart-img img {
+        width: 100%;
+        max-width: 360px;
+        height: auto;
+    }
+
+    .chart-title {
+        font-size: 18px;
+    }
+}
+
+/* adjust for phones */
+@media (max-width: 480px) {
+    .navbar {
+        width: 100%;
+        height: 65px;
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 8px;
+    }
+
+    .logo {
+        width: 55px;
+        height: 55px;
+        margin-right: auto;
+    }
+
+    .navbar a {
+        font-size: 12px;
+        padding: 10px 5px;
+        white-space: nowrap;
+        flex-shrink: 1;
+    }
+
+    .avatar {
+        width: 35px;
+        height: 35px;
+        margin: 0 5px;
+        flex-shrink: 0;
+    }
+
+    .main-1 {
+        padding: 30px 16px 0;
+    }
+ 
+    .insights-section {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 20px;
+    }
+ 
+    .insights-details {
+        align-items: flex-start;
+        margin-left: 0;
+        margin-top: 12px;
+    }
+ 
+    /* charts: one column, each title directly above its chart */
+    .main-2 {
+        padding: 10px 16px 30px;
+    }
+ 
+    .charts-table {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+    }
+ 
+    .charts-table tbody,
+    .charts-table tr {
+        display: contents;
+    }
+ 
+    .charts-table td {
+        min-width: 0;
+        max-width: 100%;
+    }
+ 
+    /* the HTML lists two titles in one row and two charts in the next,
+       so this becomes: title, chart, title, chart... */
+    .charts-table tr:nth-child(1) td:nth-child(1) { order: 1; }
+    .charts-table tr:nth-child(2) td:nth-child(1) { order: 2; }
+    .charts-table tr:nth-child(1) td:nth-child(2) { order: 3; }
+    .charts-table tr:nth-child(2) td:nth-child(2) { order: 4; }
+    .charts-table tr:nth-child(3) td:nth-child(1) { order: 5; }
+    .charts-table tr:nth-child(4) td:nth-child(1) { order: 6; }
+    .charts-table tr:nth-child(3) td:nth-child(2) { order: 7; }
+    .charts-table tr:nth-child(4) td:nth-child(2) { order: 8; }
+    .charts-table tr:nth-child(5) td:nth-child(1) { order: 9; }
+    .charts-table tr:nth-child(6) td:nth-child(1) { order: 10; }
+    .charts-table tr:nth-child(5) td:nth-child(2) { order: 11; }
+    .charts-table tr:nth-child(6) td:nth-child(2) { order: 12; }
+ 
+    .chart-title {
+        font-size: 18px;
+        padding-top: 30px;
+    }
+ 
+    /* smaller charts: fit the screen width and override height="384" */
+    .chart-img img {
+        width: 100%;
+        max-width: 384px;
+        height: auto;
+    }
+}
