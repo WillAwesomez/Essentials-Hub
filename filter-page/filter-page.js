@@ -341,10 +341,42 @@ applyButton.addEventListener("click", async () => {
     const startDate = formatApiDate(start);
     const endDate = formatApiDate(end);
 
+    const selectedChart = chartDisplay.textContent;
+
+    let endpoint;
+
+    if (
+        selectedChart === "Total Service Usage" ||
+        selectedChart === "Top Three Services"
+    ) {
+        endpoint =
+            `http://127.0.0.1:8000/api/usage/summary` +
+            `?start_date=${startDate}&end_date=${endDate}`;
+    }
+
+    else if (
+        selectedChart === "Pounds of Food Distributed"
+    ) {
+        endpoint =
+            `http://127.0.0.1:8000/api/analytics/food` +
+            `?start_date=${startDate}&end_date=${endDate}`;
+    }
+
+    else {
+        resultsMessage.textContent = "";
+
+        resultsContent.innerHTML = `
+            <p>
+                This visualization is not yet connected
+                to backend data.
+            </p>
+        `;
+
+        return;
+    }
+
     try {
-        const response = await fetch(
-            `http://127.0.0.1:8000/api/usage/summary?start_date=${startDate}&end_date=${endDate}`
-        );
+        const response = await fetch(endpoint);
 
         const data = await response.json();
 
@@ -380,6 +412,11 @@ function displayResults(data) {
 
     if (selectedChart === "Top Three Services") {
         displayTopServices(data);
+        return;
+    }
+
+    if (selectedChart === "Pounds of Food Distributed") {
+        displayFoodChart(data);
         return;
     }
 
@@ -449,4 +486,107 @@ function displayTopServices(data) {
     `;
 
     resultsContent.innerHTML = html;
+}
+
+
+let filteredFoodChart = null;
+
+function displayFoodChart(data) {
+    if (data.data.length === 0) {
+        resultsContent.innerHTML = `
+            <div class="result-card">
+                <h2>Pounds of Food Distributed</h2>
+                <p>
+                    No food distribution data was found
+                    for this date range.
+                </p>
+            </div>
+        `;
+
+        return;
+    }
+
+    resultsContent.innerHTML = `
+        <div class="result-card">
+            <h2>Pounds of Food Distributed</h2>
+
+            <p class="food-total">
+                ${data.total_pounds} total pounds
+            </p>
+
+            <div class="filtered-chart-container">
+                <canvas id="filtered-food-chart"></canvas>
+            </div>
+        </div>
+    `;
+
+    const canvas =
+        document.getElementById("filtered-food-chart");
+
+    const labels = data.data.map(item => {
+        const date = new Date(
+            `${item.usage_date}T00:00:00`
+        );
+
+        return date.toLocaleDateString(
+            "en-US",
+            {
+                month: "short",
+                day: "numeric"
+            }
+        );
+    });
+
+    const pounds = data.data.map(
+        item => item.pounds
+    );
+
+    if (filteredFoodChart !== null) {
+        filteredFoodChart.destroy();
+    }
+
+    filteredFoodChart = new Chart(
+        canvas,
+        {
+            type: "bar",
+
+            data: {
+                labels: labels,
+
+                datasets: [
+                    {
+                        label: "Pounds of Food",
+                        data: pounds,
+                        backgroundColor:
+                            "rgba(254, 181, 22, 0.7)",
+                        borderColor:
+                            "#FEB516",
+                        borderWidth: 1
+                    }
+                ]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+
+                        title: {
+                            display: true,
+                            text: "Pounds"
+                        }
+                    }
+                }
+            }
+        }
+    );
 }
