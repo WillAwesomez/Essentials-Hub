@@ -8,6 +8,110 @@ const totalUsageContainer =
 const topServicesContainer =
     document.getElementById("top-services");
 
+const foodChartContainer =
+    document.getElementById("food-chart-container");
+
+const foodChartCanvas =
+    document.getElementById("food-chart");
+
+
+
+async function loadFoodAnalytics() {
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:8000/api/analytics/food"
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.detail || "Unable to retrieve food analytics."
+            );
+        }
+
+        displayFoodChart(data);
+
+    } catch (error) {
+        console.error("Food analytics error:", error);
+
+        foodChartContainer.textContent =
+            "Unable to load food distribution data.";
+    }
+}
+
+
+function displayFoodChart(data) {
+    if (data.data.length === 0) {
+        foodChartContainer.textContent =
+            "No food distribution data available.";
+
+        return;
+    }
+
+    const labels = data.data.map(item => {
+        const date = new Date(
+            `${item.usage_date}T00:00:00`
+        );
+
+        return date.toLocaleDateString(
+            "en-US",
+            {
+                month: "short",
+                day: "numeric"
+            }
+        );
+    });
+
+    const pounds = data.data.map(
+        item => item.pounds
+    );
+
+    new Chart(
+        foodChartCanvas,
+        {
+            type: "bar",
+
+            data: {
+                labels: labels,
+
+                datasets: [
+                    {
+                        label: "Pounds of Food",
+                        data: pounds,
+                        backgroundColor: "rgba(254, 181, 22, 0.7)",
+                        borderColor: "#FEB516",
+                        borderWidth: 1
+                    }
+                ]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+
+                        title: {
+                            display: true,
+                            text: "Pounds"
+                        }
+                    }
+                }
+            }
+        }
+    );
+}
+
+
 async function loadDashboardData() {
     try {
         const response = await fetch(
@@ -87,3 +191,4 @@ function displayTopServices(data) {
 }
 
 loadDashboardData();
+loadFoodAnalytics();
