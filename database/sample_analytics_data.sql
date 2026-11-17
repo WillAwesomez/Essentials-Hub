@@ -3,6 +3,82 @@ USE essentials_hub;
 
 
 -- =====================================================
+-- REMOVE PREVIOUS SAMPLE ANALYTICS DATA!!!
+-- Makes this script safe to rerun
+-- =====================================================
+
+DELETE su
+FROM service_usage su
+JOIN services s
+    ON su.service_id = s.service_id
+WHERE
+    (
+        s.service_name = 'Food Pantry'
+        AND su.usage_date IN (
+            '2026-08-04',
+            '2026-08-18',
+            '2026-09-09',
+            '2026-09-23',
+            '2026-10-20',
+            '2026-10-27'
+        )
+    )
+    OR
+    (
+        s.service_name = 'Meal Swipe Program'
+        AND su.usage_date IN (
+            '2026-08-06',
+            '2026-09-11',
+            '2026-10-21'
+        )
+    )
+    OR
+    (
+        s.service_name = 'Workshop Service'
+        AND su.usage_date IN (
+            '2026-08-14',
+            '2026-09-16',
+            '2026-10-22'
+        )
+    )
+    OR
+    (
+        s.service_name = 'Scholarship Service'
+        AND su.usage_date IN (
+            '2026-08-08',
+            '2026-08-22',
+            '2026-09-10',
+            '2026-09-24',
+            '2026-10-23',
+            '2026-10-28'
+        )
+    )
+    OR
+    (
+        s.service_name = 'Counseling Service'
+        AND su.usage_date IN (
+            '2026-08-11',
+            '2026-08-25',
+            '2026-09-08',
+            '2026-09-18',
+            '2026-10-24',
+            '2026-10-29'
+        )
+    )
+    OR
+    (
+        s.service_name = 'Form Service'
+        AND su.usage_date IN (
+            '2026-08-13',
+            '2026-09-13',
+            '2026-09-20',
+            '2026-10-25',
+            '2026-10-30'
+        )
+    );
+
+
+-- =====================================================
 -- ENSURE RETRIEVER ESSENTIALS DEPARTMENT EXISTS!!!
 -- =====================================================
 
