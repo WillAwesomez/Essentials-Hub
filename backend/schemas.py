@@ -75,3 +75,13 @@ class UserResponse(BaseModel):
     access_role: str
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class FoodUsageDataPoint(BaseModel):
+    usage_date: date
+    pounds: float
+
+
+class FoodAnalyticsResponse(BaseModel):
+    total_pounds: float
+    data: list[FoodUsageDataPoint]
