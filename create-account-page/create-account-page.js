@@ -8,6 +8,8 @@ const firstName = document.getElementById("first-name");
 const lastName = document.getElementById("last-name");
 const username = document.getElementById("username");
 const password = document.getElementById("password");
+const department = document.getElementById("department");
+const position = document.getElementById("position");
 const errorMessage = document.getElementById("error-message");
 
 // Username: must end with @umbc.edu
@@ -101,7 +103,9 @@ form.addEventListener("submit", async function (e) {
         first_name: firstName.value.trim(),
         last_name: lastName.value.trim(),
         email: username.value.trim(),
-        password: password.value
+        password: password.value,
+        department: department.value.trim(),
+        position: position.value.trim()
     };
 
     try {

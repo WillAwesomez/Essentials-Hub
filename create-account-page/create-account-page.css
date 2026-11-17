@@ -91,6 +91,11 @@ label {
     margin-bottom: 5px;
 }
 
+/* Red asterisk marking a required field */
+.required {
+    color: #B10000; /* UMBC red */
+}
+
 input[type="text"],
 input[type="password"] {
     width: 100%;
