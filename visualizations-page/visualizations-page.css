@@ -193,10 +193,13 @@ h3 {
 /* Positions the charts table */
 .charts-table {
     width: 100%;
-    max-width: 1500px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    max-width: 1200px;
+    table-layout: fixed;
+    border-collapse: separate;
+}
+
+.charts-table td {
+    width: 50%;
 }
 
 .chart-title {
@@ -404,4 +407,44 @@ img[src=""] {
         max-width: 384px;
         height: auto;
     }
+}
+
+.live-dashboard-chart {
+    width: 500px;
+    min-height: 300px;
+    background-color: rgba(192, 192, 192, 0.25);
+    border-radius: 20px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 35px;
+    margin: 0 auto;
+}
+
+.chart-img a {
+    color: #000000;
+    text-decoration: none;
+}
+
+.dashboard-total {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+
+    font-size: 22px;
+}
+
+.dashboard-total-number {
+    color: #FEB516;
+    font-size: 80px;
+    font-weight: bold;
+}
+
+.dashboard-service-list {
+    text-align: left;
+    font-size: 21px;
+    line-height: 2;
 }

@@ -61,14 +61,20 @@
                 <tr> <!-- row 2: hyperlinked charts -->
                     <td class="chart-img">
                         <a href="../filter-page/filter-page.html">
-                            <img src="total-service-usage.png" height="384"
-                                alt="A pie chart of total service usage across all services.">
+                            <div
+                                id="total-service-usage"
+                                class="live-dashboard-chart">
+                                Loading...
+                            </div>
                         </a>
                     </td>
                     <td class="chart-img">
                         <a href="../filter-page/filter-page.html">
-                            <img src="top-services.png" height="384"
-                                alt="A bar graph of the three most-used services across the past four months.">
+                            <div
+                                id="top-services"
+                                class="live-dashboard-chart">
+                                Loading...
+                            </div>
                         </a>
                     </td>
                 </tr>
@@ -110,5 +116,6 @@
                 </tr>
             </table>
         </main>
+    <script src="visualizations-page.js"></script>
     </body>
 </html>
