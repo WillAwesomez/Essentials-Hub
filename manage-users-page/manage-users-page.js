@@ -118,3 +118,25 @@ document.addEventListener("click", (event) => {
         closeRole();
     }
 });
+
+
+// ----- USER REMOVAL -----
+
+// Get information from the HTML
+const removeButton = document.getElementById("remove-button");
+
+document.querySelectorAll(".remove-button").forEach(button => {
+    button.addEventListener("click", function () {
+        // Find the row and user for the clicked button
+        const row = this.closest("tr");
+        const name = row.cells[1].textContent;
+
+        // Display a warning message
+        const confirmed = confirm(`Warning: You cannot undo a deletion.\nAre you sure you want to remove ${name}?`);
+        if (confirmed) {
+            row.remove();
+
+            // TODO: Delete the user from the database
+        }
+    })
+})

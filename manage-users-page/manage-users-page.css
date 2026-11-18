@@ -321,6 +321,7 @@ input.invalid {
     display: flex;
     align-items: center;
     justify-content: center;
+    padding-bottom: 50px;
 }
 
 /* Positions the user table */
