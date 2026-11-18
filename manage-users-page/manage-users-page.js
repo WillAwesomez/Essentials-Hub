@@ -2,7 +2,7 @@
 // CMSC 447 - Principles of Software Engineering
 // Section 6 Team 5
 
-// ----- ROLE SELECT -----
+// ----- INVITATION: ROLE SELECT -----
 
 // Get information from the HTML
 const roleTrigger = document.getElementById("role-button");
@@ -37,7 +37,7 @@ function updateRoleButton(roleTitle) {
 }
 
 
-// ----- EMAIL INPUT -----
+// ----- INVITATION: EMAIL INPUT -----
 
 // Get information from the HTML
 const form = document.getElementById("invite-user-form");
@@ -93,7 +93,7 @@ form.addEventListener("submit", async function (e) {
 });
 
 
-// ----- INVITATION SENDING -----
+// ----- INVITATION: EMAIL SEND -----
 
 // Get information from the HTML
 const inviteButton = document.getElementById("invite-button");
@@ -117,22 +117,44 @@ document.addEventListener("click", (event) => {
 
         closeRole();
     }
+
+    if (isRoleUpdateOpen &&
+        !path.includes(roleUpdateTrigger) &&
+        !path.includes(roleUpdateOption)) {
+
+        closeRoleUpdate();
+    }
 });
+
+
+// ----- ROLE UPDATE -----
+
+// Displays an alert when the user updates a user's role, then updates the database
+document.querySelectorAll(".role-button").forEach(button => {
+    button.addEventListener("change", function () {
+        const row = this.closest("tr");
+        const user = row.cells[1].textContent;
+        const newRole = this.value;
+
+        // Display a warning message
+        alert(`${user}'s role was changed to ${newRole}.`);
+        
+        // TODO: Update the user's role in the database
+    })
+})
 
 
 // ----- USER REMOVAL -----
 
-// Get information from the HTML
-const removeButton = document.getElementById("remove-button");
-
+// Displays a specific warning when the user clicks a remove button, then removes the selected user
 document.querySelectorAll(".remove-button").forEach(button => {
     button.addEventListener("click", function () {
         // Find the row and user for the clicked button
         const row = this.closest("tr");
-        const name = row.cells[1].textContent;
+        const user = row.cells[1].textContent;
 
         // Display a warning message
-        const confirmed = confirm(`Warning: You cannot undo a deletion.\nAre you sure you want to remove ${name}?`);
+        const confirmed = confirm(`Warning: You cannot undo a deletion.\nAre you sure you want to remove ${user}?`);
         if (confirmed) {
             row.remove();
 
