@@ -370,7 +370,6 @@ td {
 
 .role-button {
     background-color: rgba(192,192,192, 0.5); /* UMBC gray */
-    padding: 10px 20px;
     width: 100%;
     font-size: 15px;
     border: none;
@@ -380,14 +379,18 @@ td {
     float: left;
     align-items: center;
     justify-content: center;
+
+    /* Replace the default arrow */
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23333' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    padding: 6px 36px 6px 10px;
 }
 
 .role-button:hover {
     background-color: #C0C0C0; /* UMBC gray */
-}
-
-.role-button.open .triangle {
-    transform: rotate(180deg); /* Flips the triangle upside-down when the button is clicked */
 }
 
 .remove-button {

@@ -117,13 +117,6 @@ document.addEventListener("click", (event) => {
 
         closeRole();
     }
-
-    if (isRoleUpdateOpen &&
-        !path.includes(roleUpdateTrigger) &&
-        !path.includes(roleUpdateOption)) {
-
-        closeRoleUpdate();
-    }
 });
 
 
