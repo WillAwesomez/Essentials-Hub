@@ -156,6 +156,17 @@ body {
     border-radius: 7px;
     padding: 5px;
     align-self: flex-end;
+    cursor: pointer;
+}
+
+/* Changes button's color when hovered */
+.edit-icon:hover {
+    background-color: #FFFFFF;
+}
+
+/* Enlarges button when pressed */
+.edit-icon:active {
+    transform: scale(1.1);
 }
 
 /* Circular profile-image area */
@@ -237,6 +248,7 @@ input.invalid {
 /* Grays out disabled input fields */
 input:disabled {
     color: #C0C0C0; /* UMBC gray */
+    cursor: not-allowed;
 }
 
 .error-message {
@@ -255,6 +267,13 @@ input:disabled {
     line-height: 1.35;
 }
 
+.save-options {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 50px;
+}
+
 .save-btn {
     align-self: center;
     background-color: #000;
@@ -271,13 +290,52 @@ input:disabled {
 }
 
 /* Changes button's color when hovered */
-.save-btn:hover {
+.save-btn:hover:not(:disabled) {
     background-color: #FEB516;
 }
 
 /* Enlarges button when pressed */
-.save-btn:active {
+.save-btn:active:not(:disabled) {
     transform: scale(1.1);
+}
+
+/* Grayed-out Save until the user has changed something */
+.save-btn:disabled {
+    background-color: #C4C4C4;
+    color: #FFFFFF;
+    cursor: not-allowed;
+}
+
+.cancel-btn {
+    align-self: center;
+    background-color: #B10000;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 999px;
+    padding: 16px 40px;
+    justify-self: center;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background-color 0.2s ease, transform 0.1s ease; /* Makes changes to the button happen smoothly */
+}
+
+/* Changes button's color when hovered */
+.cancel-btn:hover:not(:disabled) {
+    background-color: #FEB516;
+}
+
+/* Enlarges button when pressed */
+.cancel-btn:active:not(:disabled) {
+    transform: scale(1.1);
+}
+
+/* Grayed-out Save until the user has changed something */
+.cancel-btn:disabled {
+    background-color: #C4C4C4;
+    color: #FFFFFF;
+    cursor: not-allowed;
 }
 
 /* Hides broken image icons while src is still blank */

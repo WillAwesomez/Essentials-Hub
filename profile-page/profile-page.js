@@ -3,7 +3,8 @@
 // Section 6 Team 5
 
 // Get information from the HTML
-const form = document.getElementById("create-account-form");
+const form = document.getElementById("profile-form");
+const editButton = document.getElementById("edit-button");
 const firstName = document.getElementById("first-name");
 const lastName = document.getElementById("last-name");
 const username = document.getElementById("username");
@@ -11,6 +12,19 @@ const password = document.getElementById("password");
 const department = document.getElementById("department");
 const position = document.getElementById("position");
 const errorMessage = document.getElementById("error-message");
+const saveButton = document.getElementById("save-btn");
+const cancelButton = document.getElementById("cancel-btn");
+
+// Enables form input fields when the user clicks the edit icon
+editButton.addEventListener("click", () => {
+    firstName.disabled = false;
+    lastName.disabled = false;
+    department.disabled = false;
+    position.disabled = false;
+    username.disabled = false;
+    password.disabled = false;
+    cancelButton.disabled = false;
+})
 
 // Username: must end with @umbc.edu
 function isUsernameValid() {
@@ -34,7 +48,7 @@ function recheckName(input) {
     // Remove the message once neither field is flagged anymore
     if (!firstName.classList.contains("invalid") && !lastName.classList.contains("invalid")) {
         errorMessage.textContent = "";
-    }    
+    }
 }
 
 // Re-checks the username and password fields as the user types and clears the error once valid
@@ -56,6 +70,24 @@ firstName.addEventListener("input", () => recheckName(firstName));
 lastName.addEventListener("input", () => recheckName(lastName));
 username.addEventListener("input", () => recheckCredentials(username, isUsernameValid));
 password.addEventListener("input", () => recheckCredentials(password, isPasswordValid));
+
+// Enable the save button when the user changes an input
+form.addEventListener("change", () => {
+    saveButton.disabled = false;
+})
+
+// Reset the form when the user clicks the cancel button
+cancelButton.addEventListener("click", () => {
+    form.reset();
+    firstName.disabled = true;
+    lastName.disabled = true;
+    department.disabled = true;
+    position.disabled = true;
+    username.disabled = true;
+    password.disabled = true;
+    saveButton.disabled = true;
+    cancelButton.disabled = true;
+})
 
 form.addEventListener("submit", async function (e) {
     e.preventDefault();
@@ -108,6 +140,7 @@ form.addEventListener("submit", async function (e) {
         position: position.value.trim()
     };
 
+    // TODO: Convert to API call to update account details in USER table
     try {
         const response = await fetch(
             "http://127.0.0.1:8000/api/users",
@@ -126,17 +159,24 @@ form.addEventListener("submit", async function (e) {
             if (typeof data.detail === "string") {
                 errorMessage.textContent = data.detail;
             } else {
-                errorMessage.textContent = "Unable to create account.";
+                errorMessage.textContent = "Unable to update profile.";
             }
 
             return;
         }
 
-        document.location.href =
-            "../login-page/login-page.html";
+        // Disable all the inputs again
+        firstName.disabled = true;
+        lastName.disabled = true;
+        department.disabled = true;
+        position.disabled = true;
+        username.disabled = true;
+        password.disabled = true;
+        saveButton.disabled = true;
+        cancelButton.disabled = true;
 
     } catch (error) {
-        console.error("Create account error:", error);
+        console.error("Profile-update error:", error);
 
         errorMessage.textContent =
             "Unable to connect to the server.";

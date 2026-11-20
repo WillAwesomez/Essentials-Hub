@@ -39,53 +39,56 @@
         <main class="main"> <!-- profile card -->
             <div class="profile-card">
                 <!-- equipment pen draw write Icon by erix subyarko on https://icon-icons.com/authors/1280-erix-subyarko -->
-                <img src="equipment_pen_draw_write_tool_edit_icon_232688.svg" class="edit-icon" id="edit-icon" alt="Edit icon">
-
+                <button type="button" id="edit-button" class="edit-icon">
+                    <img src="equipment_pen_draw_write_tool_edit_icon_232688.svg" alt="Edit icon">
+                </button>
+                
                 <!-- profile image -->
                 <div class="profile-avatar">
                     <img class="profile-img" src="profile_default.PNG" alt="Profile image">
                 </div>
                 
                 <!-- display user's role -->
-                <div id="role" class="role-display full-width">
-                    Viewer
-                </div>
+                <div id="role" class="role-display full-width">Viewer</div>
                 
                 <!-- display user's name, department, position, username, and password
                      and allow the user to change most of these values -->
                 <form id="profile-form" novalidate>
                     <div class="form-group">
                         <label for="first-name">First name</label>
-                        <input type="text" id="first-name" name="first-name" autocomplete="first-name" value="Test">
+                        <input type="text" id="first-name" name="first-name" autocomplete="first-name" value="Test" disabled>
                     </div>
                     <div class="form-group">
                         <label for="last-name">Last name</label>
-                        <input type="text" id="last-name" name="last-name" autocomplete="last-name" value="User">
+                        <input type="text" id="last-name" name="last-name" autocomplete="last-name" value="User" disabled>
                     </div>
                     <div class="form-group">
                         <label for="department">Department</label>
-                        <input type="text" id="department" name="department" autocomplete="organization" value="Department">
+                        <input type="text" id="department" name="department" autocomplete="organization" value="Department" disabled>
                     </div>
                     <div class="form-group">
                         <label for="position">Position</label>
-                        <input type="text" id="position" name="position" autocomplete="organization-title" value="Position">
+                        <input type="text" id="position" name="position" autocomplete="organization-title" value="Position" disabled>
                     </div>
                     <div class="form-group">
                         <label for="username">Username</label>
-                        <input type="text" id="username" name="username" autocomplete="username" value="************">
+                        <input type="text" id="username" name="username" autocomplete="username" value="************" disabled>
                         <p class="instructions">
                             Username must be a valid UMBC email.
                         </p>
                     </div>
                     <div class="form-group">
                         <label for="password">Password</label>
-                        <input type="password" id="password" name="password" autocomplete="new-password" value="****************">
+                        <input type="password" id="password" name="password" autocomplete="new-password" value="****************" disabled>
                         <p class="instructions">
                             Password must be at least 8 characters long and contain at least one special character and number.
                         </p>
                     </div>
                     <p class="error-message full-width" id="error-message"></p>
-                    <button type="submit" class="save-btn full-width">Save</button>
+                    <div class="save-options full-width">
+                        <button type="submit" id="save-btn" class="save-btn" disabled>Save</button>
+                        <button type="button" id="cancel-btn" class="cancel-btn" disabled>Cancel</button>
+                    </div>
                 </form>
             </div>
         </main>

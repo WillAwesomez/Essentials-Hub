@@ -9,6 +9,7 @@ The website design is implemented using HTML, CSS, and JavaScript.
 - `profile-page.js`: Handles form validation and error message
 - `logo.png`: The Essentials Hub logo (transparent background)
 - `profile_default`: The default profile image used for the login card
+- `equipment_pen_draw_write_tool_edit_icon_232688.svg`: Edit icon
 - `README.md`: The document you're reading right now!
 
 ## How to Run
