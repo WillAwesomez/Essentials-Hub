@@ -22,10 +22,12 @@ The website design is implemented using HTML, CSS, and JavaScript.
 ## Current Functionality
 The create account page currently includes:
 
+- Edit button
 - First name, last name, department, position, username, and password input fields
 - Empty-field validation
 - Error message
 - Invalid-field highlighting
 - Save button
+- Cancel button
 
 The actual profile-updating functionality have not been implemented yet and will be added when the frontend is connected to the backend.
