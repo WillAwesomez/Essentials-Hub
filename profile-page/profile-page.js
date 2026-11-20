@@ -87,6 +87,7 @@ cancelButton.addEventListener("click", () => {
     password.disabled = true;
     saveButton.disabled = true;
     cancelButton.disabled = true;
+    errorMessage.textContent = "";
 })
 
 form.addEventListener("submit", async function (e) {
@@ -136,14 +137,13 @@ form.addEventListener("submit", async function (e) {
         last_name: lastName.value.trim(),
         email: username.value.trim(),
         password: password.value,
-        department: department.value.trim(),
+        department_name: department.value.trim(),
         position: position.value.trim()
     };
 
-    // TODO: Convert to API call to update account details in USER table
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/users",
+            "http://127.0.0.1:8000/api/profile",
             {
                 method: "POST",
                 headers: {

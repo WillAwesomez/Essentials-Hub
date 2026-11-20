@@ -16,7 +16,8 @@ from schemas import (
     UsageSummaryResponse,
     UserCreate,
     UserResponse,
-    LoginRequest
+    LoginRequest,
+    UserUpdate
 )
 
 
@@ -380,3 +381,42 @@ def login(login_data: LoginRequest):
                 "access_role": user.access_role
             }
         }
+
+@app.post(
+    "/api/profile",
+    response_model=UserResponse,
+    status_code=201
+)
+def update_account(user_data: UserUpdate):
+    with SessionLocal() as session:
+        user_statement = select(User).where(
+            User.email == user_data.email
+        )
+        user = session.scalar(user_statement)
+
+        if user is None:
+            raise HTTPException(status_code=404, detail="User not found")
+
+        dept_statement = select(Department).where(
+            func.lower(Department.department_name) == user_data.department_name.strip().lower()
+        )
+        dept = session.scalar(dept_statement)
+
+        if dept is None:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Department '{user_data.department_name}' not found"
+            )
+
+        if user.first_name != user_data.first_name: user.first_name = user_data.first_name
+        if user.last_name != user_data.last_name: user.last_name = user_data.last_name        
+        if user.department_id != dept.department_id: user.department_id = dept.department_id        
+        if user.position != user_data.position: user.position = user_data.position
+        
+        if not verify_password(user_data.password, user.password_hash):
+            user.password_hash = hash_password(user_data.password)
+
+        session.commit()
+        session.refresh(user)
+
+        return user

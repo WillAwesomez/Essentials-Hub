@@ -75,3 +75,14 @@ class UserResponse(BaseModel):
     access_role: str
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class UserUpdate(BaseModel):
+    first_name: str
+    last_name: str
+    email: str
+    password: str
+    position: str | None
+    department_name: str | None
+
+    model_config = ConfigDict(from_attributes=True)
