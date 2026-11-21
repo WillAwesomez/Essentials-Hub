@@ -1,7 +1,6 @@
 USE essentials_hub;
 
 
-
 -- =====================================================
 -- REMOVE PREVIOUS SAMPLE ANALYTICS DATA!!!
 -- Makes this script safe to rerun
@@ -106,6 +105,53 @@ SET @department_id = (
 -- =====================================================
 -- ENSURE ANALYTICS SERVICES EXIST!!!
 -- =====================================================
+
+INSERT INTO services (
+    service_name,
+    category,
+    department_id
+)
+SELECT
+    'Food Pantry',
+    'Food Assistance',
+    @department_id
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM services
+    WHERE service_name = 'Food Pantry'
+);
+
+
+INSERT INTO services (
+    service_name,
+    category,
+    department_id
+)
+SELECT
+    'Meal Swipe Program',
+    'Food Assistance',
+    @department_id
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM services
+    WHERE service_name = 'Meal Swipe Program'
+);
+
+
+INSERT INTO services (
+    service_name,
+    category,
+    department_id
+)
+SELECT
+    'Workshop Service',
+    'Workshops',
+    @department_id
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM services
+    WHERE service_name = 'Workshop Service'
+);
 
 INSERT INTO services (
     service_name,
