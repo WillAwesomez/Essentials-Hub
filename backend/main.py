@@ -12,6 +12,7 @@ from models import (
     Department,
     FoodUsage,
     ScholarshipUsage,
+    CounselingUsage,
     Service,
     ServiceUsage,
     Student,
@@ -21,6 +22,7 @@ from schemas import (
     DepartmentResponse,
     FoodAnalyticsResponse,
     ScholarshipAnalyticsResponse,
+    CounselingAnalyticsResponse,
     ServiceResponse,
     UsageResponse,
     UsageSummaryResponse,
@@ -393,6 +395,83 @@ def get_scholarship_analytics(
             "data": data
         }
 
+
+@app.get(
+    "/api/analytics/counseling",
+    response_model=CounselingAnalyticsResponse
+)
+def get_counseling_analytics(
+    start_date: date | None = None,
+    end_date: date | None = None
+):
+    if (
+        start_date is not None
+        and end_date is not None
+        and start_date > end_date
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Start date cannot be after end date"
+        )
+
+    with SessionLocal() as session:
+        statement = (
+            select(
+                CounselingUsage.session_topic,
+                func.count(
+                    CounselingUsage.usage_id
+                ).label("count")
+            )
+            .join(
+                ServiceUsage,
+                CounselingUsage.usage_id
+                == ServiceUsage.usage_id
+            )
+        )
+
+        if start_date is not None:
+            statement = statement.where(
+                ServiceUsage.usage_date >= start_date
+            )
+
+        if end_date is not None:
+            statement = statement.where(
+                ServiceUsage.usage_date <= end_date
+            )
+
+        statement = (
+            statement
+            .group_by(
+                CounselingUsage.session_topic
+            )
+            .order_by(
+                func.count(
+                    CounselingUsage.usage_id
+                ).desc()
+            )
+        )
+
+        rows = session.execute(statement).all()
+
+        topics = []
+
+        for row in rows:
+            topics.append(
+                {
+                    "topic": row.session_topic,
+                    "count": row.count
+                }
+            )
+
+        total_sessions = sum(
+            topic["count"]
+            for topic in topics
+        )
+
+        return {
+            "total_sessions": total_sessions,
+            "topics": topics
+        }
 
 
 @app.post("/api/uploads")

@@ -97,3 +97,13 @@ class ScholarshipDataPoint(BaseModel):
 class ScholarshipAnalyticsResponse(BaseModel):
     total_funding: float
     data: list[ScholarshipDataPoint]
+
+
+class CounselingTopicDataPoint(BaseModel):
+    topic: str
+    count: int
+
+
+class CounselingAnalyticsResponse(BaseModel):
+    total_sessions: int
+    topics: list[CounselingTopicDataPoint]

@@ -370,6 +370,14 @@ applyButton.addEventListener("click", async () => {
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 
+    else if (
+        selectedChart === "Counseling Topics"
+    ) {
+        endpoint =
+            `http://127.0.0.1:8000/api/analytics/counseling` +
+            `?start_date=${startDate}&end_date=${endDate}`;
+    }
+
     else {
         resultsMessage.textContent = "";
 
@@ -430,6 +438,11 @@ function displayResults(data) {
 
     if (selectedChart === "Scholarship Funding") {
         displayScholarshipChart(data);
+        return;
+    }
+
+    if (selectedChart === "Counseling Topics") {
+        displayCounselingChart(data);
         return;
     }
 
@@ -693,7 +706,18 @@ function displayScholarshipChart(data) {
         )
     ];
 
-    const datasets = donors.map(donor => {
+    const scholarshipColors = [
+        {
+            border: "#FEB516",
+            background: "rgba(254, 181, 22, 0.25)"
+        },
+        {
+            border: "#000000",
+            background: "rgba(0, 0, 0, 0.15)"
+        }
+    ];
+
+    const datasets = donors.map((donor, index) => {
         const values = periods.map(period => {
             const [year, month] =
                 period.split("-").map(Number);
@@ -707,10 +731,24 @@ function displayScholarshipChart(data) {
             return match ? match.amount : null;
         });
 
+        const color =
+            scholarshipColors[
+                index % scholarshipColors.length
+            ];
+
         return {
             label: donor,
             data: values,
+
+            borderColor: color.border,
+            backgroundColor: color.background,
+
+            pointBackgroundColor: color.border,
+            pointBorderColor: color.border,
+
             borderWidth: 3,
+            pointRadius: 4,
+
             tension: 0.3,
             spanGaps: true
         };
@@ -743,6 +781,106 @@ function displayScholarshipChart(data) {
                                 display: true,
                                 text: "Funding ($)"
                             }
+                        }
+                    }
+                }
+            }
+        );
+}
+
+let filteredCounselingChart = null;
+
+function displayCounselingChart(data) {
+    if (data.topics.length === 0) {
+        resultsContent.innerHTML = `
+            <div class="result-card">
+                <h2>Counseling Topics</h2>
+
+                <p>
+                    No counseling sessions were found
+                    for this date range.
+                </p>
+            </div>
+        `;
+
+        return;
+    }
+
+    resultsContent.innerHTML = `
+        <div class="result-card">
+            <h2>Counseling Topics</h2>
+
+            <p class="food-total">
+                ${data.total_sessions}
+                counseling sessions
+            </p>
+
+            <div class="filtered-chart-container">
+                <canvas
+                    id="filtered-counseling-chart">
+                </canvas>
+            </div>
+        </div>
+    `;
+
+    const canvas =
+        document.getElementById(
+            "filtered-counseling-chart"
+        );
+
+    const labels = data.topics.map(
+        item => item.topic
+    );
+
+    const counts = data.topics.map(
+        item => item.count
+    );
+
+    const palette = [
+        "rgba(254, 181, 22, 0.85)",
+        "rgba(0, 0, 0, 0.75)",
+        "rgba(140, 140, 140, 0.75)",
+        "rgba(254, 181, 22, 0.55)",
+        "rgba(70, 70, 70, 0.65)"
+    ];
+
+    if (filteredCounselingChart !== null) {
+        filteredCounselingChart.destroy();
+    }
+
+    filteredCounselingChart =
+        new Chart(
+            canvas,
+            {
+                type: "doughnut",
+
+                data: {
+                    labels: labels,
+
+                    datasets: [
+                        {
+                            data: counts,
+
+                            backgroundColor:
+                                labels.map(
+                                    (_, index) =>
+                                        palette[
+                                            index % palette.length
+                                        ]
+                                ),
+
+                            borderWidth: 1
+                        }
+                    ]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            position: "bottom"
                         }
                     }
                 }

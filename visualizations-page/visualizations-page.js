@@ -24,6 +24,107 @@ const scholarshipChartCanvas =
         "scholarship-chart"
     );
 
+const counselingChartContainer =
+    document.getElementById(
+        "counseling-chart-container"
+    );
+
+const counselingChartCanvas =
+    document.getElementById(
+        "counseling-chart"
+    );
+
+
+async function loadCounselingAnalytics() {
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:8000/api/analytics/counseling"
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.detail ||
+                "Unable to retrieve counseling analytics."
+            );
+        }
+
+        displayCounselingChart(data);
+
+    } catch (error) {
+        console.error(
+            "Counseling analytics error:",
+            error
+        );
+
+        counselingChartContainer.textContent =
+            "Unable to load counseling data.";
+    }
+}
+
+function displayCounselingChart(data) {
+    if (data.topics.length === 0) {
+        counselingChartContainer.textContent =
+            "No counseling data available.";
+
+        return;
+    }
+
+    const labels = data.topics.map(
+        item => item.topic
+    );
+
+    const counts = data.topics.map(
+        item => item.count
+    );
+
+    const palette = [
+        "rgba(254, 181, 22, 0.85)",
+        "rgba(0, 0, 0, 0.75)",
+        "rgba(140, 140, 140, 0.75)",
+        "rgba(254, 181, 22, 0.55)",
+        "rgba(70, 70, 70, 0.65)"
+    ];
+
+    new Chart(
+        counselingChartCanvas,
+        {
+            type: "doughnut",
+
+            data: {
+                labels: labels,
+
+                datasets: [
+                    {
+                        data: counts,
+
+                        backgroundColor:
+                            labels.map(
+                                (_, index) =>
+                                    palette[
+                                        index % palette.length
+                                    ]
+                            ),
+
+                        borderWidth: 1
+                    }
+                ]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+        }
+    );
+}
 
 async function loadScholarshipAnalytics() {
     try {
@@ -89,7 +190,18 @@ function displayScholarshipChart(data) {
         )
     ];
 
-    const datasets = donors.map(donor => {
+const scholarshipColors = [
+    {
+        border: "#FEB516",
+        background: "rgba(254, 181, 22, 0.25)"
+    },
+    {
+        border: "#000000",
+        background: "rgba(0, 0, 0, 0.15)"
+    }
+];
+
+    const datasets = donors.map((donor, index) => {
         const values = periods.map(period => {
             const [year, month] =
                 period.split("-").map(Number);
@@ -103,10 +215,24 @@ function displayScholarshipChart(data) {
             return match ? match.amount : null;
         });
 
+        const color =
+            scholarshipColors[
+                index % scholarshipColors.length
+            ];
+
         return {
             label: donor,
             data: values,
+
+            borderColor: color.border,
+            backgroundColor: color.background,
+
+            pointBackgroundColor: color.border,
+            pointBorderColor: color.border,
+
             borderWidth: 3,
+            pointRadius: 4,
+
             tension: 0.3,
             spanGaps: true
         };
@@ -318,3 +444,4 @@ function displayTopServices(data) {
 loadDashboardData();
 loadFoodAnalytics();
 loadScholarshipAnalytics();
+loadCounselingAnalytics();

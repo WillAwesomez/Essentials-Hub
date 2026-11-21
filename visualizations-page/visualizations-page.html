@@ -113,8 +113,13 @@
                 <tr> <!-- row 6: hyperlinked charts -->
                     <td class="chart-img">
                         <a href="../filter-page/filter-page.html?chart=counseling">
-                            <img src="counseling-topics.png" height="384"
-                            alt="A pie chart of the topics covered in counseling sessions.">
+                            <div
+                                id="counseling-chart-container"
+                                class="live-chart-container">
+
+                                <canvas id="counseling-chart"></canvas>
+
+                            </div>
                         </a>
                     </td>
                     <td class="chart-img">
