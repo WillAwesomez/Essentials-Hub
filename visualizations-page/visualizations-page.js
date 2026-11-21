@@ -34,7 +34,124 @@ const counselingChartCanvas =
         "counseling-chart"
     );
 
+const formChartContainer =
+    document.getElementById(
+        "form-chart-container"
+    );
 
+const formChartCanvas =
+    document.getElementById(
+        "form-chart"
+    );
+
+
+async function loadFormAnalytics() {
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:8000/api/analytics/forms"
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.detail ||
+                "Unable to retrieve form analytics."
+            );
+        }
+
+        displayFormChart(data);
+
+    } catch (error) {
+        console.error(
+            "Form analytics error:",
+            error
+        );
+
+        formChartContainer.textContent =
+            "Unable to load form submission data.";
+    }
+}
+
+function displayFormChart(data) {
+    if (data.data.length === 0) {
+        formChartContainer.textContent =
+            "No form submission data available.";
+
+        return;
+    }
+
+    const monthNames = [
+        "Jan", "Feb", "Mar", "Apr",
+        "May", "Jun", "Jul", "Aug",
+        "Sep", "Oct", "Nov", "Dec"
+    ];
+
+    const labels = data.data.map(item =>
+        `${monthNames[item.month - 1]} ${item.year}`
+    );
+
+    const counts = data.data.map(
+        item => item.count
+    );
+
+    new Chart(
+        formChartCanvas,
+        {
+            type: "line",
+
+            data: {
+                labels: labels,
+
+                datasets: [
+                    {
+                        label: "Form Submissions",
+                        data: counts,
+
+                        borderColor: "#FEB516",
+                        backgroundColor:
+                            "rgba(254, 181, 22, 0.25)",
+
+                        pointBackgroundColor: "#FEB516",
+                        pointBorderColor: "#FEB516",
+
+                        borderWidth: 3,
+                        pointRadius: 4,
+
+                        tension: 0.3
+                    }
+                ]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+
+                        ticks: {
+                            precision: 0
+                        },
+
+                        title: {
+                            display: true,
+                            text: "Submissions"
+                        }
+                    }
+                }
+            }
+        }
+    );
+}
+    
 async function loadCounselingAnalytics() {
     try {
         const response = await fetch(
@@ -445,3 +562,4 @@ loadDashboardData();
 loadFoodAnalytics();
 loadScholarshipAnalytics();
 loadCounselingAnalytics();
+loadFormAnalytics();

@@ -107,3 +107,14 @@ class CounselingTopicDataPoint(BaseModel):
 class CounselingAnalyticsResponse(BaseModel):
     total_sessions: int
     topics: list[CounselingTopicDataPoint]
+
+
+class FormSubmissionDataPoint(BaseModel):
+    year: int
+    month: int
+    count: int
+
+
+class FormAnalyticsResponse(BaseModel):
+    total_submissions: int
+    data: list[FormSubmissionDataPoint]

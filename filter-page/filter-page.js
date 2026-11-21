@@ -378,6 +378,14 @@ applyButton.addEventListener("click", async () => {
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 
+    else if (
+        selectedChart === "Form Submissions"
+    ) {
+        endpoint =
+            `http://127.0.0.1:8000/api/analytics/forms` +
+            `?start_date=${startDate}&end_date=${endDate}`;
+    }
+
     else {
         resultsMessage.textContent = "";
 
@@ -443,6 +451,11 @@ function displayResults(data) {
 
     if (selectedChart === "Counseling Topics") {
         displayCounselingChart(data);
+        return;
+    }
+
+    if (selectedChart === "Form Submissions") {
+        displayFormChart(data);
         return;
     }
 
@@ -881,6 +894,131 @@ function displayCounselingChart(data) {
                     plugins: {
                         legend: {
                             position: "bottom"
+                        }
+                    }
+                }
+            }
+        );
+}
+
+
+let filteredFormChart = null;
+
+function displayFormChart(data) {
+    if (data.data.length === 0) {
+        resultsContent.innerHTML = `
+            <div class="result-card">
+                <h2>Form Submissions</h2>
+
+                <p>
+                    No form submissions were found
+                    for this date range.
+                </p>
+            </div>
+        `;
+
+        return;
+    }
+
+    const submissionWord =
+        data.total_submissions === 1
+            ? "submission"
+            : "submissions";
+
+    resultsContent.innerHTML = `
+        <div class="result-card">
+            <h2>Form Submissions</h2>
+
+            <p class="food-total">
+                ${data.total_submissions}
+                total ${submissionWord}
+            </p>
+
+            <div class="filtered-chart-container">
+                <canvas
+                    id="filtered-form-chart">
+                </canvas>
+            </div>
+        </div>
+    `;
+
+    const canvas =
+        document.getElementById(
+            "filtered-form-chart"
+        );
+
+    const monthNames = [
+        "Jan", "Feb", "Mar", "Apr",
+        "May", "Jun", "Jul", "Aug",
+        "Sep", "Oct", "Nov", "Dec"
+    ];
+
+    const labels = data.data.map(item =>
+        `${monthNames[item.month - 1]} ${item.year}`
+    );
+
+    const counts = data.data.map(
+        item => item.count
+    );
+
+    if (filteredFormChart !== null) {
+        filteredFormChart.destroy();
+    }
+
+    filteredFormChart =
+        new Chart(
+            canvas,
+            {
+                type: "line",
+
+                data: {
+                    labels: labels,
+
+                    datasets: [
+                        {
+                            label: "Form Submissions",
+                            data: counts,
+
+                            borderColor: "#FEB516",
+                            backgroundColor:
+                                "rgba(254, 181, 22, 0.25)",
+
+                            pointBackgroundColor:
+                                "#FEB516",
+
+                            pointBorderColor:
+                                "#FEB516",
+
+                            borderWidth: 3,
+                            pointRadius: 4,
+
+                            tension: 0.3
+                        }
+                    ]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+
+                            ticks: {
+                                precision: 0
+                            },
+
+                            title: {
+                                display: true,
+                                text: "Submissions"
+                            }
                         }
                     }
                 }
