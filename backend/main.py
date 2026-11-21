@@ -382,6 +382,7 @@ def login(login_data: LoginRequest):
             }
         }
 
+
 @app.post(
     "/api/profile",
     response_model=UserResponse,
