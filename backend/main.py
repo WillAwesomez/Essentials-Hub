@@ -327,6 +327,21 @@ def create_user(user_data: UserCreate):
                 detail="An account with this email already exists"
             )
 
+        department_id = None
+        if user_data.department_name is not None:
+            dept_statement = select(Department).where(
+                func.lower(Department.department_name) == user_data.department_name.strip().lower()
+            )
+            dept = session.scalar(dept_statement)
+
+            if dept is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"Department '{user_data.department_name}' not found"
+                )
+
+            department_id = dept.department_id
+
         new_user = User(
             first_name=user_data.first_name,
             last_name=user_data.last_name,
@@ -334,8 +349,8 @@ def create_user(user_data: UserCreate):
             password_hash=hash_password(
                 user_data.password
             ),
-            position=None,
-            department_id=None,
+            position=user_data.position,
+            department_id=department_id,
             access_role="viewer"
         )
 

@@ -58,6 +58,8 @@ class UserCreate(BaseModel):
     last_name: str
     email: str
     password: str
+    department_name: str | None
+    position: str | None
 
 
 class LoginRequest(BaseModel):
