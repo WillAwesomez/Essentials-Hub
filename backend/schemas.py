@@ -85,3 +85,15 @@ class FoodUsageDataPoint(BaseModel):
 class FoodAnalyticsResponse(BaseModel):
     total_pounds: float
     data: list[FoodUsageDataPoint]
+
+
+class ScholarshipDataPoint(BaseModel):
+    year: int
+    month: int
+    donor: str
+    amount: float
+
+
+class ScholarshipAnalyticsResponse(BaseModel):
+    total_funding: float
+    data: list[ScholarshipDataPoint]

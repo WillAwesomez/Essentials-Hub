@@ -362,6 +362,14 @@ applyButton.addEventListener("click", async () => {
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 
+    else if (
+        selectedChart === "Scholarship Funding"
+    ) {
+        endpoint =
+            `http://127.0.0.1:8000/api/analytics/scholarships` +
+            `?start_date=${startDate}&end_date=${endDate}`;
+    }
+
     else {
         resultsMessage.textContent = "";
 
@@ -417,6 +425,11 @@ function displayResults(data) {
 
     if (selectedChart === "Pounds of Food Distributed") {
         displayFoodChart(data);
+        return;
+    }
+
+    if (selectedChart === "Scholarship Funding") {
+        displayScholarshipChart(data);
         return;
     }
 
@@ -611,6 +624,130 @@ function loadChartFromUrl() {
     if (chart && chartMap[chart]) {
         updateChartButton(chartMap[chart]);
     }
+}
+
+let filteredScholarshipChart = null;
+
+function displayScholarshipChart(data) {
+    if (data.data.length === 0) {
+        resultsContent.innerHTML = `
+            <div class="result-card">
+                <h2>Scholarship Funding</h2>
+
+                <p>
+                    No scholarship funding data was found
+                    for this date range.
+                </p>
+            </div>
+        `;
+
+        return;
+    }
+
+    resultsContent.innerHTML = `
+        <div class="result-card">
+            <h2>Scholarship Funding</h2>
+
+            <p class="food-total">
+                $${data.total_funding.toLocaleString()}
+                total funding
+            </p>
+
+            <div class="filtered-chart-container">
+                <canvas
+                    id="filtered-scholarship-chart">
+                </canvas>
+            </div>
+        </div>
+    `;
+
+    const canvas =
+        document.getElementById(
+            "filtered-scholarship-chart"
+        );
+
+    const monthNames = [
+        "Jan", "Feb", "Mar", "Apr",
+        "May", "Jun", "Jul", "Aug",
+        "Sep", "Oct", "Nov", "Dec"
+    ];
+
+    const periods = [
+        ...new Set(
+            data.data.map(item =>
+                `${item.year}-${item.month}`
+            )
+        )
+    ];
+
+    const labels = periods.map(period => {
+        const [year, month] =
+            period.split("-").map(Number);
+
+        return `${monthNames[month - 1]} ${year}`;
+    });
+
+    const donors = [
+        ...new Set(
+            data.data.map(item => item.donor)
+        )
+    ];
+
+    const datasets = donors.map(donor => {
+        const values = periods.map(period => {
+            const [year, month] =
+                period.split("-").map(Number);
+
+            const match = data.data.find(item =>
+                item.year === year &&
+                item.month === month &&
+                item.donor === donor
+            );
+
+            return match ? match.amount : null;
+        });
+
+        return {
+            label: donor,
+            data: values,
+            borderWidth: 3,
+            tension: 0.3,
+            spanGaps: true
+        };
+    });
+
+    if (filteredScholarshipChart !== null) {
+        filteredScholarshipChart.destroy();
+    }
+
+    filteredScholarshipChart =
+        new Chart(
+            canvas,
+            {
+                type: "line",
+
+                data: {
+                    labels: labels,
+                    datasets: datasets
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+
+                            title: {
+                                display: true,
+                                text: "Funding ($)"
+                            }
+                        }
+                    }
+                }
+            }
+        );
 }
 
 loadChartFromUrl();

@@ -14,7 +14,132 @@ const foodChartContainer =
 const foodChartCanvas =
     document.getElementById("food-chart");
 
+const scholarshipChartContainer =
+    document.getElementById(
+        "scholarship-chart-container"
+    );
 
+const scholarshipChartCanvas =
+    document.getElementById(
+        "scholarship-chart"
+    );
+
+
+async function loadScholarshipAnalytics() {
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:8000/api/analytics/scholarships"
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.detail ||
+                "Unable to retrieve scholarship analytics."
+            );
+        }
+
+        displayScholarshipChart(data);
+
+    } catch (error) {
+        console.error(
+            "Scholarship analytics error:",
+            error
+        );
+
+        scholarshipChartContainer.textContent =
+            "Unable to load scholarship data.";
+    }
+}
+
+
+function displayScholarshipChart(data) {
+    if (data.data.length === 0) {
+        scholarshipChartContainer.textContent =
+            "No scholarship funding data available.";
+
+        return;
+    }
+
+    const monthNames = [
+        "Jan", "Feb", "Mar", "Apr",
+        "May", "Jun", "Jul", "Aug",
+        "Sep", "Oct", "Nov", "Dec"
+    ];
+
+    const periods = [
+        ...new Set(
+            data.data.map(item =>
+                `${item.year}-${item.month}`
+            )
+        )
+    ];
+
+    const labels = periods.map(period => {
+        const [year, month] =
+            period.split("-").map(Number);
+
+        return `${monthNames[month - 1]} ${year}`;
+    });
+
+    const donors = [
+        ...new Set(
+            data.data.map(item => item.donor)
+        )
+    ];
+
+    const datasets = donors.map(donor => {
+        const values = periods.map(period => {
+            const [year, month] =
+                period.split("-").map(Number);
+
+            const match = data.data.find(item =>
+                item.year === year &&
+                item.month === month &&
+                item.donor === donor
+            );
+
+            return match ? match.amount : null;
+        });
+
+        return {
+            label: donor,
+            data: values,
+            borderWidth: 3,
+            tension: 0.3,
+            spanGaps: true
+        };
+    });
+
+    new Chart(
+        scholarshipChartCanvas,
+        {
+            type: "line",
+
+            data: {
+                labels: labels,
+                datasets: datasets
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+
+                        title: {
+                            display: true,
+                            text: "Funding ($)"
+                        }
+                    }
+                }
+            }
+        }
+    );
+}
 
 async function loadFoodAnalytics() {
     try {
@@ -192,3 +317,4 @@ function displayTopServices(data) {
 
 loadDashboardData();
 loadFoodAnalytics();
+loadScholarshipAnalytics();

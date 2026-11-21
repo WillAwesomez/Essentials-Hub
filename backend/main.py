@@ -11,6 +11,7 @@ from database import SessionLocal
 from models import (
     Department,
     FoodUsage,
+    ScholarshipUsage,
     Service,
     ServiceUsage,
     Student,
@@ -19,6 +20,7 @@ from models import (
 from schemas import (
     DepartmentResponse,
     FoodAnalyticsResponse,
+    ScholarshipAnalyticsResponse,
     ServiceResponse,
     UsageResponse,
     UsageSummaryResponse,
@@ -298,6 +300,96 @@ def get_food_analytics(
 
         return {
             "total_pounds": total_pounds,
+            "data": data
+        }
+
+
+@app.get(
+    "/api/analytics/scholarships",
+    response_model=ScholarshipAnalyticsResponse
+)
+def get_scholarship_analytics(
+    start_date: date | None = None,
+    end_date: date | None = None
+):
+    if (
+        start_date is not None
+        and end_date is not None
+        and start_date > end_date
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Start date cannot be after end date"
+        )
+
+    with SessionLocal() as session:
+        statement = (
+            select(
+                func.year(
+                    ServiceUsage.usage_date
+                ).label("year"),
+
+                func.month(
+                    ServiceUsage.usage_date
+                ).label("month"),
+
+                ScholarshipUsage.scholarship_donor,
+
+                func.sum(
+                    ScholarshipUsage.scholarship_value
+                ).label("amount")
+            )
+            .join(
+                ScholarshipUsage,
+                ScholarshipUsage.usage_id
+                == ServiceUsage.usage_id
+            )
+        )
+
+        if start_date is not None:
+            statement = statement.where(
+                ServiceUsage.usage_date >= start_date
+            )
+
+        if end_date is not None:
+            statement = statement.where(
+                ServiceUsage.usage_date <= end_date
+            )
+
+        statement = (
+            statement
+            .group_by(
+                func.year(ServiceUsage.usage_date),
+                func.month(ServiceUsage.usage_date),
+                ScholarshipUsage.scholarship_donor
+            )
+            .order_by(
+                func.year(ServiceUsage.usage_date),
+                func.month(ServiceUsage.usage_date)
+            )
+        )
+
+        rows = session.execute(statement).all()
+
+        data = []
+
+        for row in rows:
+            data.append(
+                {
+                    "year": row.year,
+                    "month": row.month,
+                    "donor": row.scholarship_donor,
+                    "amount": float(row.amount)
+                }
+            )
+
+        total_funding = sum(
+            item["amount"]
+            for item in data
+        )
+
+        return {
+            "total_funding": total_funding,
             "data": data
         }
 
