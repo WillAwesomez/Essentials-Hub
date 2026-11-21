@@ -590,3 +590,27 @@ function displayFoodChart(data) {
         }
     );
 }
+
+// ----- DASHBOARD NAVIGATION -----
+
+function loadChartFromUrl() {
+    const params =
+        new URLSearchParams(window.location.search);
+
+    const chart = params.get("chart");
+
+    const chartMap = {
+        total: "Total Service Usage",
+        top: "Top Three Services",
+        food: "Pounds of Food Distributed",
+        scholarship: "Scholarship Funding",
+        counseling: "Counseling Topics",
+        forms: "Form Submissions"
+    };
+
+    if (chart && chartMap[chart]) {
+        updateChartButton(chartMap[chart]);
+    }
+}
+
+loadChartFromUrl();
