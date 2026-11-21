@@ -14,6 +14,79 @@ const position = document.getElementById("position");
 const errorMessage = document.getElementById("error-message");
 const saveButton = document.getElementById("save-btn");
 const cancelButton = document.getElementById("cancel-btn");
+const roleDisplay = document.getElementById("role");
+
+
+async function loadProfile() {
+    const userId =
+        sessionStorage.getItem("user_id");
+
+    if (!userId) {
+        document.location.href =
+            "../login-page/login-page.html";
+
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `http://127.0.0.1:8000/api/profile/${userId}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.detail ||
+                "Unable to retrieve profile."
+            );
+        }
+
+        firstName.value =
+            data.first_name;
+
+        lastName.value =
+            data.last_name;
+
+        username.value =
+            data.email;
+
+        position.value =
+            data.position || "";
+
+        roleDisplay.textContent =
+            data.access_role.charAt(0).toUpperCase()
+            + data.access_role.slice(1);
+
+        password.value = "";
+
+        if (data.department_id !== null) {
+            const departmentResponse =
+                await fetch(
+                    `http://127.0.0.1:8000/api/departments/${data.department_id}`
+                );
+
+            const departmentData =
+                await departmentResponse.json();
+
+            if (departmentResponse.ok) {
+                department.value =
+                    departmentData.department_name;
+            }
+        } else {
+            department.value = "";
+        }
+
+    } catch (error) {
+        console.error(
+            "Profile load error:",
+            error
+        );
+
+        errorMessage.textContent =
+            "Unable to load profile.";
+    }
+}
 
 // Enables form input fields when the user clicks the edit icon
 editButton.addEventListener("click", () => {
@@ -21,7 +94,7 @@ editButton.addEventListener("click", () => {
     lastName.disabled = false;
     department.disabled = false;
     position.disabled = false;
-    username.disabled = false;
+    username.disabled = true;
     password.disabled = false;
     cancelButton.disabled = false;
 })
@@ -113,12 +186,7 @@ form.addEventListener("submit", async function (e) {
         hasNameError = true;
     }
 
-    if (!isUsernameValid()) {
-        username.classList.add("invalid");
-        hasCredentialsError = true;
-    }
-
-    if (!isPasswordValid()) {
+    if (password.value && !isPasswordValid()) {
         password.classList.add("invalid");
         hasCredentialsError = true;
     }
@@ -135,17 +203,19 @@ form.addEventListener("submit", async function (e) {
     const accountData = {
         first_name: firstName.value.trim(),
         last_name: lastName.value.trim(),
-        email: username.value.trim(),
-        password: password.value,
-        department_name: department.value.trim(),
-        position: position.value.trim()
+        password: password.value || null,
+        department_name: department.value.trim() || null,
+        position: position.value.trim() || null
     };
 
     try {
+        const userId =
+            sessionStorage.getItem("user_id");
+
         const response = await fetch(
-            "http://127.0.0.1:8000/api/profile",
+            `http://127.0.0.1:8000/api/profile/${userId}`,
             {
-                method: "POST",
+                method: "PATCH",
                 headers: {
                     "Content-Type": "application/json"
                 },
@@ -182,3 +252,5 @@ form.addEventListener("submit", async function (e) {
             "Unable to connect to the server.";
     }
 });
+
+loadProfile();

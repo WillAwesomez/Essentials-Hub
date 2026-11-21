@@ -123,8 +123,7 @@ class FormAnalyticsResponse(BaseModel):
 class UserUpdate(BaseModel):
     first_name: str
     last_name: str
-    email: str
-    password: str
+    password: str | None = None
     position: str | None
     department_name: str | None
 
