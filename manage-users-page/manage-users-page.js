@@ -69,29 +69,6 @@ function recheckCredentials(input, isValid) {
 // Checks the email again whenever the user types
 email.addEventListener("input", () => recheckCredentials(email, isEmailValid));
 
-form.addEventListener("submit", async function (e) {
-    e.preventDefault();
-
-    // Reset previous errors
-    email.classList.remove("invalid");
-    errorMessage.textContent = "";
-
-    if (!isEmailValid()) {
-        email.classList.add("invalid");
-        errorMessage.textContent = "Invalid email; please try again.";
-        hasEmailError = true;
-        return;
-    }
-
-    // TODO: Add call to backend to send email invitation and add user to the database
-    alert('Success! An email invitation has been sent to ' + email.value.trim() + '.');
-    
-    // Reset the invitation options
-    form.reset();
-    roleDisplay.textContent = "Select role";
-    inviteButton.disabled = true;
-});
-
 
 // ----- INVITATION: EMAIL SEND -----
 
@@ -116,6 +93,64 @@ document.addEventListener("click", (event) => {
         !path.includes(roleOption)) {
 
         closeRole();
+    }
+});
+
+form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    // Reset previous errors
+    email.classList.remove("invalid");
+    errorMessage.textContent = "";
+
+    if (!isEmailValid()) {
+        email.classList.add("invalid");
+        errorMessage.textContent = "Invalid email; please try again.";
+        hasEmailError = true;
+        return;
+    }
+
+    const accountData = {
+        email: email.value.trim(),
+        access_role: roleDisplay.textContent
+    };
+
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:8000/api/users/invite",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(accountData)
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            if (typeof data.detail === "string") {
+                errorMessage.textContent = data.detail;
+            } else {
+                errorMessage.textContent = "Unable to create account.";
+            }
+
+            return;
+        }
+        
+        alert('Success! An email invitation has been sent to ' + email.value.trim() + '.');
+
+        // Reset the invitation options
+        form.reset();
+        roleDisplay.textContent = "Select role";
+        inviteButton.disabled = true;
+
+    } catch (error) {
+        console.error("Create account error:", error);
+
+        errorMessage.textContent =
+            "Unable to connect to the server.";
     }
 });
 

@@ -13,8 +13,8 @@ sender_email = os.getenv("GMAIL_ADDRESS")
 receiver_email = os.getenv("GMAIL_USER")
 
 
-# Helper function to decide whether we're in debug or normal mode
-def send(msg, sender_email, debug=False):
+# Helper function to actually send the email
+def send(msg, sender_email):
     smtp_server = "smtp.gmail.com"
     port = 465
     password = os.getenv("GMAIL_PASSWORD")

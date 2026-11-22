@@ -9,6 +9,26 @@ class Base(DeclarativeBase):
     pass
 
 
+class InvitedUser(Base):
+    __tablename__ = "invited_users"
+
+    user_id: Mapped[int] = mapped_column(
+        primary_key=True,
+        autoincrement=True
+    )
+
+    email: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False,
+        unique=True
+    )
+
+    access_role: Mapped[str] = mapped_column(
+        String(50),
+        nullable=False
+    )
+
+
 class Department(Base):
     __tablename__ = "departments"
 
