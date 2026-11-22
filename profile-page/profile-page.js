@@ -79,6 +79,11 @@ cancelButton.addEventListener("click", () => {
     password.disabled = true;
     saveButton.disabled = true;
     cancelButton.disabled = true;
+    
+    // Reset previous errors
+    firstName.classList.remove("invalid");
+    lastName.classList.remove("invalid");
+    password.classList.remove("invalid");
     errorMessage.textContent = "";
 })
 
