@@ -21,17 +21,18 @@
                     <img class="avatar-img" src="profile_default.PNG" alt="User icon"> <!-- profile image -->
                 </div>
 
-                <p class="instructions">
-                    Username must be your UMBC email.
-                    Password must be at least 8 characters long and contain at least one special character and number.
-                </p>
-
                 <!-- collect username, password, name, department, and position from the user -->
                 <form id="create-account-form" novalidate>
                     <label for="username">Username<span class="required">*</span></label>
                     <input type="text" id="username" name="username" autocomplete="username">
+                    <p class="instructions">
+                        Username must be your UMBC email address that received the invitation email.
+                    </p>
                     <label for="password">Password<span class="required">*</span></label>
                     <input type="password" id="password" name="password" autocomplete="new-password">
+                    <p class="instructions">
+                        Password must be at least 8 characters long and contain at least one special character and number.
+                    </p>
                     <label for="first-name">First name<span class="required">*</span></label>
                     <input type="text" id="first-name" name="first-name" autocomplete="first-name">
                     <label for="last-name">Last name<span class="required">*</span></label>
