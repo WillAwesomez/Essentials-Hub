@@ -5,7 +5,7 @@ from datetime import date
 
 REQUIRED_COLUMNS = {
     "student_id",
-    "service_id",
+    "service_name",
     "usage_date"
 }
 
@@ -59,7 +59,7 @@ def validate_csv(contents: bytes):
 
 def validate_row(row, row_number, errors):
     student_id = row.get("student_id", "").strip()
-    service_id = row.get("service_id", "").strip()
+    service_name = row.get("service_name", "").strip()
     usage_date = row.get("usage_date", "").strip()
 
     if not student_id:
@@ -74,16 +74,16 @@ def validate_row(row, row_number, errors):
                 f"Row {row_number}: student_id must be an integer"
             )
 
-    if not service_id:
+    if not service_name:
         errors.append(
-            f"Row {row_number}: service_id is required"
+            f"Row {row_number}: service_name is required"
         )
     else:
         try:
-            int(service_id)
+            str(service_name)
         except ValueError:
             errors.append(
-                f"Row {row_number}: service_id must be an integer"
+                f"Row {row_number}: service_name must be a string"
             )
 
     if not usage_date:
