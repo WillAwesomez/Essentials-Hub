@@ -27,5 +27,4 @@ The login page currently includes:
 - Invalid-field highlighting
 - Sign-in button
 - Create account link
-
-The actual login authentication and account creation functionality have not been implemented yet and will be added when the frontend is connected to the backend.
+- API call to backend for login authentication
