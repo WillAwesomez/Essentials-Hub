@@ -38,6 +38,7 @@ FORM_USAGE_COLUMNS = {
 }
 
 
+# Validate the CSV's general format and its column headers
 def validate_csv(contents: bytes):
     try:
         text = contents.decode("utf-8-sig")
@@ -73,19 +74,15 @@ def validate_csv(contents: bytes):
     errors = []
 
     for row_number, row in enumerate(rows, start=2):
-        validate_row(
-            row,
-            row_number,
-            errors
-        )
+        validate_row(row, row_number, errors)
 
     if errors:
-        return None, errors
+        return None, None, errors
 
     return headers, rows, []
 
 
-def validate_food_usage(headers: dict):
+def validate_food_usage(headers: dict, rows: list):
     is_usage = False
     
     for col in FOOD_USAGE_COLUMNS:
@@ -99,11 +96,19 @@ def validate_food_usage(headers: dict):
             "Missing required columns: "
             + ", ".join(sorted(missing_columns))
         ]
+
+    errors = []
+
+    for row_number, row in enumerate(rows, start=2):
+        validate_food_usage_row(row, row_number, errors)
+
+    if errors:
+        return is_usage, errors
     
     return is_usage, []
 
 
-def validate_swipe_usage(headers: dict):
+def validate_swipe_usage(headers: dict, rows: list):
     is_usage = False
     
     for col in SWIPE_USAGE_COLUMNS:
@@ -117,11 +122,19 @@ def validate_swipe_usage(headers: dict):
             "Missing required columns: "
             + ", ".join(sorted(missing_columns))
         ]
+
+    errors = []
+
+    for row_number, row in enumerate(rows, start=2):
+        validate_swipe_usage_row(row, row_number, errors)
+
+    if errors:
+        return is_usage, errors
     
     return is_usage, []
 
 
-def validate_workshop_usage(headers: dict):
+def validate_workshop_usage(headers: dict, rows: list):
     is_usage = False
     
     for col in WORKSHOP_USAGE_COLUMNS:
@@ -136,10 +149,18 @@ def validate_workshop_usage(headers: dict):
             + ", ".join(sorted(missing_columns))
         ]
 
+    errors = []
+
+    for row_number, row in enumerate(rows, start=2):
+        validate_workshop_usage_row(row, row_number, errors)
+
+    if errors:
+        return is_usage, errors
+
     return is_usage, []
 
 
-def validate_scholarship_usage(headers: dict):
+def validate_scholarship_usage(headers: dict, rows: list):
     is_usage = False
     
     for col in SCHOLARSHIP_USAGE_COLUMNS:
@@ -153,11 +174,19 @@ def validate_scholarship_usage(headers: dict):
             "Missing required columns: "
             + ", ".join(sorted(missing_columns))
         ]
+
+    errors = []
+
+    for row_number, row in enumerate(rows, start=2):
+        validate_scholarship_usage_row(row, row_number, errors)
+
+    if errors:
+        return is_usage, errors
     
     return is_usage, []
 
 
-def validate_counseling_usage(headers: dict):
+def validate_counseling_usage(headers: dict, rows: list):
     is_usage = False
     
     for col in COUNSELING_USAGE_COLUMNS:
@@ -171,11 +200,19 @@ def validate_counseling_usage(headers: dict):
             "Missing required columns: "
             + ", ".join(sorted(missing_columns))
         ]
+
+    errors = []
+
+    for row_number, row in enumerate(rows, start=2):
+        validate_counseling_usage_row(row, row_number, errors)
+
+    if errors:
+        return is_usage, errors
     
     return is_usage, []
 
 
-def validate_form_usage(headers: dict):
+def validate_form_usage(headers: dict, rows: list):
     is_usage = False
     
     for col in FORM_USAGE_COLUMNS:
@@ -189,10 +226,19 @@ def validate_form_usage(headers: dict):
             "Missing required columns: "
             + ", ".join(sorted(missing_columns))
         ]
+
+    errors = []
+
+    for row_number, row in enumerate(rows, start=2):
+        validate_form_usage_row(row, row_number, errors)
+
+    if errors:
+        return is_usage, errors
     
     return is_usage, []
 
 
+# Validate each row in the CSV file
 def validate_row(row, row_number, errors):
     campus_id = row.get("campus_id", "").strip()
     service_name = row.get("service_name", "").strip()
@@ -232,4 +278,152 @@ def validate_row(row, row_number, errors):
         except ValueError:
             errors.append(
                 f"Row {row_number}: usage_date must use YYYY-MM-DD format"
+            )
+
+
+def validate_food_usage_row(row, row_number, errors):
+    pounds_of_food = row.get("pounds_of_food", "").strip()
+
+    if not pounds_of_food:
+        errors.append(
+            f"Row {row_number}: pounds_of_food is required"
+        )
+    else:
+        try:
+            float(pounds_of_food)
+        except ValueError:
+            errors.append(
+                f"Row {row_number}: pounds_of_food must be a decimal value"
+            )
+
+
+def validate_swipe_usage_row(row, row_number, errors):
+    number_of_swipes = row.get("number_of_swipes", "").strip()
+
+    if not number_of_swipes:
+        errors.append(
+            f"Row {row_number}: number_of_swipes is required"
+        )
+    else:
+        try:
+            int(number_of_swipes)
+        except ValueError:
+            errors.append(
+                f"Row {row_number}: number_of_swipes must be an integer"
+            )
+
+
+def validate_workshop_usage_row(row, row_number, errors):
+    workshop_name = row.get("workshop_name", "").strip()
+    workshop_length = row.get("workshop_length", "").strip()
+
+    if not workshop_name:
+        errors.append(
+            f"Row {row_number}: workshop_name is required"
+        )
+    else:
+        try:
+            str(workshop_name)
+        except ValueError:
+            errors.append(
+                f"Row {row_number}: workshop_name must be a string"
+            )
+
+    if not workshop_length:
+        errors.append(
+            f"Row {row_number}: workshop_length is required"
+        )
+    else:
+        try:
+            int(workshop_length)
+        except ValueError:
+            errors.append(
+                f"Row {row_number}: workshop_length must be an integer"
+            )
+
+
+def validate_scholarship_usage_row(row, row_number, errors):
+    scholarship_donor = row.get("scholarship_donor", "").strip()
+    scholarship_value = row.get("scholarship_value", "").strip()
+
+    if not scholarship_donor:
+        errors.append(
+            f"Row {row_number}: scholarship_donor is required"
+        )
+    else:
+        try:
+            str(scholarship_donor)
+        except ValueError:
+            errors.append(
+                f"Row {row_number}: scholarship_donor must be a string"
+            )
+
+    if not scholarship_value:
+        errors.append(
+            f"Row {row_number}: scholarship_value is required"
+        )
+    else:
+        try:
+            float(scholarship_value)
+        except ValueError:
+            errors.append(
+                f"Row {row_number}: scholarship_value must be a decimal number"
+            )
+
+
+def validate_counseling_usage_row(row, row_number, errors):
+    counselor_name = row.get("counselor_name", "").strip()
+    session_length = row.get("session_length", "").strip()
+    session_topic = row.get("session_topic", "").strip()
+
+    if not counselor_name:
+        errors.append(
+            f"Row {row_number}: counselor_name is required"
+        )
+    else:
+        try:
+            str(counselor_name)
+        except ValueError:
+            errors.append(
+                f"Row {row_number}: counselor_name must be a string"
+            )
+
+    if not session_length:
+        errors.append(
+            f"Row {row_number}: session_length is required"
+        )
+    else:
+        try:
+            int(session_length)
+        except ValueError:
+            errors.append(
+                f"Row {row_number}: session_length must be an integer"
+            )
+
+    if not session_topic:
+        errors.append(
+            f"Row {row_number}: session_topic is required"
+        )
+    else:
+        try:
+            str(session_topic)
+        except ValueError:
+            errors.append(
+                f"Row {row_number}: session_topic must be a string"
+            )
+
+
+def validate_form_usage_row(row, row_number, errors):
+    form_name = row.get("form_name", "").strip()
+
+    if not form_name:
+        errors.append(
+            f"Row {row_number}: form_name is required"
+        )
+    else:
+        try:
+            str(form_name)
+        except ValueError:
+            errors.append(
+                f"Row {row_number}: form_name must be a string"
             )

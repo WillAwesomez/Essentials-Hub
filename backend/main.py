@@ -270,7 +270,7 @@ async def upload_file(
     # Set the service-usage type, based on the file's column headers
     su_type = None
     
-    is_usage, errors = validate_food_usage(headers)
+    is_usage, errors = validate_food_usage(headers, rows)
     if is_usage:
         su_type = "food_usage"
         if errors:
@@ -279,7 +279,7 @@ async def upload_file(
                 detail=errors
             )
     else:
-        is_usage, errors = validate_swipe_usage(headers)
+        is_usage, errors = validate_swipe_usage(headers, rows)
         if is_usage:
             su_type = "swipe_usage"
             if errors:
@@ -288,7 +288,7 @@ async def upload_file(
                     detail=errors
                 )
         else:
-            is_usage, errors = validate_workshop_usage(headers)
+            is_usage, errors = validate_workshop_usage(headers, rows)
             if is_usage:
                 su_type = "workshop_usage"
                 if errors:
@@ -297,7 +297,7 @@ async def upload_file(
                         detail=errors
                     )
             else:
-                is_usage, errors = validate_scholarship_usage(headers)
+                is_usage, errors = validate_scholarship_usage(headers, rows)
                 if is_usage:
                     su_type = "scholarship_usage"
                     if errors:
@@ -306,7 +306,7 @@ async def upload_file(
                             detail=errors
                         )
                 else:
-                    is_usage, errors = validate_counseling_usage(headers)
+                    is_usage, errors = validate_counseling_usage(headers, rows)
                     if is_usage:
                         su_type = "counseling_usage"
                         if errors:
@@ -315,7 +315,7 @@ async def upload_file(
                                 detail=errors
                             )
                     else:
-                        is_usage, errors = validate_form_usage(headers)
+                        is_usage, errors = validate_form_usage(headers, rows)
                         if is_usage:
                             su_type = "form_usage"
                             if errors:
@@ -346,7 +346,7 @@ async def upload_file(
             if student is None:
                 database_errors.append(
                     f"Row {row_number}: "
-                    f"campus_id {campus_id} does not exist"
+                    f"campus_id '{campus_id}' does not exist"
                 )
 
             statement = select(Service).where(
@@ -357,7 +357,7 @@ async def upload_file(
             if service is None:
                 database_errors.append(
                     f"Row {row_number}: "
-                    f"service_name {service_name} does not exist"
+                    f"service_name '{service_name}' does not exist"
                 )
 
         # Do not insert anything if any row is invalid
