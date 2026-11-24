@@ -60,15 +60,21 @@
                 </tr>
                 <tr> <!-- row 2: hyperlinked charts -->
                     <td class="chart-img">
-                        <a href="../filter-page/filter-page.html">
-                            <img src="total-service-usage.png" height="384"
-                                alt="A pie chart of total service usage across all services.">
+                        <a href="../filter-page/filter-page.html?chart=total">
+                            <div
+                                id="total-service-usage"
+                                class="live-dashboard-chart">
+                                Loading...
+                            </div>
                         </a>
                     </td>
                     <td class="chart-img">
-                        <a href="../filter-page/filter-page.html">
-                            <img src="top-services.png" height="384"
-                                alt="A bar graph of the three most-used services across the past four months.">
+                        <a href="../filter-page/filter-page.html?chart=top">
+                            <div
+                                id="top-services"
+                                class="live-dashboard-chart">
+                                Loading...
+                            </div>
                         </a>
                     </td>
                 </tr>
@@ -78,15 +84,25 @@
                 </tr>
                 <tr> <!-- row 4: hyperlinked charts -->
                     <td class="chart-img">
-                        <a href="../filter-page/filter-page.html">
-                            <img src="pounds-food.png" height="384"
-                                 alt="A bar graph of pounds of food distributed across this year.">
+                        <a href="../filter-page/filter-page.html?chart=food">
+                            <div
+                                id="food-chart-container"
+                                class="live-chart-container">
+
+                                <canvas id="food-chart"></canvas>
+
+                            </div>
                         </a>
                     </td>
                     <td class="chart-img">
-                        <a href="../filter-page/filter-page.html">
-                            <img src="scholarship-funding.png" height="384"
-                                alt="A line graph of scholarship funding awarded across this year.">
+                        <a href="../filter-page/filter-page.html?chart=scholarship">
+                            <div
+                                id="scholarship-chart-container"
+                                class="live-chart-container">
+
+                                <canvas id="scholarship-chart"></canvas>
+
+                            </div>
                         </a>
                     </td>
                 </tr>
@@ -96,19 +112,31 @@
                 </tr>
                 <tr> <!-- row 6: hyperlinked charts -->
                     <td class="chart-img">
-                        <a href="../filter-page/filter-page.html">
-                            <img src="counseling-topics.png" height="384"
-                            alt="A pie chart of the topics covered in counseling sessions.">
+                        <a href="../filter-page/filter-page.html?chart=counseling">
+                            <div
+                                id="counseling-chart-container"
+                                class="live-chart-container">
+
+                                <canvas id="counseling-chart"></canvas>
+
+                            </div>
                         </a>
                     </td>
                     <td class="chart-img">
-                        <a href="../filter-page/filter-page.html">
-                            <img src="form-submissions.png" height="384"
-                                alt="A line graph of form submissions recieved across this year.">
+                        <a href="../filter-page/filter-page.html?chart=forms">
+                            <div
+                                id="form-chart-container"
+                                class="live-chart-container">
+
+                                <canvas id="form-chart"></canvas>
+
+                            </div>
                         </a>
                     </td>
                 </tr>
             </table>
         </main>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="visualizations-page.js"></script>
     </body>
 </html>
