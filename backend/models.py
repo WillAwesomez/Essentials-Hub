@@ -126,6 +126,12 @@ class Student(Base):
         autoincrement=True
     )
 
+    campus_id: Mapped[str] = mapped_column(
+        String(7),
+        nullable=False,
+        unique=True
+    )
+
     academic_status: Mapped[str | None] = mapped_column(
         String(50),
         nullable=True

@@ -252,24 +252,24 @@ async def upload_file(
 
         # Validate every database reference first
         for row_number, row in enumerate(rows, start=2):
-            student_id = int(row["student_id"])
+            campus_id = str(row["campus_id"])
             service_name = str(row["service_name"])
 
-            student = session.get(
-                Student,
-                student_id
+            statement = select(Student).where(
+                Student.campus_id == campus_id
             )
+            student = session.scalar(statement)
+
+            if student is None:
+                database_errors.append(
+                    f"Row {row_number}: "
+                    f"campus_id {campus_id} does not exist"
+                )
 
             statement = select(Service).where(
                 Service.service_name == service_name
             )
             service = session.scalar(statement)
-
-            if student is None:
-                database_errors.append(
-                    f"Row {row_number}: "
-                    f"student_id {student_id} does not exist"
-                )
 
             if service is None:
                 database_errors.append(
@@ -289,8 +289,8 @@ async def upload_file(
 
         for row in rows:
             usage = ServiceUsage(
-                student_id=int(row["student_id"]),
-                service_id=service.service_id,
+                student_id=student.student_id, # use foreign key
+                service_id=service.service_id, # use foreign key
                 usage_date=date.fromisoformat(
                     row["usage_date"]
                 )
