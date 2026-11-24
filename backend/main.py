@@ -18,7 +18,8 @@ from models import (
     Service,
     ServiceUsage,
     Student,
-    User
+    User,
+    InvitedUser
 )
 from schemas import (
     DepartmentResponse,
