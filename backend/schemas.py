@@ -86,3 +86,46 @@ class UserUpdate(BaseModel):
     department_name: str | None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class FoodUsageDataPoint(BaseModel):
+    usage_date: date
+    pounds: float
+
+
+class FoodAnalyticsResponse(BaseModel):
+    total_pounds: float
+    data: list[FoodUsageDataPoint]
+
+
+class ScholarshipDataPoint(BaseModel):
+    year: int
+    month: int
+    donor: str
+    amount: float
+
+
+class ScholarshipAnalyticsResponse(BaseModel):
+    total_funding: float
+    data: list[ScholarshipDataPoint]
+
+
+class CounselingTopicDataPoint(BaseModel):
+    topic: str
+    count: int
+
+
+class CounselingAnalyticsResponse(BaseModel):
+    total_sessions: int
+    topics: list[CounselingTopicDataPoint]
+
+
+class FormSubmissionDataPoint(BaseModel):
+    year: int
+    month: int
+    count: int
+
+
+class FormAnalyticsResponse(BaseModel):
+    total_submissions: int
+    data: list[FormSubmissionDataPoint]

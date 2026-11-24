@@ -341,10 +341,66 @@ applyButton.addEventListener("click", async () => {
     const startDate = formatApiDate(start);
     const endDate = formatApiDate(end);
 
+    const selectedChart = chartDisplay.textContent;
+
+    let endpoint;
+
+    if (
+        selectedChart === "Total Service Usage" ||
+        selectedChart === "Top Three Services"
+    ) {
+        endpoint =
+            `http://127.0.0.1:8000/api/usage/summary` +
+            `?start_date=${startDate}&end_date=${endDate}`;
+    }
+
+    else if (
+        selectedChart === "Pounds of Food Distributed"
+    ) {
+        endpoint =
+            `http://127.0.0.1:8000/api/analytics/food` +
+            `?start_date=${startDate}&end_date=${endDate}`;
+    }
+
+    else if (
+        selectedChart === "Scholarship Funding"
+    ) {
+        endpoint =
+            `http://127.0.0.1:8000/api/analytics/scholarships` +
+            `?start_date=${startDate}&end_date=${endDate}`;
+    }
+
+    else if (
+        selectedChart === "Counseling Topics"
+    ) {
+        endpoint =
+            `http://127.0.0.1:8000/api/analytics/counseling` +
+            `?start_date=${startDate}&end_date=${endDate}`;
+    }
+
+    else if (
+        selectedChart === "Form Submissions"
+    ) {
+        endpoint =
+            `http://127.0.0.1:8000/api/analytics/forms` +
+            `?start_date=${startDate}&end_date=${endDate}`;
+    }
+
+    else {
+        resultsMessage.textContent = "";
+
+        resultsContent.innerHTML = `
+            <p>
+                This visualization is not yet connected
+                to backend data.
+            </p>
+        `;
+
+        return;
+    }
+
     try {
-        const response = await fetch(
-            `http://127.0.0.1:8000/api/usage/summary?start_date=${startDate}&end_date=${endDate}`
-        );
+        const response = await fetch(endpoint);
 
         const data = await response.json();
 
@@ -380,6 +436,26 @@ function displayResults(data) {
 
     if (selectedChart === "Top Three Services") {
         displayTopServices(data);
+        return;
+    }
+
+    if (selectedChart === "Pounds of Food Distributed") {
+        displayFoodChart(data);
+        return;
+    }
+
+    if (selectedChart === "Scholarship Funding") {
+        displayScholarshipChart(data);
+        return;
+    }
+
+    if (selectedChart === "Counseling Topics") {
+        displayCounselingChart(data);
+        return;
+    }
+
+    if (selectedChart === "Form Submissions") {
+        displayFormChart(data);
         return;
     }
 
@@ -450,3 +526,504 @@ function displayTopServices(data) {
 
     resultsContent.innerHTML = html;
 }
+
+
+let filteredFoodChart = null;
+
+function displayFoodChart(data) {
+    if (data.data.length === 0) {
+        resultsContent.innerHTML = `
+            <div class="result-card">
+                <h2>Pounds of Food Distributed</h2>
+                <p>
+                    No food distribution data was found
+                    for this date range.
+                </p>
+            </div>
+        `;
+
+        return;
+    }
+
+    resultsContent.innerHTML = `
+        <div class="result-card">
+            <h2>Pounds of Food Distributed</h2>
+
+            <p class="food-total">
+                ${data.total_pounds} total pounds
+            </p>
+
+            <div class="filtered-chart-container">
+                <canvas id="filtered-food-chart"></canvas>
+            </div>
+        </div>
+    `;
+
+    const canvas =
+        document.getElementById("filtered-food-chart");
+
+    const labels = data.data.map(item => {
+        const date = new Date(
+            `${item.usage_date}T00:00:00`
+        );
+
+        return date.toLocaleDateString(
+            "en-US",
+            {
+                month: "short",
+                day: "numeric"
+            }
+        );
+    });
+
+    const pounds = data.data.map(
+        item => item.pounds
+    );
+
+    if (filteredFoodChart !== null) {
+        filteredFoodChart.destroy();
+    }
+
+    filteredFoodChart = new Chart(
+        canvas,
+        {
+            type: "bar",
+
+            data: {
+                labels: labels,
+
+                datasets: [
+                    {
+                        label: "Pounds of Food",
+                        data: pounds,
+                        backgroundColor:
+                            "rgba(254, 181, 22, 0.7)",
+                        borderColor:
+                            "#FEB516",
+                        borderWidth: 1
+                    }
+                ]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+
+                        title: {
+                            display: true,
+                            text: "Pounds"
+                        }
+                    }
+                }
+            }
+        }
+    );
+}
+
+// ----- DASHBOARD NAVIGATION -----
+
+function loadChartFromUrl() {
+    const params =
+        new URLSearchParams(window.location.search);
+
+    const chart = params.get("chart");
+
+    const chartMap = {
+        total: "Total Service Usage",
+        top: "Top Three Services",
+        food: "Pounds of Food Distributed",
+        scholarship: "Scholarship Funding",
+        counseling: "Counseling Topics",
+        forms: "Form Submissions"
+    };
+
+    if (chart && chartMap[chart]) {
+        updateChartButton(chartMap[chart]);
+    }
+}
+
+let filteredScholarshipChart = null;
+
+function displayScholarshipChart(data) {
+    if (data.data.length === 0) {
+        resultsContent.innerHTML = `
+            <div class="result-card">
+                <h2>Scholarship Funding</h2>
+
+                <p>
+                    No scholarship funding data was found
+                    for this date range.
+                </p>
+            </div>
+        `;
+
+        return;
+    }
+
+    resultsContent.innerHTML = `
+        <div class="result-card">
+            <h2>Scholarship Funding</h2>
+
+            <p class="food-total">
+                $${data.total_funding.toLocaleString()}
+                total funding
+            </p>
+
+            <div class="filtered-chart-container">
+                <canvas
+                    id="filtered-scholarship-chart">
+                </canvas>
+            </div>
+        </div>
+    `;
+
+    const canvas =
+        document.getElementById(
+            "filtered-scholarship-chart"
+        );
+
+    const monthNames = [
+        "Jan", "Feb", "Mar", "Apr",
+        "May", "Jun", "Jul", "Aug",
+        "Sep", "Oct", "Nov", "Dec"
+    ];
+
+    const periods = [
+        ...new Set(
+            data.data.map(item =>
+                `${item.year}-${item.month}`
+            )
+        )
+    ];
+
+    const labels = periods.map(period => {
+        const [year, month] =
+            period.split("-").map(Number);
+
+        return `${monthNames[month - 1]} ${year}`;
+    });
+
+    const donors = [
+        ...new Set(
+            data.data.map(item => item.donor)
+        )
+    ];
+
+    const scholarshipColors = [
+        {
+            border: "#FEB516",
+            background: "rgba(254, 181, 22, 0.25)"
+        },
+        {
+            border: "#000000",
+            background: "rgba(0, 0, 0, 0.15)"
+        }
+    ];
+
+    const datasets = donors.map((donor, index) => {
+        const values = periods.map(period => {
+            const [year, month] =
+                period.split("-").map(Number);
+
+            const match = data.data.find(item =>
+                item.year === year &&
+                item.month === month &&
+                item.donor === donor
+            );
+
+            return match ? match.amount : null;
+        });
+
+        const color =
+            scholarshipColors[
+                index % scholarshipColors.length
+            ];
+
+        return {
+            label: donor,
+            data: values,
+
+            borderColor: color.border,
+            backgroundColor: color.background,
+
+            pointBackgroundColor: color.border,
+            pointBorderColor: color.border,
+
+            borderWidth: 3,
+            pointRadius: 4,
+
+            tension: 0.3,
+            spanGaps: true
+        };
+    });
+
+    if (filteredScholarshipChart !== null) {
+        filteredScholarshipChart.destroy();
+    }
+
+    filteredScholarshipChart =
+        new Chart(
+            canvas,
+            {
+                type: "line",
+
+                data: {
+                    labels: labels,
+                    datasets: datasets
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+
+                            title: {
+                                display: true,
+                                text: "Funding ($)"
+                            }
+                        }
+                    }
+                }
+            }
+        );
+}
+
+let filteredCounselingChart = null;
+
+function displayCounselingChart(data) {
+    if (data.topics.length === 0) {
+        resultsContent.innerHTML = `
+            <div class="result-card">
+                <h2>Counseling Topics</h2>
+
+                <p>
+                    No counseling sessions were found
+                    for this date range.
+                </p>
+            </div>
+        `;
+
+        return;
+    }
+
+    resultsContent.innerHTML = `
+        <div class="result-card">
+            <h2>Counseling Topics</h2>
+
+            <p class="food-total">
+                ${data.total_sessions}
+                counseling sessions
+            </p>
+
+            <div class="filtered-chart-container">
+                <canvas
+                    id="filtered-counseling-chart">
+                </canvas>
+            </div>
+        </div>
+    `;
+
+    const canvas =
+        document.getElementById(
+            "filtered-counseling-chart"
+        );
+
+    const labels = data.topics.map(
+        item => item.topic
+    );
+
+    const counts = data.topics.map(
+        item => item.count
+    );
+
+    const palette = [
+        "rgba(254, 181, 22, 0.85)",
+        "rgba(0, 0, 0, 0.75)",
+        "rgba(140, 140, 140, 0.75)",
+        "rgba(254, 181, 22, 0.55)",
+        "rgba(70, 70, 70, 0.65)"
+    ];
+
+    if (filteredCounselingChart !== null) {
+        filteredCounselingChart.destroy();
+    }
+
+    filteredCounselingChart =
+        new Chart(
+            canvas,
+            {
+                type: "doughnut",
+
+                data: {
+                    labels: labels,
+
+                    datasets: [
+                        {
+                            data: counts,
+
+                            backgroundColor:
+                                labels.map(
+                                    (_, index) =>
+                                        palette[
+                                            index % palette.length
+                                        ]
+                                ),
+
+                            borderWidth: 1
+                        }
+                    ]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            position: "bottom"
+                        }
+                    }
+                }
+            }
+        );
+}
+
+
+let filteredFormChart = null;
+
+function displayFormChart(data) {
+    if (data.data.length === 0) {
+        resultsContent.innerHTML = `
+            <div class="result-card">
+                <h2>Form Submissions</h2>
+
+                <p>
+                    No form submissions were found
+                    for this date range.
+                </p>
+            </div>
+        `;
+
+        return;
+    }
+
+    const submissionWord =
+        data.total_submissions === 1
+            ? "submission"
+            : "submissions";
+
+    resultsContent.innerHTML = `
+        <div class="result-card">
+            <h2>Form Submissions</h2>
+
+            <p class="food-total">
+                ${data.total_submissions}
+                total ${submissionWord}
+            </p>
+
+            <div class="filtered-chart-container">
+                <canvas
+                    id="filtered-form-chart">
+                </canvas>
+            </div>
+        </div>
+    `;
+
+    const canvas =
+        document.getElementById(
+            "filtered-form-chart"
+        );
+
+    const monthNames = [
+        "Jan", "Feb", "Mar", "Apr",
+        "May", "Jun", "Jul", "Aug",
+        "Sep", "Oct", "Nov", "Dec"
+    ];
+
+    const labels = data.data.map(item =>
+        `${monthNames[item.month - 1]} ${item.year}`
+    );
+
+    const counts = data.data.map(
+        item => item.count
+    );
+
+    if (filteredFormChart !== null) {
+        filteredFormChart.destroy();
+    }
+
+    filteredFormChart =
+        new Chart(
+            canvas,
+            {
+                type: "line",
+
+                data: {
+                    labels: labels,
+
+                    datasets: [
+                        {
+                            label: "Form Submissions",
+                            data: counts,
+
+                            borderColor: "#FEB516",
+                            backgroundColor:
+                                "rgba(254, 181, 22, 0.25)",
+
+                            pointBackgroundColor:
+                                "#FEB516",
+
+                            pointBorderColor:
+                                "#FEB516",
+
+                            borderWidth: 3,
+                            pointRadius: 4,
+
+                            tension: 0.3
+                        }
+                    ]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+
+                            ticks: {
+                                precision: 0
+                            },
+
+                            title: {
+                                display: true,
+                                text: "Submissions"
+                            }
+                        }
+                    }
+                }
+            }
+        );
+}
+
+loadChartFromUrl();

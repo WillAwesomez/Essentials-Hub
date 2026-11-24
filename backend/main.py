@@ -8,9 +8,23 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 
 from database import SessionLocal
-from models import Department, Service, ServiceUsage, Student, User
+from models import (
+    Department,
+    FoodUsage,
+    ScholarshipUsage,
+    CounselingUsage,
+    FormUsage,
+    Service,
+    ServiceUsage,
+    Student,
+    User
+)
 from schemas import (
     DepartmentResponse,
+    FoodAnalyticsResponse,
+    ScholarshipAnalyticsResponse,
+    CounselingAnalyticsResponse,
+    FormAnalyticsResponse,
     ServiceResponse,
     UsageResponse,
     UsageSummaryResponse,
@@ -219,6 +233,333 @@ def get_usage_summary(
         return {
             "total_usage": total_usage,
             "services": services
+        }
+
+
+
+@app.get(
+    "/api/analytics/food",
+    response_model=FoodAnalyticsResponse
+)
+def get_food_analytics(
+    start_date: date | None = None,
+    end_date: date | None = None
+):
+    if (
+        start_date is not None
+        and end_date is not None
+        and start_date > end_date
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Start date cannot be after end date"
+        )
+
+    with SessionLocal() as session:
+        statement = (
+            select(
+                ServiceUsage.usage_date,
+                func.sum(
+                    FoodUsage.pounds_of_food
+                ).label("pounds")
+            )
+            .join(
+                FoodUsage,
+                FoodUsage.usage_id
+                == ServiceUsage.usage_id
+            )
+        )
+
+        if start_date is not None:
+            statement = statement.where(
+                ServiceUsage.usage_date >= start_date
+            )
+
+        if end_date is not None:
+            statement = statement.where(
+                ServiceUsage.usage_date <= end_date
+            )
+
+        statement = (
+            statement
+            .group_by(ServiceUsage.usage_date)
+            .order_by(ServiceUsage.usage_date)
+        )
+
+        rows = session.execute(statement).all()
+
+        data = []
+
+        for row in rows:
+            data.append(
+                {
+                    "usage_date": row.usage_date,
+                    "pounds": float(row.pounds)
+                }
+            )
+
+        total_pounds = sum(
+            item["pounds"]
+            for item in data
+        )
+
+        return {
+            "total_pounds": total_pounds,
+            "data": data
+        }
+
+
+@app.get(
+    "/api/analytics/scholarships",
+    response_model=ScholarshipAnalyticsResponse
+)
+def get_scholarship_analytics(
+    start_date: date | None = None,
+    end_date: date | None = None
+):
+    if (
+        start_date is not None
+        and end_date is not None
+        and start_date > end_date
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Start date cannot be after end date"
+        )
+
+    with SessionLocal() as session:
+        statement = (
+            select(
+                func.year(
+                    ServiceUsage.usage_date
+                ).label("year"),
+
+                func.month(
+                    ServiceUsage.usage_date
+                ).label("month"),
+
+                ScholarshipUsage.scholarship_donor,
+
+                func.sum(
+                    ScholarshipUsage.scholarship_value
+                ).label("amount")
+            )
+            .join(
+                ScholarshipUsage,
+                ScholarshipUsage.usage_id
+                == ServiceUsage.usage_id
+            )
+        )
+
+        if start_date is not None:
+            statement = statement.where(
+                ServiceUsage.usage_date >= start_date
+            )
+
+        if end_date is not None:
+            statement = statement.where(
+                ServiceUsage.usage_date <= end_date
+            )
+
+        statement = (
+            statement
+            .group_by(
+                func.year(ServiceUsage.usage_date),
+                func.month(ServiceUsage.usage_date),
+                ScholarshipUsage.scholarship_donor
+            )
+            .order_by(
+                func.year(ServiceUsage.usage_date),
+                func.month(ServiceUsage.usage_date)
+            )
+        )
+
+        rows = session.execute(statement).all()
+
+        data = []
+
+        for row in rows:
+            data.append(
+                {
+                    "year": row.year,
+                    "month": row.month,
+                    "donor": row.scholarship_donor,
+                    "amount": float(row.amount)
+                }
+            )
+
+        total_funding = sum(
+            item["amount"]
+            for item in data
+        )
+
+        return {
+            "total_funding": total_funding,
+            "data": data
+        }
+
+
+@app.get(
+    "/api/analytics/counseling",
+    response_model=CounselingAnalyticsResponse
+)
+def get_counseling_analytics(
+    start_date: date | None = None,
+    end_date: date | None = None
+):
+    if (
+        start_date is not None
+        and end_date is not None
+        and start_date > end_date
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Start date cannot be after end date"
+        )
+
+    with SessionLocal() as session:
+        statement = (
+            select(
+                CounselingUsage.session_topic,
+                func.count(
+                    CounselingUsage.usage_id
+                ).label("count")
+            )
+            .join(
+                ServiceUsage,
+                CounselingUsage.usage_id
+                == ServiceUsage.usage_id
+            )
+        )
+
+        if start_date is not None:
+            statement = statement.where(
+                ServiceUsage.usage_date >= start_date
+            )
+
+        if end_date is not None:
+            statement = statement.where(
+                ServiceUsage.usage_date <= end_date
+            )
+
+        statement = (
+            statement
+            .group_by(
+                CounselingUsage.session_topic
+            )
+            .order_by(
+                func.count(
+                    CounselingUsage.usage_id
+                ).desc()
+            )
+        )
+
+        rows = session.execute(statement).all()
+
+        topics = []
+
+        for row in rows:
+            topics.append(
+                {
+                    "topic": row.session_topic,
+                    "count": row.count
+                }
+            )
+
+        total_sessions = sum(
+            topic["count"]
+            for topic in topics
+        )
+
+        return {
+            "total_sessions": total_sessions,
+            "topics": topics
+        }
+
+
+@app.get(
+    "/api/analytics/forms",
+    response_model=FormAnalyticsResponse
+)
+def get_form_analytics(
+    start_date: date | None = None,
+    end_date: date | None = None
+):
+    if (
+        start_date is not None
+        and end_date is not None
+        and start_date > end_date
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Start date cannot be after end date"
+        )
+
+    with SessionLocal() as session:
+        statement = (
+            select(
+                func.year(
+                    ServiceUsage.usage_date
+                ).label("year"),
+
+                func.month(
+                    ServiceUsage.usage_date
+                ).label("month"),
+
+                func.count(
+                    FormUsage.usage_id
+                ).label("count")
+            )
+            .join(
+                FormUsage,
+                FormUsage.usage_id
+                == ServiceUsage.usage_id
+            )
+        )
+
+        if start_date is not None:
+            statement = statement.where(
+                ServiceUsage.usage_date >= start_date
+            )
+
+        if end_date is not None:
+            statement = statement.where(
+                ServiceUsage.usage_date <= end_date
+            )
+
+        statement = (
+            statement
+            .group_by(
+                func.year(ServiceUsage.usage_date),
+                func.month(ServiceUsage.usage_date)
+            )
+            .order_by(
+                func.year(ServiceUsage.usage_date),
+                func.month(ServiceUsage.usage_date)
+            )
+        )
+
+        rows = session.execute(statement).all()
+
+        data = []
+
+        for row in rows:
+            data.append(
+                {
+                    "year": row.year,
+                    "month": row.month,
+                    "count": row.count
+                }
+            )
+
+        total_submissions = sum(
+            item["count"]
+            for item in data
+        )
+
+        return {
+            "total_submissions": total_submissions,
+            "data": data
         }
 
 
