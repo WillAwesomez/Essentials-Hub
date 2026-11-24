@@ -213,7 +213,7 @@ class ServiceUsage(Base):
         back_populates="usage"
     )
 
-class FoodUsage(Base):
+class FoodUsage(ServiceUsage):
     __tablename__ = "food_usage"
 
     usage_id: Mapped[int] = mapped_column(
@@ -230,7 +230,7 @@ class FoodUsage(Base):
         back_populates="food_usage"
     )
 
-class SwipeUsage(Base):
+class SwipeUsage(ServiceUsage):
     __tablename__ = "swipe_usage"
 
     usage_id: Mapped[int] = mapped_column(
@@ -246,7 +246,7 @@ class SwipeUsage(Base):
         back_populates="swipe_usage"
     )
 
-class WorkshopUsage(Base):
+class WorkshopUsage(ServiceUsage):
     __tablename__ = "workshop_usage"
 
     usage_id: Mapped[int] = mapped_column(
@@ -267,7 +267,7 @@ class WorkshopUsage(Base):
         back_populates="workshop_usage"
     )
 
-class ScholarshipUsage(Base):
+class ScholarshipUsage(ServiceUsage):
     __tablename__ = "scholarship_usage"
 
     usage_id: Mapped[int] = mapped_column(
@@ -289,7 +289,7 @@ class ScholarshipUsage(Base):
         back_populates="scholarship_usage"
     )
 
-class CounselingUsage(Base):
+class CounselingUsage(ServiceUsage):
     __tablename__ = "counseling_usage"
 
     usage_id: Mapped[int] = mapped_column(
@@ -315,7 +315,7 @@ class CounselingUsage(Base):
         back_populates="counseling_usage"
     )
 
-class FormUsage(Base):
+class FormUsage(ServiceUsage):
     __tablename__ = "form_usage"
 
     usage_id: Mapped[int] = mapped_column(
