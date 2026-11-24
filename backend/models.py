@@ -183,3 +183,145 @@ class ServiceUsage(Base):
         back_populates="usage_records"
     )
 
+    food_usage: Mapped["FoodUsage | None"] = relationship(
+        back_populates="usage"
+    )
+
+    swipe_usage: Mapped["SwipeUsage | None"] = relationship(
+        back_populates="usage"
+    )
+
+    workshop_usage: Mapped["WorkshopUsage | None"] = relationship(
+        back_populates="usage"
+    )
+
+    scholarship_usage: Mapped["ScholarshipUsage | None"] = relationship(
+        back_populates="usage"
+    )
+
+    counseling_usage: Mapped["CounselingUsage | None"] = relationship(
+        back_populates="usage"
+    )
+
+    form_usage: Mapped["FormUsage | None"] = relationship(
+        back_populates="usage"
+    )
+
+class FoodUsage(Base):
+    __tablename__ = "food_usage"
+
+    usage_id: Mapped[int] = mapped_column(
+        ForeignKey("service_usage.usage_id"),
+        primary_key=True
+    )
+
+    pounds_of_food: Mapped[Decimal] = mapped_column(
+        Numeric(10, 2),
+        nullable=False
+    )
+
+    usage: Mapped["ServiceUsage"] = relationship(
+        back_populates="food_usage"
+    )
+
+class SwipeUsage(Base):
+    __tablename__ = "swipe_usage"
+
+    usage_id: Mapped[int] = mapped_column(
+        ForeignKey("service_usage.usage_id"),
+        primary_key=True
+    )
+
+    number_of_swipes: Mapped[int] = mapped_column(
+        nullable=False
+    )
+
+    usage: Mapped["ServiceUsage"] = relationship(
+        back_populates="swipe_usage"
+    )
+
+class WorkshopUsage(Base):
+    __tablename__ = "workshop_usage"
+
+    usage_id: Mapped[int] = mapped_column(
+        ForeignKey("service_usage.usage_id"),
+        primary_key=True
+    )
+
+    workshop_name: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False
+    )
+
+    workshop_length: Mapped[int] = mapped_column(
+        nullable=False
+    )
+
+    usage: Mapped["ServiceUsage"] = relationship(
+        back_populates="workshop_usage"
+    )
+
+class ScholarshipUsage(Base):
+    __tablename__ = "scholarship_usage"
+
+    usage_id: Mapped[int] = mapped_column(
+        ForeignKey("service_usage.usage_id"),
+        primary_key=True
+    )
+
+    scholarship_donor: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False
+    )
+
+    scholarship_value: Mapped[Decimal] = mapped_column(
+        Numeric(10, 2),
+        nullable=False
+    )
+
+    usage: Mapped["ServiceUsage"] = relationship(
+        back_populates="scholarship_usage"
+    )
+
+class CounselingUsage(Base):
+    __tablename__ = "counseling_usage"
+
+    usage_id: Mapped[int] = mapped_column(
+        ForeignKey("service_usage.usage_id"),
+        primary_key=True
+    )
+
+    counselor_name: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False
+    )
+
+    session_length: Mapped[int] = mapped_column(
+        nullable=False
+    )
+
+    session_topic: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False
+    )
+
+    usage: Mapped["ServiceUsage"] = relationship(
+        back_populates="counseling_usage"
+    )
+
+class FormUsage(Base):
+    __tablename__ = "form_usage"
+
+    usage_id: Mapped[int] = mapped_column(
+        ForeignKey("service_usage.usage_id"),
+        primary_key=True
+    )
+
+    form_name: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False
+    )
+
+    usage: Mapped["ServiceUsage"] = relationship(
+        back_populates="form_usage"
+    )
