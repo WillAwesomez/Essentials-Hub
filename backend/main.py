@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 
 from database import SessionLocal
+from email_sys import lifespan
 from models import (
     Department,
     FoodUsage,
@@ -35,7 +36,7 @@ from schemas import (
 
 
 
-app = FastAPI()
+app = FastAPI(lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
