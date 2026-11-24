@@ -1,14 +1,34 @@
 from fastapi.middleware.cors import CORSMiddleware
 from auth import hash_password, verify_password
 from datetime import date
-from upload_validation import validate_csv
+from upload_validation import (
+    validate_csv,
+    validate_food_usage,
+    validate_swipe_usage,
+    validate_workshop_usage,
+    validate_scholarship_usage,
+    validate_counseling_usage,
+    validate_form_usage
+)
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 
 from database import SessionLocal
-from models import Department, Service, ServiceUsage, Student, User
+from models import (
+    Department,
+    Service,
+    ServiceUsage,
+    Student,
+    User,
+    FoodUsage,
+    SwipeUsage,
+    WorkshopUsage,
+    ScholarshipUsage,
+    CounselingUsage,
+    FormUsage
+)
 from schemas import (
     DepartmentResponse,
     ServiceResponse,
@@ -239,12 +259,75 @@ async def upload_file(
 
     contents = await file.read()
 
-    rows, errors = validate_csv(contents)
+    headers, rows, errors = validate_csv(contents)
 
     if errors:
         raise HTTPException(
             status_code=400,
             detail=errors
+        )
+
+    # Set the service-usage type, based on the file's column headers
+    su_type = None
+    
+    is_usage, errors = validate_food_usage(headers)
+    if is_usage:
+        su_type = "food_usage"
+        if errors:
+            raise HTTPException(
+                status_code=400,
+                detail=errors
+            )
+    else:
+        is_usage, errors = validate_swipe_usage(headers)
+        if is_usage:
+            su_type = "swipe_usage"
+            if errors:
+                raise HTTPException(
+                    status_code=400,
+                    detail=errors
+                )
+        else:
+            is_usage, errors = validate_workshop_usage(headers)
+            if is_usage:
+                su_type = "workshop_usage"
+                if errors:
+                    raise HTTPException(
+                        status_code=400,
+                        detail=errors
+                    )
+            else:
+                is_usage, errors = validate_scholarship_usage(headers)
+                if is_usage:
+                    su_type = "scholarship_usage"
+                    if errors:
+                        raise HTTPException(
+                            status_code=400,
+                            detail=errors
+                        )
+                else:
+                    is_usage, errors = validate_counseling_usage(headers)
+                    if is_usage:
+                        su_type = "counseling_usage"
+                        if errors:
+                            raise HTTPException(
+                                status_code=400,
+                                detail=errors
+                            )
+                    else:
+                        is_usage, errors = validate_form_usage(headers)
+                        if is_usage:
+                            su_type = "form_usage"
+                            if errors:
+                                raise HTTPException(
+                                    status_code=400,
+                                    detail=errors
+                                )
+
+    if su_type is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Unrecognized service usage"
         )
 
     with SessionLocal() as session:
@@ -284,19 +367,127 @@ async def upload_file(
                 detail=database_errors
             )
 
-        # All rows are valid, so now create the records
+        # All rows are valid, so now create the records in the correct service-usage table
         usage_records = []
 
-        for row in rows:
-            usage = ServiceUsage(
-                student_id=student.student_id, # use foreign key
-                service_id=service.service_id, # use foreign key
-                usage_date=date.fromisoformat(
-                    row["usage_date"]
-                )
-            )
+        match su_type:
+            case "food_usage":
+                for row in rows:
+                    statement = select(Student).where(Student.campus_id == str(row["campus_id"]))
+                    student = session.scalar(statement)
+                    
+                    statement = select(Service).where(Service.service_name == str(row["service_name"]))
+                    service = session.scalar(statement)
 
-            usage_records.append(usage)
+                    usage = FoodUsage(
+                        student_id=student.student_id, # use foreign key
+                        service_id=service.service_id, # use foreign key
+                        usage_date=date.fromisoformat(
+                            row["usage_date"]
+                        ),
+                        pounds_of_food=float(row["pounds_of_food"])
+                    )
+                
+                    usage_records.append(usage)
+
+            case "swipe_usage":
+                for row in rows:
+                    statement = select(Student).where(Student.campus_id == str(row["campus_id"]))
+                    student = session.scalar(statement)
+                    
+                    statement = select(Service).where(Service.service_name == str(row["service_name"]))
+                    service = session.scalar(statement)
+
+                    usage = SwipeUsage(
+                        student_id=student.student_id, # use foreign key
+                        service_id=service.service_id, # use foreign key
+                        usage_date=date.fromisoformat(
+                            row["usage_date"]
+                        ),
+                        number_of_swipes=int(row["number_of_swipes"])
+                    )
+                
+                    usage_records.append(usage)
+
+            case "workshop_usage":
+                for row in rows:
+                    statement = select(Student).where(Student.campus_id == str(row["campus_id"]))
+                    student = session.scalar(statement)
+                    
+                    statement = select(Service).where(Service.service_name == str(row["service_name"]))
+                    service = session.scalar(statement)
+
+                    usage = WorkshopUsage(
+                        student_id=student.student_id, # use foreign key
+                        service_id=service.service_id, # use foreign key
+                        usage_date=date.fromisoformat(
+                            row["usage_date"]
+                        ),
+                        workshop_name=str(row["workshop_name"]),
+                        workshop_length=int(row["workshop_length"])
+                    )
+                
+                    usage_records.append(usage)
+
+            case "scholarship_usage":
+                for row in rows:
+                    statement = select(Student).where(Student.campus_id == str(row["campus_id"]))
+                    student = session.scalar(statement)
+                    
+                    statement = select(Service).where(Service.service_name == str(row["service_name"]))
+                    service = session.scalar(statement)
+
+                    usage = ScholarshipUsage(
+                        student_id=student.student_id, # use foreign key
+                        service_id=service.service_id, # use foreign key
+                        usage_date=date.fromisoformat(
+                            row["usage_date"]
+                        ),
+                        scholarship_donor=str(row["scholarship_donor"]),
+                        scholarship_value=float(row["scholarship_value"])
+                    )
+                
+                    usage_records.append(usage)
+
+            case "counseling_usage":
+                for row in rows:
+                    statement = select(Student).where(Student.campus_id == str(row["campus_id"]))
+                    student = session.scalar(statement)
+                    
+                    statement = select(Service).where(Service.service_name == str(row["service_name"]))
+                    service = session.scalar(statement)
+
+                    usage = CounselingUsage(
+                        student_id=student.student_id, # use foreign key
+                        service_id=service.service_id, # use foreign key
+                        usage_date=date.fromisoformat(
+                            row["usage_date"]
+                        ),
+                        counselor_name=str(row["counselor_name"]),
+                        session_length=int(row["session_length"]),
+                        session_topic=str(row["session_topic"])
+                    )
+                
+                    usage_records.append(usage)
+
+            case "form_usage":
+                for row in rows:
+                    statement = select(Student).where(Student.campus_id == str(row["campus_id"]))
+                    student = session.scalar(statement)
+                    
+                    statement = select(Service).where(Service.service_name == str(row["service_name"]))
+                    service = session.scalar(statement)
+                    
+                    usage = FormUsage(
+                        student_id=student.student_id, # use foreign key
+                        service_id=service.service_id, # use foreign key
+                        usage_date=date.fromisoformat(
+                            row["usage_date"]
+                        ),
+                        form_name=str(row["form_name"])
+                    )
+                
+                    usage_records.append(usage)
 
         session.add_all(usage_records)
         session.commit()

@@ -189,3 +189,106 @@ class ServiceUsage(Base):
         back_populates="usage_records"
     )
 
+
+class FoodUsage(ServiceUsage):
+    __tablename__ = "food_usage"
+
+    usage_id: Mapped[int] = mapped_column(
+        ForeignKey("service_usage.usage_id"),
+        primary_key=True
+    )
+
+    pounds_of_food: Mapped[int] = mapped_column(
+        Numeric(10, 2),
+        nullable=False
+    )
+
+
+class SwipeUsage(ServiceUsage):
+    __tablename__ = "swipe_usage"
+
+    usage_id: Mapped[int] = mapped_column(
+        ForeignKey("service_usage.usage_id"),
+        primary_key=True
+    )
+
+    number_of_swipes: Mapped[int] = mapped_column(
+        Numeric,
+        nullable=False
+    )
+
+
+class WorkshopUsage(ServiceUsage):
+    __tablename__ = "workshop_usage"
+
+    usage_id: Mapped[int] = mapped_column(
+        ForeignKey("service_usage.usage_id"),
+        primary_key=True
+    )
+
+    workshop_name: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False
+    )
+
+    workshop_length: Mapped[int] = mapped_column(
+        Numeric,
+        nullable=False
+    )
+
+
+class ScholarshipUsage(ServiceUsage):
+    __tablename__ = "scholarship_usage"
+
+    usage_id: Mapped[int] = mapped_column(
+        ForeignKey("service_usage.usage_id"),
+        primary_key=True
+    )
+
+    scholarship_donor: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False
+    )
+
+    scholarship_value: Mapped[int] = mapped_column(
+        Numeric(10, 2),
+        nullable=False
+    )
+
+
+class CounselingUsage(ServiceUsage):
+    __tablename__ = "counseling_usage"
+
+    usage_id: Mapped[int] = mapped_column(
+        ForeignKey("service_usage.usage_id"),
+        primary_key=True
+    )
+
+    counselor_name: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False
+    )
+
+    session_length: Mapped[int] = mapped_column(
+        Numeric,
+        nullable=False
+    )
+
+    session_topic: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False
+    )
+
+
+class FormUsage(ServiceUsage):
+    __tablename__ = "form_usage"
+
+    usage_id: Mapped[int] = mapped_column(
+        ForeignKey("service_usage.usage_id"),
+        primary_key=True
+    )
+
+    form_name: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False
+    )
