@@ -2,6 +2,50 @@
 // CMSC 447 - Principles of Software Engineering
 // Section 6 Team 5
 
+// Check user access role
+async function initAuthUI() {
+    try {
+        const response = await fetch(
+            "http://localhost:8000/api/auth/me",
+            {
+                method: "GET",
+                credentials: "include"
+            }
+        );
+
+        // If not logged in, redirect to login page
+        if (response.status === 401) {
+            window.location.replace("../login-page/login-page.html");
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error(`Unexpected status: ${response.status}`)
+        }
+
+        // Get the user
+        const user = await response.json();
+        const role = (user.access_role || "").toLowerCase();
+
+        // Show navigation links allowed for this user's role
+        document.querySelectorAll("[data-roles]").forEach((navlink) => {
+            const allowedRoles = navlink.dataset.roles
+                .split(",")
+                .map((r) => r.trim().toLowerCase());
+
+            if (allowedRoles.includes(role)) {
+                navlink.style.display = ""; // unhide the associated link
+            }
+        });
+
+    } catch (error) {
+        console.error("Failed to verify session:", error);
+    }
+}
+
+document.addEventListener("DOMContentLoaded", initAuthUI);
+
+
 // ----- CHART SELECT -----
 
 // Get information from the HTML
@@ -350,7 +394,7 @@ applyButton.addEventListener("click", async () => {
         selectedChart === "Top Three Services"
     ) {
         endpoint =
-            `http://127.0.0.1:8000/api/usage/summary` +
+            `http://localhost:8000/api/usage/summary` +
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 
@@ -358,7 +402,7 @@ applyButton.addEventListener("click", async () => {
         selectedChart === "Pounds of Food Distributed"
     ) {
         endpoint =
-            `http://127.0.0.1:8000/api/analytics/food` +
+            `http://localhost:8000/api/analytics/food` +
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 
@@ -366,7 +410,7 @@ applyButton.addEventListener("click", async () => {
         selectedChart === "Scholarship Funding"
     ) {
         endpoint =
-            `http://127.0.0.1:8000/api/analytics/scholarships` +
+            `http://localhost:8000/api/analytics/scholarships` +
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 
@@ -374,7 +418,7 @@ applyButton.addEventListener("click", async () => {
         selectedChart === "Counseling Topics"
     ) {
         endpoint =
-            `http://127.0.0.1:8000/api/analytics/counseling` +
+            `http://localhost:8000/api/analytics/counseling` +
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 
@@ -382,7 +426,7 @@ applyButton.addEventListener("click", async () => {
         selectedChart === "Form Submissions"
     ) {
         endpoint =
-            `http://127.0.0.1:8000/api/analytics/forms` +
+            `http://localhost:8000/api/analytics/forms` +
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 
@@ -400,7 +444,11 @@ applyButton.addEventListener("click", async () => {
     }
 
     try {
-        const response = await fetch(endpoint);
+        const response = await fetch(endpoint,
+            {
+                credentials: "include"
+            }
+        );
 
         const data = await response.json();
 
@@ -1027,3 +1075,36 @@ function displayFormChart(data) {
 }
 
 loadChartFromUrl();
+
+
+// Call backend to logout
+document.addEventListener("click", async (event) => {
+    const logoutLink = event.target.closest("#logout-link")
+    if (!logoutLink) return;
+
+    event.preventDefault(); // pause immediate link navigation
+
+    try {
+        const response = await fetch(
+            "http://localhost:8000/api/auth/logout",
+            {
+                method: "POST",
+                credentials: "include"
+            }
+        );
+
+        if (!response.ok) {
+            console.error("Logout failed:", response.status);
+        }
+
+        // Redirect to login page, preventing the user from returning to the previous session
+        window.location.replace("../login-page/login-page.html");
+
+    } catch (error) {
+        console.error("Logout error:", error);
+
+        showError(
+            "Unable to connect to the server."
+        );
+    }
+}, true);

@@ -1,4 +1,7 @@
 from pwdlib import PasswordHash
+from fastapi import Depends, HTTPException, Request
+from database import SessionLocal
+from models import User
 
 
 password_hash = PasswordHash.recommended()
@@ -16,3 +19,32 @@ def verify_password(
         plain_password,
         hashed_password
     )
+
+
+def authenticate_viewer(request: Request) -> User:
+    user_id = request.session.get("user_id")
+    if not user_id:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+
+    with SessionLocal() as session:
+        user = session.get(User, user_id)
+        if user is None:
+            request.session.clear()
+            raise HTTPException(status_code=401, detail="Not authenticated")
+        return user
+
+
+def authenticate_contributor(request: Request) -> User:
+    user = authenticate_viewer(request)
+
+    if user.access_role != "contributor":
+        raise HTTPException(status_code=403, detail="Insufficient permissions")
+    return user
+
+
+def authenticate_administrator(request: Request) -> User:
+    user = authenticate_viewer(request)
+
+    if user.access_role != "administrator":
+        raise HTTPException(status_code=403, detail="Insufficient permissions")
+    return user

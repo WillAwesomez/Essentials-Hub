@@ -2,6 +2,49 @@
 // CMSC 447 - Principles of Software Engineering
 // Section 6 Team 5
 
+// Check user access role
+async function initAuthUI() {
+    try {
+        const response = await fetch(
+            "http://localhost:8000/api/auth/me",
+            {
+                method: "GET",
+                credentials: "include"
+            }
+        );
+
+        // If not logged in, redirect to login page
+        if (response.status === 401) {
+            window.location.replace("../login-page/login-page.html");
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error(`Unexpected status: ${response.status}`)
+        }
+
+        // Get the user
+        const user = await response.json();
+        const role = (user.access_role || "").toLowerCase();
+
+        // Show navigation links allowed for this user's role
+        document.querySelectorAll("[data-roles]").forEach((navlink) => {
+            const allowedRoles = navlink.dataset.roles
+                .split(",")
+                .map((r) => r.trim().toLowerCase());
+
+            if (allowedRoles.includes(role)) {
+                navlink.style.display = ""; // unhide the associated link
+            }
+        });
+
+    } catch (error) {
+        console.error("Failed to verify session:", error);
+    }
+}
+
+document.addEventListener("DOMContentLoaded", initAuthUI);
+
 // ----- INVITATION: ROLE SELECT -----
 
 // Get information from the HTML
@@ -155,3 +198,36 @@ document.querySelectorAll(".remove-button").forEach(button => {
         }
     })
 })
+
+
+// Call backend to logout
+document.addEventListener("click", async (event) => {
+    const logoutLink = event.target.closest("#logout-link")
+    if (!logoutLink) return;
+
+    event.preventDefault(); // pause immediate link navigation
+
+    try {
+        const response = await fetch(
+            "http://localhost:8000/api/auth/logout",
+            {
+                method: "POST",
+                credentials: "include"
+            }
+        );
+
+        if (!response.ok) {
+            console.error("Logout failed:", response.status);
+        }
+
+        // Redirect to login page, preventing the user from returning to the previous session
+        window.location.replace("../login-page/login-page.html");
+
+    } catch (error) {
+        console.error("Logout error:", error);
+
+        showError(
+            "Unable to connect to the server."
+        );
+    }
+}, true);

@@ -1,12 +1,16 @@
 from fastapi.middleware.cors import CORSMiddleware
-from auth import hash_password, verify_password
+from auth import hash_password, verify_password, authenticate_viewer, authenticate_contributor, authenticate_administrator
 from datetime import date
 from upload_validation import validate_csv
+from dotenv import load_dotenv
+import os
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, UploadFile, Depends, Request
+from fastapi.responses import Response
+from starlette.middleware.sessions import SessionMiddleware
+
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
-
 from database import SessionLocal
 from models import (
     Department,
@@ -33,32 +37,42 @@ from schemas import (
     LoginRequest
 )
 
+load_dotenv()
+
 
 
 app = FastAPI()
 
+# Session middleware first (inner layer)
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=os.getenv("SM_KEY"),
+    https_only=False # enable in production
+)
+
+# CORS middleware second (outer layer)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:8080",
-        "http://127.0.0.1:8080"
+        "http://localhost:8080"
     ],
-    allow_credentials=False,
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 
-@app.get("/")
+@app.get("/", dependencies=[Depends(authenticate_viewer)])
 def home():
     return {
-        "message": "Essentials Hub backend is running!"
+        "message": f"Essentials Hub backend is running!"
     }
 
 
 @app.get(
     "/api/services",
-    response_model=list[ServiceResponse]
+    response_model=list[ServiceResponse],
+    dependencies=[Depends(authenticate_viewer)]
 )
 def get_services():
     with SessionLocal() as session:
@@ -75,7 +89,8 @@ def get_services():
 
 @app.get(
     "/api/services/{service_id}",
-    response_model=ServiceResponse
+    response_model=ServiceResponse,
+    dependencies=[Depends(authenticate_viewer)]
 )
 def get_service(service_id: int):
     with SessionLocal() as session:
@@ -91,7 +106,8 @@ def get_service(service_id: int):
 
 @app.get(
     "/api/departments",
-    response_model=list[DepartmentResponse]
+    response_model=list[DepartmentResponse],
+    dependencies=[Depends(authenticate_viewer)]
 )
 def get_departments():
     with SessionLocal() as session:
@@ -105,7 +121,8 @@ def get_departments():
 
 @app.get(
     "/api/departments/{department_id}",
-    response_model=DepartmentResponse
+    response_model=DepartmentResponse,
+    dependencies=[Depends(authenticate_viewer)]
 )
 def get_department(department_id: int):
     with SessionLocal() as session:
@@ -125,7 +142,8 @@ def get_department(department_id: int):
 
 @app.get(
     "/api/usage",
-    response_model=list[UsageResponse]
+    response_model=list[UsageResponse],
+    dependencies=[Depends(authenticate_viewer)]
 )
 def get_usage(
     start_date: date | None = None,
@@ -166,7 +184,8 @@ def get_usage(
 
 @app.get(
     "/api/usage/summary",
-    response_model=UsageSummaryResponse
+    response_model=UsageSummaryResponse,
+    dependencies=[Depends(authenticate_viewer)]
 )
 def get_usage_summary(
     start_date: date | None = None,
@@ -235,10 +254,10 @@ def get_usage_summary(
         }
 
 
-
 @app.get(
     "/api/analytics/food",
-    response_model=FoodAnalyticsResponse
+    response_model=FoodAnalyticsResponse,
+    dependencies=[Depends(authenticate_viewer)]
 )
 def get_food_analytics(
     start_date: date | None = None,
@@ -310,7 +329,8 @@ def get_food_analytics(
 
 @app.get(
     "/api/analytics/scholarships",
-    response_model=ScholarshipAnalyticsResponse
+    response_model=ScholarshipAnalyticsResponse,
+    dependencies=[Depends(authenticate_viewer)]
 )
 def get_scholarship_analytics(
     start_date: date | None = None,
@@ -400,7 +420,8 @@ def get_scholarship_analytics(
 
 @app.get(
     "/api/analytics/counseling",
-    response_model=CounselingAnalyticsResponse
+    response_model=CounselingAnalyticsResponse,
+    dependencies=[Depends(authenticate_viewer)]
 )
 def get_counseling_analytics(
     start_date: date | None = None,
@@ -478,7 +499,8 @@ def get_counseling_analytics(
 
 @app.get(
     "/api/analytics/forms",
-    response_model=FormAnalyticsResponse
+    response_model=FormAnalyticsResponse,
+    dependencies=[Depends(authenticate_viewer)]
 )
 def get_form_analytics(
     start_date: date | None = None,
@@ -562,10 +584,11 @@ def get_form_analytics(
         }
 
 
-@app.post("/api/uploads")
-async def upload_file(
-    file: UploadFile = File(...)
-):
+@app.post(
+    "/api/uploads",
+    dependencies=[Depends(authenticate_contributor)]
+)
+def upload_file(file: UploadFile = File(...)): 
     if not file.filename:
         raise HTTPException(
             status_code=400,
@@ -578,7 +601,7 @@ async def upload_file(
             detail="Only CSV files are supported"
         )
 
-    contents = await file.read()
+    contents = file.file.read()
 
     rows, errors = validate_csv(contents)
 
@@ -688,28 +711,23 @@ def create_user(user_data: UserCreate):
 
 
 @app.post("/api/auth/login")
-def login(login_data: LoginRequest):
+def login(login_data: LoginRequest, request: Request):
     with SessionLocal() as session:
         statement = select(User).where(
             User.email == login_data.email
         )
-
         user = session.scalar(statement)
 
-        if user is None:
+        if user is None or not verify_password(login_data.password, user.password_hash):
             raise HTTPException(
                 status_code=401,
                 detail="Invalid email or password"
             )
 
-        if not verify_password(
-            login_data.password,
-            user.password_hash
-        ):
-            raise HTTPException(
-                status_code=401,
-                detail="Invalid email or password"
-            )
+        # Set up a session for the user
+        request.session.clear() # clear old session data
+        request.session["user_id"] = user.user_id
+        request.session["access_role"] = user.access_role
 
         return {
             "message": "Login successful",
@@ -721,3 +739,22 @@ def login(login_data: LoginRequest):
                 "access_role": user.access_role
             }
         }
+
+
+@app.post("/api/auth/logout")
+async def logout(request: Request):
+    request.session.clear()
+    return {"message": "Logout successful"}
+
+
+@app.get("/api/auth/me")
+def get_current_user(user: User = Depends(authenticate_viewer)):
+    return {
+        "user_id": user.user_id,
+        "first_name": user.first_name,
+        "last_name": user.last_name,
+        "email": user.email,
+        "department_id": user.department_id,
+        "position": user.position,
+        "access_role": user.access_role
+    }

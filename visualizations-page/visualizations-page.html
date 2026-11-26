@@ -17,9 +17,13 @@
             <img class="logo" src="logo.png" alt="Essentials Hub logo"> <!-- logo -->
             <a href="#">Home</a>
             <a href="../filter-page/filter-page.html">Filter Data</a>
-            <a href="../file-upload-page/file-upload-page.html">Upload Data</a>
-            <a href="../manage-users-page/manage-users-page.html">Manage Users</a>
-            <div class="logout-container"> <!-- wrapper for the logout-option dropdown -->
+
+            <!-- hide links to restricted pages -->
+            <a href="../file-upload-page/file-upload-page.html" data-roles="contributor,administrator" style="display: none;">Upload Data</a>
+            <a href="../manage-users-page/manage-users-page.html" data-roles="administrator" style="display: none;">Manage Users</a>
+            
+            <!-- logout-option dropdown -->
+            <div class="logout-container">
                 <a class="user-icon" href="../profile-page/profile-page.html">
                     <div class="avatar">
                         <img class="avatar-img" src="profile_default.PNG" alt="User icon"> <!-- profile image -->
@@ -27,7 +31,7 @@
                 </a>
                 <div class="logout-dropdown"> <!-- logout-option dropdown -->
                     <li>
-                        <a href="../login-page/login-page.html">
+                        <a href="../login-page/login-page.html" id="logout-link">
                             <span>Logout</span>
                             <img src="logout-line-svgrepo-com.svg" class="logout-icon" alt="Logout icon">
                         </a>
@@ -137,6 +141,6 @@
             </table>
         </main>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="visualizations-page.js"></script>
+    <script src="visualizations-page.js" defer></script>
     </body>
 </html>
