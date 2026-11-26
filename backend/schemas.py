@@ -77,6 +77,17 @@ class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class UserUpdate(BaseModel):
+    first_name: str
+    last_name: str
+    email: str
+    password: str
+    position: str | None
+    department_name: str | None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 class FoodUsageDataPoint(BaseModel):
     usage_date: date
     pounds: float
