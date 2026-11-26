@@ -1,0 +1,395 @@
+/* Essentials Hub Profile Page */
+/* CMSC 447 - Principles of Software Engineering */
+/* Section 6 Team 5 */
+
+/* Applies basic sizing and removes default spacing from all elements */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #FFFFFF;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.navbar {
+    background-color: #FEB516; /* UMBC gold */
+    height: 90px;
+    display: flex;
+    align-items: center;
+    overflow: visible; /* Allows logout dropdown to show outside the navigation bar */
+}
+
+.logo {
+    height: 117px;
+    width: 117px;
+    display: block;
+    margin-right: auto;
+}
+
+.navbar > a {
+    color: #000;
+    font-size: 20px;
+    font-weight: bold;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    padding: 30px;
+}
+
+/* Changes text's color when hovered */
+.navbar > a:hover {
+    color: #FFFFFF;
+}
+
+.user-icon {
+    display: block;
+    padding: 0;
+}
+
+/* Circular user-icon area */
+.avatar {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background-color: #FFFFFF;
+    overflow: hidden;
+}
+
+/* Fills the profile image in circular avatar area */
+.avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.logout-container {
+    position: relative;
+    height: 100%;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+}
+
+.logout-container:hover {
+    background-color: #C0C0C0; /* UMBC gray */
+}
+
+.logout-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: max-content;
+    min-width: 100%;
+    opacity: 0; 
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    transition: opacity 0.2s ease; /* Smooths the dropdown menu's transition */
+    z-index: 10;
+}
+
+/* Opens the logout-option dropdown */
+.logout-container:hover > .logout-dropdown,
+.logout-dropdown.open {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.logout-dropdown li {
+    background-color: rgba(192,192,192, 0.5); /* UMBC gray */
+    list-style: none;
+}
+
+.logout-dropdown li a {
+    color: #B10000; /* UMBC red */
+    font-size: 15px;
+    font-weight: bold;
+    text-decoration: none;
+    padding: 15px 0px 15px 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.logout-dropdown li:hover {
+    background-color: #FEB516; /* UMBC gold */
+}
+
+.logout-icon {
+    width: 20px;
+    height: 20px;
+}
+
+/* Centers the card */
+.main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 60px 20px;
+}
+
+.profile-card {
+    background-color: rgba(192,192,192, 0.5); /* UMBC gray */
+    width: 100%;
+    max-width: 600px;
+    border-radius: 24px;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Positions the edit icon */
+.edit-icon {
+    background-color: #C0C0C0;
+    height: 40px;
+    width: 40px;
+    border: none;
+    border-radius: 7px;
+    padding: 5px;
+    align-self: flex-end;
+    cursor: pointer;
+}
+
+/* Changes button's color when hovered */
+.edit-icon:hover {
+    background-color: #FFFFFF;
+}
+
+/* Enlarges button when pressed */
+.edit-icon:active {
+    transform: scale(1.1);
+}
+
+/* Circular profile-image area */
+.profile-avatar {
+    width: 152px;
+    height: 152px;
+    border-radius: 50%;
+    margin-bottom: 30px;
+    background-color: #FFFFFF;
+    overflow: hidden;
+}
+
+/* Fills the profile image in circular area */
+.profile-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.role-display {
+    background-color: #FEB516; /* UMBC gold */
+    border: none;
+    border-radius: 7px;
+    display: flex;
+    padding: 10px 15px;
+    margin-bottom: 30px;
+}
+
+/* Sets the form to fill the card and arrange its contents vertically */
+form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    max-width: 600px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Stretches object to full width within the grid */
+.full-width {
+    grid-column: 1 / -1;
+}
+
+/* Styles the text labels above the input fields */
+label {
+    font-size: 15px;
+    color: #000;
+    margin-bottom: 5px;
+}
+
+input[type="text"],
+input[type="password"] {
+    width: 100%;
+    height: 50px;
+    border: 2px solid transparent;
+    border-radius: 7px;
+    background-color: #FFFFFF;
+    padding: 0 14px;
+    font-size: 20px;
+    margin-bottom: 17px;
+    outline: none;
+}
+
+/* Adds a black border when an input field is selected */
+input[type="text"]:focus,
+input[type="password"]:focus {
+    border-color: #000;
+}
+
+/* Adds a red border when an input field is invalid */
+input.invalid {
+    border-color: #B10000; /* UMBC red */
+}
+
+/* Grays out disabled input fields */
+input:disabled {
+    color: #C0C0C0; /* UMBC gray */
+    cursor: not-allowed;
+}
+
+.error-message {
+    color: #B10000;
+    font-size: 15px;
+    min-height: 20px;
+    text-align: center;
+    margin-bottom: 6px;
+}
+
+/* Requirements text under password inputs */
+.instructions {
+    font-size: 13px;
+    color: #000;
+    font-style: italic;
+    text-align: left;
+    line-height: 1.35;
+    margin-top: -10px;
+}
+
+.save-options {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 50px;
+}
+
+.save-btn {
+    align-self: center;
+    background-color: #000;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 999px;
+    padding: 16px 40px;
+    justify-self: center;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background-color 0.2s ease, transform 0.1s ease; /* Makes changes to the button happen smoothly */
+}
+
+/* Changes button's color when hovered */
+.save-btn:hover:not(:disabled) {
+    background-color: #FEB516;
+}
+
+/* Enlarges button when pressed */
+.save-btn:active:not(:disabled) {
+    transform: scale(1.1);
+}
+
+/* Grayed-out Save until the user has changed something */
+.save-btn:disabled {
+    background-color: #C4C4C4;
+    color: #FFFFFF;
+    cursor: not-allowed;
+}
+
+.cancel-btn {
+    align-self: center;
+    background-color: #B10000;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 999px;
+    padding: 16px 40px;
+    justify-self: center;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background-color 0.2s ease, transform 0.1s ease; /* Makes changes to the button happen smoothly */
+}
+
+/* Changes button's color when hovered */
+.cancel-btn:hover:not(:disabled) {
+    background-color: #FEB516;
+}
+
+/* Enlarges button when pressed */
+.cancel-btn:active:not(:disabled) {
+    transform: scale(1.1);
+}
+
+/* Grayed-out Save until the user has changed something */
+.cancel-btn:disabled {
+    background-color: #C4C4C4;
+    color: #FFFFFF;
+    cursor: not-allowed;
+}
+
+/* Hides broken image icons while src is still blank */
+img[src=""] {
+    visibility: hidden;
+}
+
+/* Stack into one column on smaller screens */
+@media (max-width: 600px) {
+    form {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Adjust for phones */
+@media (max-width: 480px) {
+    .navbar {
+        height: 70px;
+    }
+
+    .logo {
+        height: 90px;
+        width: 90px;
+    }
+
+    .main {
+        padding: 30px 15px;
+    }
+
+    .login-card {
+        border-radius: 20px;
+        padding: 30px 20px 20px;
+    }
+
+    .avatar {
+        width: 110px;
+        height: 110px;
+        margin-bottom: 20px;
+    }
+
+    .save-btn {
+        width: 100%;
+        padding: 15px 25px;
+    }
+
+    .instructions {
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+        font-size: 16px;
+    }
+}

@@ -34,7 +34,9 @@ from schemas import (
     UsageSummaryResponse,
     UserCreate,
     UserResponse,
-    LoginRequest
+    LoginRequest,
+    UserUpdate,
+    UserInfo
 )
 
 load_dotenv()
@@ -747,14 +749,63 @@ async def logout(request: Request):
     return {"message": "Logout successful"}
 
 
-@app.get("/api/auth/me")
+@app.get(
+    "/api/auth/me",
+    response_model=UserInfo
+)
 def get_current_user(user: User = Depends(authenticate_viewer)):
-    return {
-        "user_id": user.user_id,
-        "first_name": user.first_name,
-        "last_name": user.last_name,
-        "email": user.email,
-        "department_id": user.department_id,
-        "position": user.position,
-        "access_role": user.access_role
-    }
+    with SessionLocal() as session:
+        statement = select(Department).where(
+            Department.department_id == user.department_id
+        )
+        dept = session.scalar(statement)
+
+        return UserInfo(
+            user_id=user.user_id,
+            first_name=user.first_name,
+            last_name=user.last_name,
+            email=user.email,
+            department_name=dept.department_name if dept else "",
+            position=user.position,
+            access_role=user.access_role
+        )
+
+
+@app.post(
+    "/api/profile",
+    response_model=UserResponse,
+    status_code=201
+)
+def update_account(user_data: UserUpdate):
+    with SessionLocal() as session:
+        user_statement = select(User).where(
+            User.email == user_data.email
+        )
+        user = session.scalar(user_statement)
+
+        if user is None:
+            raise HTTPException(status_code=404, detail="User not found")
+
+        dept_statement = select(Department).where(
+            func.lower(Department.department_name) == user_data.department_name.strip().lower()
+        )
+        dept = session.scalar(dept_statement)
+
+        if dept is None:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Department '{user_data.department_name}' not found"
+            )
+
+        if user.first_name != user_data.first_name: user.first_name = user_data.first_name
+        if user.last_name != user_data.last_name: user.last_name = user_data.last_name        
+        if user.department_id != dept.department_id: user.department_id = dept.department_id        
+        if user.position != user_data.position: user.position = user_data.position
+        
+        if not verify_password(user_data.password, user.password_hash):
+            user.password_hash = hash_password(user_data.password)
+
+        session.commit()
+        session.refresh(user)
+
+        return user
