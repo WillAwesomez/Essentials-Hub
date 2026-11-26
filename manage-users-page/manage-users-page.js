@@ -119,54 +119,6 @@ document.addEventListener("click", (event) => {
     }
 });
 
-
-// ----- ROLE UPDATE -----
-
-// Displays an alert when the user updates a user's role, then updates the database
-// document.querySelectorAll(".role-button").forEach(button => {
-//     button.addEventListener("change", function () {
-//         const row = this.closest("tr");
-//         const user = row.cells[1].textContent;
-//         const newRole = this.value;
-
-//         // Display a warning message
-//         alert(`${user}'s role was changed to ${newRole}.`);
-        
-//         // TODO: Update the user's role in the database
-//     })
-// })
-
-
-// ----- USER REMOVAL -----
-
-// Displays a specific warning when the user clicks a remove button, then removes the selected user
-// document.querySelectorAll(".remove-button").forEach(button => {
-//     button.addEventListener("click", function () {
-//         // Find the row and user for the clicked button
-//         const row = this.closest("tr");
-//         const user = row.cells[1].textContent;
-
-//         // Display a warning message
-//         const confirmed = confirm(`Warning: You cannot undo a deletion.\nAre you sure you want to remove ${user}?`);
-//         if (confirmed) {
-//             row.remove();
-
-//             // TODO: Delete the user from the database
-//         }
-//     })
-// })
-
-
-function formatRole(role) {
-    const roleMap = {
-        Viewer: "Viewer",
-        Contributor: "Contributor",
-        Administrator: "Administrator"
-    };
-
-    return roleMap[role] || role;
-}
-
 function createRoleOption(
     value,
     currentRole
@@ -301,7 +253,7 @@ function createUserRow(
                         `${user.first_name} ` +
                         `${user.last_name}'s role ` +
                         `was changed to ` +
-                        `${formatRole(updatedUser.access_role)}.`
+                        `${updatedUser.access_role}.`
                     );
 
                 } catch (error) {
