@@ -815,11 +815,7 @@ def delete_user(user_id: int):
             )
         }
 
-@app.post(
-    "/api/profile",
-    response_model=UserResponse,
-    status_code=201
-)
+
 
 
 @app.get(

@@ -505,14 +505,254 @@ img[src=""] {
     line-height: 2;
 }
 
+/* Adjust for tablets and phones */
+@media (max-width: 900px) {
+    .navbar > a {
+        font-size: 17px;
+        padding: 20px 15px;
+    }
 
-.filtered-chart-container {
-    width: 100%;
-    height: 320px;
-    margin-top: 25px;
+    .apply-button {
+        justify-content: center;
+    }
+
+    .drop-calendar-options {
+        flex-direction: column;
+    }
+
+    .drop-calendar-options > .drop-option {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .calendar {
+        min-width: 0;
+    }
+
+    .months-display {
+        width: 100%;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px 0;
+    }
+
+    .months-display > div:empty {
+        display: none;
+    }
+
+    .day {
+        width: 100%;
+    }
+
+    .calendar:not(.open),
+    .drop-option:not(.open) {
+        display: none;
+    }
 }
 
-.food-total {
-    font-size: 20px;
-    margin-bottom: 10px;
+/* Adjust for tablets */
+@media (min-width: 701px) and (max-width: 900px) {
+    .filter-option {
+        min-width: 0;
+        width: 210px;
+        padding: 20px 10px;
+    }
+
+    .filter-option:has(.drop-calendar-options) {
+        width: 260px;
+    }
+
+    .drop-button {
+        width: calc(100% - 10px);
+        margin: 5px;
+        padding: 8px 14px;
+        font-size: 14px;
+    }
+
+    .apply-button {
+        width: calc(100% - 10px);
+        margin: 5px;
+        padding: 8px 14px;
+        font-size: 14px;
+    }
+
+    .filter-option > .drop-option {
+        left: 15px;
+        min-width: calc(100% - 30px);
+    }
+
+    .drop-calendar-options {
+        left: 50%;
+        right: auto;
+        width: 340px;
+        transform: translateX(-50%);
+    }
+}
+
+@media (min-width: 901px) and (max-width: 1299px) {
+    .drop-calendar-options {
+        left: 50%;
+        right: auto;
+        width: 660px;
+        transform: translateX(-50%);
+    }
+}
+
+/* Vertical adjust */
+@media (max-width: 700px) {
+    .navbar {
+        height: 75px;
+    }
+
+    .logo {
+        height: 65px;
+        width: 65px;
+    }
+
+    .navbar > a {
+        font-size: 12px;
+        padding: 10px 6px;
+    }
+
+    .avatar {
+        width: 45px;
+        height: 45px;
+    }
+
+    .logout-container {
+        padding: 0 10px;
+    }
+
+    .filter-row {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .filter-option,
+    .filter-option:has(.drop-calendar-options) {
+        width: 100%;
+        max-width: 480px;
+        padding: 20px;
+    }
+
+    .drop-button,
+    .apply-button {
+        width: calc(100% - 20px);
+    }
+
+    .filter-option > .drop-option {
+        left: 30px;
+        min-width: calc(100% - 60px);
+    }
+
+    .drop-calendar-options {
+        left: 30px;
+        right: 30px;
+    }
+}
+
+/* Adjust for phones */
+@media (max-width: 480px) {
+    .navbar {
+        width: 100%;
+        height: 65px;
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .logo {
+        width: 55px;
+        height: 55px;
+        margin-right: auto;
+    }
+
+    .navbar a {
+        font-size: 10px;
+        padding: 10px 5px;
+        white-space: nowrap;
+        flex-shrink: 1;
+    }
+
+    .avatar {
+        width: 35px;
+        height: 35px;
+        margin: 0 5px;
+        flex-shrink: 0;
+    }
+
+    .logout-container {
+        padding: 0 10px;
+        flex-shrink: 0;
+    }
+
+    .navbar > a {
+        min-width: 0;
+    }
+
+    .logout-dropdown li a {
+        font-size: 12px;
+        padding: 10px 0px 10px 10px;
+        gap: 5px;
+    }
+
+    .logout-icon {
+        width: 14px;
+        height: 14px;
+    }
+
+    .main-1 {
+        padding-top: 16px;
+    }
+
+    .calendar {
+        padding: 12px;
+    }
+
+    .month {
+        padding: 8px;
+    }
+
+    .main-2 {
+        padding: 10px 16px 30px;
+    }
+
+    #results-message {
+        font-size: 12px;
+    }
+
+    .filter-results {
+        padding: 10px 0;
+    }
+
+    .result-card {
+        padding: 24px 16px;
+    }
+
+    .result-card h2 {
+        font-size: 22px;
+        margin-bottom: 14px;
+    }
+
+    .total-number {
+        font-size: 48px;
+    }
+
+    .service-list {
+        font-size: 16px;
+    }
+
+    .data-img {
+        flex-direction: column;
+        margin-bottom: 20px;
+    }
+
+    .filter-results img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    #results-content {
+        overflow-x: auto;
+    }
 }
