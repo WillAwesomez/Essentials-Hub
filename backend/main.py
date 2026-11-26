@@ -702,7 +702,7 @@ def create_user(user_data: UserCreate):
             ),
             position=None,
             department_id=None,
-            access_role="viewer"
+            access_role="Viewer"
         )
 
         session.add(new_user)
@@ -774,7 +774,7 @@ def get_current_user(user: User = Depends(authenticate_viewer)):
 @app.post(
     "/api/profile",
     response_model=UserResponse,
-    status_code=201
+    dependencies=[Depends(authenticate_viewer)]
 )
 def update_account(user_data: UserUpdate):
     with SessionLocal() as session:
@@ -786,24 +786,33 @@ def update_account(user_data: UserUpdate):
         if user is None:
             raise HTTPException(status_code=404, detail="User not found")
 
-        dept_statement = select(Department).where(
-            func.lower(Department.department_name) == user_data.department_name.strip().lower()
-        )
-        dept = session.scalar(dept_statement)
-
-        if dept is None:
-            raise HTTPException(
-                status_code=404,
-                detail=f"Department '{user_data.department_name}' not found"
+        department_id = None
+        if user_data.department_name is not None and user_data.department_name != "":
+            dept_statement = select(Department).where(
+                func.lower(Department.department_name) == user_data.department_name.strip().lower()
             )
+            dept = session.scalar(dept_statement)
+
+            if dept is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"Department '{user_data.department_name}' not found"
+                )
+
+            department_id = dept.department_id
 
         if user.first_name != user_data.first_name: user.first_name = user_data.first_name
         if user.last_name != user_data.last_name: user.last_name = user_data.last_name        
-        if user.department_id != dept.department_id: user.department_id = dept.department_id        
-        if user.position != user_data.position: user.position = user_data.position
+        if user.department_id != department_id: user.department_id = department_id
+
+        if user_data.position is None or user_data.position == "":
+            user.position = None
+        else:
+            if user.position != user_data.position: user.position = user_data.position
         
-        if not verify_password(user_data.password, user.password_hash):
-            user.password_hash = hash_password(user_data.password)
+        if user_data.password is not None and user_data.password != "":
+            if not verify_password(user_data.password, user.password_hash):
+                user.password_hash = hash_password(user_data.password)
 
         session.commit()
         session.refresh(user)

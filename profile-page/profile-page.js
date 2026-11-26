@@ -5,16 +5,29 @@
 // Get information from the HTML
 const form = document.getElementById("profile-form");
 const editButton = document.getElementById("edit-button");
-const userRole = document.getElementById("role")
-const firstName = document.getElementById("first-name");
-const lastName = document.getElementById("last-name");
-const username = document.getElementById("username");
-const password = document.getElementById("password");
-const department = document.getElementById("department");
-const position = document.getElementById("position");
+let userRole = document.getElementById("role")
+let firstName = document.getElementById("first-name");
+let lastName = document.getElementById("last-name");
+let username = document.getElementById("username");
+let password = document.getElementById("password");
+let department = document.getElementById("department");
+let position = document.getElementById("position");
 const errorMessage = document.getElementById("error-message");
 const saveButton = document.getElementById("save-btn");
 const cancelButton = document.getElementById("cancel-btn");
+let currentUser = null;
+
+// Populate profile form with user information
+function populateProfile(user) {
+    userRole.textContent = user.access_role;
+    firstName.value = user.first_name;
+    lastName.value = user.last_name;
+    department.value = user.department_name ?? "";
+    position.value = user.position ?? "";
+    username.value = user.email;
+    password.value = "";
+    password.placeholder = "New password";
+}
 
 // Check user access role
 async function initAuthUI() {
@@ -39,9 +52,10 @@ async function initAuthUI() {
 
         // Get the user
         const user = await response.json();
-        const role = (user.access_role || "").toLowerCase();
+        currentUser = user;
 
         // Show navigation links allowed for this user's role
+        const role = (user.access_role || "").toLowerCase();
         document.querySelectorAll("[data-roles]").forEach((navlink) => {
             const allowedRoles = navlink.dataset.roles
                 .split(",")
@@ -53,12 +67,7 @@ async function initAuthUI() {
         });
 
         // Update profile information based on user info
-        userRole.textContent = user.access_role;
-        firstName.value = user.first_name;
-        lastName.value = user.last_name;
-        department.value = user.department_name ?? "";
-        position.value = user.position ?? "";
-        username.value = user.email;
+        populateProfile(user)
 
     } catch (error) {
         console.error("Failed to verify session:", error);
@@ -80,7 +89,8 @@ editButton.addEventListener("click", () => {
 // Password: 8+ characters, at least one number and one special character
 function isPasswordValid() {
     const p = password.value;
-    return p.length >= 8 && /\d/.test(p) && /[^A-Za-z0-9]/.test(p);
+    if (p.length == 0) return true;
+    else return p.length >= 8 && /\d/.test(p) && /[^A-Za-z0-9]/.test(p);
 }
 
 // Re-checks the first-name and last-name fields as the user types and clears the error once valid
@@ -123,7 +133,8 @@ form.addEventListener("change", () => {
 
 // Reset the form when the user clicks the cancel button
 cancelButton.addEventListener("click", () => {
-    form.reset();
+    // form.reset();
+    populateProfile(currentUser)
     firstName.disabled = true;
     lastName.disabled = true;
     department.disabled = true;
@@ -186,9 +197,10 @@ form.addEventListener("submit", async function (e) {
 
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/profile",
+            "http://localhost:8000/api/profile",
             {
                 method: "POST",
+                credentials: "include",
                 headers: {
                     "Content-Type": "application/json"
                 },

@@ -37,7 +37,7 @@ def authenticate_viewer(request: Request) -> User:
 def authenticate_contributor(request: Request) -> User:
     user = authenticate_viewer(request)
 
-    if user.access_role != "contributor":
+    if user.access_role not in ("Contributor", "Administrator"):
         raise HTTPException(status_code=403, detail="Insufficient permissions")
     return user
 
@@ -45,6 +45,6 @@ def authenticate_contributor(request: Request) -> User:
 def authenticate_administrator(request: Request) -> User:
     user = authenticate_viewer(request)
 
-    if user.access_role != "administrator":
+    if user.access_role != "Administrator":
         raise HTTPException(status_code=403, detail="Insufficient permissions")
     return user
