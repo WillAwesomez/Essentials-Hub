@@ -754,14 +754,12 @@ def update_user_role(
     role_data: UserRoleUpdate
 ):
     allowed_roles = {
-        "viewer",
-        "contributor",
-        "administrator"
+        "Viewer",
+        "Contributor",
+        "Administrator"
     }
 
-    new_role = role_data.access_role.lower()
-
-    if new_role not in allowed_roles:
+    if role_data.access_role not in allowed_roles:
         raise HTTPException(
             status_code=400,
             detail="Invalid user role"
@@ -779,7 +777,7 @@ def update_user_role(
                 detail="User not found"
             )
 
-        user.access_role = new_role
+        user.access_role = role_data.access_role
 
         session.commit()
         session.refresh(user)

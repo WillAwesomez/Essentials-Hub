@@ -159,9 +159,9 @@ document.addEventListener("click", (event) => {
 
 function formatRole(role) {
     const roleMap = {
-        viewer: "Viewer",
-        contributor: "Contributor",
-        administrator: "Administrator"
+        Viewer: "Viewer",
+        Contributor: "Contributor",
+        Administrator: "Administrator"
     };
 
     return roleMap[role] || role;
@@ -169,14 +169,13 @@ function formatRole(role) {
 
 function createRoleOption(
     value,
-    label,
     currentRole
 ) {
     const option =
         document.createElement("option");
 
     option.value = value;
-    option.textContent = label;
+    option.textContent = value;
 
     if (currentRole === value) {
         option.selected = true;
@@ -230,9 +229,12 @@ function createUserRow(
     const positionCell =
         document.createElement("td");
 
-    positionCell.textContent =
-        user.position || "N/A";
+    const department = user.department_id ?? "N/A";
+    const position = user.position ?? "N/A";
 
+    positionCell.textContent =
+        `${department}, ${position}`;
+        
     // Role
     const roleCell =
         document.createElement("td");
@@ -242,8 +244,7 @@ function createUserRow(
         document.createElement("td");
 
     if (isCurrentUser) {
-        roleCell.textContent =
-            formatRole(user.access_role);
+        roleCell.textContent = user.access_role;
 
     } else {
         const roleSelect =
@@ -254,7 +255,6 @@ function createUserRow(
 
         roleSelect.appendChild(
             createRoleOption(
-                "viewer",
                 "Viewer",
                 user.access_role
             )
@@ -262,7 +262,6 @@ function createUserRow(
 
         roleSelect.appendChild(
             createRoleOption(
-                "contributor",
                 "Contributor",
                 user.access_role
             )
@@ -270,7 +269,6 @@ function createUserRow(
 
         roleSelect.appendChild(
             createRoleOption(
-                "administrator",
                 "Administrator",
                 user.access_role
             )
