@@ -128,3 +128,6 @@ class UserUpdate(BaseModel):
     department_name: str | None
 
     model_config = ConfigDict(from_attributes=True)
+
+class UserRoleUpdate(BaseModel):
+    access_role: str

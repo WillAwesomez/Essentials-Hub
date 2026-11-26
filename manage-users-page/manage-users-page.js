@@ -8,6 +8,7 @@
 const roleTrigger = document.getElementById("role-button");
 const roleOption = document.getElementById("role-option");
 const roleDisplay = document.getElementById("role-display");
+const userTableBody = document.getElementById("user-table-body");
 let isRoleOpen = false; // is the role dropdown open?
 let isRoleSelected = false; // has a role been selected?
 
@@ -35,7 +36,6 @@ function updateRoleButton(roleTitle) {
     closeRole(); // close the dropdown
     enableInviteButton(); // attempt to enable the invite-user button
 }
-
 
 // ----- INVITATION: EMAIL INPUT -----
 
@@ -123,35 +123,372 @@ document.addEventListener("click", (event) => {
 // ----- ROLE UPDATE -----
 
 // Displays an alert when the user updates a user's role, then updates the database
-document.querySelectorAll(".role-button").forEach(button => {
-    button.addEventListener("change", function () {
-        const row = this.closest("tr");
-        const user = row.cells[1].textContent;
-        const newRole = this.value;
+// document.querySelectorAll(".role-button").forEach(button => {
+//     button.addEventListener("change", function () {
+//         const row = this.closest("tr");
+//         const user = row.cells[1].textContent;
+//         const newRole = this.value;
 
-        // Display a warning message
-        alert(`${user}'s role was changed to ${newRole}.`);
+//         // Display a warning message
+//         alert(`${user}'s role was changed to ${newRole}.`);
         
-        // TODO: Update the user's role in the database
-    })
-})
+//         // TODO: Update the user's role in the database
+//     })
+// })
 
 
 // ----- USER REMOVAL -----
 
 // Displays a specific warning when the user clicks a remove button, then removes the selected user
-document.querySelectorAll(".remove-button").forEach(button => {
-    button.addEventListener("click", function () {
-        // Find the row and user for the clicked button
-        const row = this.closest("tr");
-        const user = row.cells[1].textContent;
+// document.querySelectorAll(".remove-button").forEach(button => {
+//     button.addEventListener("click", function () {
+//         // Find the row and user for the clicked button
+//         const row = this.closest("tr");
+//         const user = row.cells[1].textContent;
 
-        // Display a warning message
-        const confirmed = confirm(`Warning: You cannot undo a deletion.\nAre you sure you want to remove ${user}?`);
-        if (confirmed) {
-            row.remove();
+//         // Display a warning message
+//         const confirmed = confirm(`Warning: You cannot undo a deletion.\nAre you sure you want to remove ${user}?`);
+//         if (confirmed) {
+//             row.remove();
 
-            // TODO: Delete the user from the database
+//             // TODO: Delete the user from the database
+//         }
+//     })
+// })
+
+
+function formatRole(role) {
+    const roleMap = {
+        viewer: "Viewer",
+        contributor: "Contributor",
+        administrator: "Administrator"
+    };
+
+    return roleMap[role] || role;
+}
+
+function createRoleOption(
+    value,
+    label,
+    currentRole
+) {
+    const option =
+        document.createElement("option");
+
+    option.value = value;
+    option.textContent = label;
+
+    if (currentRole === value) {
+        option.selected = true;
+    }
+
+    return option;
+}
+
+function createUserRow(
+    user,
+    currentUserId
+) {
+    const row =
+        document.createElement("tr");
+
+    row.dataset.userId = user.user_id;
+
+    // Profile image
+    const imageCell =
+        document.createElement("td");
+
+    const circle =
+        document.createElement("div");
+
+    circle.className = "user-circle";
+
+    const image =
+        document.createElement("img");
+
+    image.className = "user-img";
+    image.src = "profile_default.PNG";
+    image.alt = "Profile image";
+
+    circle.appendChild(image);
+    imageCell.appendChild(circle);
+
+    // User name
+    const nameCell =
+        document.createElement("td");
+
+    nameCell.style.fontWeight = "bold";
+
+    const isCurrentUser =
+        user.user_id === currentUserId;
+
+    nameCell.textContent =
+        `${user.first_name} ${user.last_name}` +
+        (isCurrentUser ? " (You)" : "");
+
+    // Position
+    const positionCell =
+        document.createElement("td");
+
+    positionCell.textContent =
+        user.position || "N/A";
+
+    // Role
+    const roleCell =
+        document.createElement("td");
+
+    // Options
+    const optionsCell =
+        document.createElement("td");
+
+    if (isCurrentUser) {
+        roleCell.textContent =
+            formatRole(user.access_role);
+
+    } else {
+        const roleSelect =
+            document.createElement("select");
+
+        roleSelect.className =
+            "role-button";
+
+        roleSelect.appendChild(
+            createRoleOption(
+                "viewer",
+                "Viewer",
+                user.access_role
+            )
+        );
+
+        roleSelect.appendChild(
+            createRoleOption(
+                "contributor",
+                "Contributor",
+                user.access_role
+            )
+        );
+
+        roleSelect.appendChild(
+            createRoleOption(
+                "administrator",
+                "Administrator",
+                user.access_role
+            )
+        );
+
+        roleSelect.addEventListener(
+            "change",
+            async function () {
+                const previousRole =
+                    user.access_role;
+
+                const newRole =
+                    this.value;
+
+                try {
+                    this.disabled = true;
+
+                    const updatedUser =
+                        await updateUserRole(
+                            user.user_id,
+                            newRole
+                        );
+
+                    // Keep our local user object
+                    // synchronized with the database.
+                    user.access_role =
+                        updatedUser.access_role;
+
+                    alert(
+                        `${user.first_name} ` +
+                        `${user.last_name}'s role ` +
+                        `was changed to ` +
+                        `${formatRole(updatedUser.access_role)}.`
+                    );
+
+                } catch (error) {
+                    console.error(
+                        "Role update error:",
+                        error
+                    );
+
+                    // Put the dropdown back to its
+                    // database value if the update failed.
+                    this.value =
+                        previousRole;
+
+                    alert(
+                        error.message
+                    );
+
+                } finally {
+                    this.disabled = false;
+                }
+            }
+        );
+
+        roleCell.appendChild(
+            roleSelect
+        );
+
+        const removeButton =
+            document.createElement("button");
+
+        removeButton.className =
+            "remove-button";
+
+        removeButton.textContent =
+            "Remove";
+        
+        removeButton.addEventListener(
+            "click",
+            async function () {
+                const fullName =
+                    `${user.first_name} ${user.last_name}`;
+
+                const confirmed = confirm(
+                    "Warning: You cannot undo a deletion.\n" +
+                    `Are you sure you want to remove ${fullName}?`
+                );
+
+                if (!confirmed) {
+                    return;
+                }
+
+                try {
+                    removeButton.disabled = true;
+
+                    const result =
+                        await removeUser(
+                            user.user_id
+                        );
+
+                    row.remove();
+
+                    alert(
+                        result.message
+                    );
+
+                } catch (error) {
+                    console.error(
+                        "User removal error:",
+                        error
+                    );
+
+                    removeButton.disabled = false;
+
+                    alert(
+                        error.message
+                    );
+                }
+            }
+        );
+
+        optionsCell.appendChild(
+            removeButton
+        );
+    }
+
+    row.appendChild(imageCell);
+    row.appendChild(nameCell);
+    row.appendChild(positionCell);
+    row.appendChild(roleCell);
+    row.appendChild(optionsCell);
+
+    return row;
+}
+
+async function loadUsers() {
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:8000/api/users"
+        );
+
+        const users =
+            await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                "Unable to retrieve users."
+            );
         }
-    })
-})
+
+        const currentUserId =
+            Number(
+                sessionStorage.getItem(
+                    "user_id"
+                )
+            );
+
+        userTableBody.innerHTML = "";
+
+        users.forEach(user => {
+            const row =
+                createUserRow(
+                    user,
+                    currentUserId
+                );
+
+            userTableBody.appendChild(
+                row
+            );
+        });
+
+    } catch (error) {
+        console.error(
+            "User loading error:",
+            error
+        );
+    }
+}
+
+async function updateUserRole(
+    userId,
+    newRole
+) {
+    const response = await fetch(
+        `http://127.0.0.1:8000/api/users/${userId}/role`,
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                access_role: newRole
+            })
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.detail ||
+            "Unable to update user role."
+        );
+    }
+
+    return data;
+}
+
+async function removeUser(userId) {
+    const response = await fetch(
+        `http://127.0.0.1:8000/api/users/${userId}`,
+        {
+            method: "DELETE"
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.detail ||
+            "Unable to remove user."
+        );
+    }
+
+    return data;
+}
+
+loadUsers();
