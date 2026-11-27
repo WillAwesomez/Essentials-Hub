@@ -181,7 +181,7 @@ function createUserRow(
     const positionCell =
         document.createElement("td");
 
-    const department = user.department_id ?? "N/A";
+    const department = user.department_name ?? "N/A";
     const position = user.position ?? "N/A";
 
     positionCell.textContent =

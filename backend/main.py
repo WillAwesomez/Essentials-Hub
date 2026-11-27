@@ -2,6 +2,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from auth import hash_password, verify_password
 from datetime import date
 from upload_validation import validate_csv
+from email_sys import send_invite, send_removal
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from sqlalchemy import func, select
@@ -32,6 +33,7 @@ from schemas import (
     UserResponse,
     LoginRequest,
     UserUpdate,
+    UserInfo,
     UserRoleUpdate
 )
 
@@ -679,7 +681,7 @@ def create_user(user_data: UserCreate):
             ),
             position=None,
             department_id=None,
-            access_role="viewer"
+            access_role="Viewer"
         )
 
         session.add(new_user)
@@ -727,7 +729,7 @@ def login(login_data: LoginRequest):
 
 @app.get(
     "/api/users",
-    response_model=list[UserResponse]
+    response_model=list[UserInfo]
 )
 def get_users():
     with SessionLocal() as session:
@@ -743,7 +745,31 @@ def get_users():
             statement
         ).all()
 
-        return users
+        users_alt = []
+        for user in users:
+            dept_statement = select(Department).where(
+                Department.department_id == user.department_id
+            )
+            dept = session.scalar(dept_statement)
+            
+            department_name = None
+            if dept is not None:
+                department_name = dept.department_name
+
+            user_alt = UserInfo(
+                user_id=user.user_id,
+                first_name=user.first_name,
+                last_name=user.last_name,
+                email=user.email,
+                position=user.position,
+                department_name=department_name,
+                access_role=user.access_role
+            )
+
+            users_alt.append(user_alt)
+
+        return users_alt
+
 
 @app.patch(
     "/api/users/{user_id}/role",
@@ -784,6 +810,7 @@ def update_user_role(
 
         return user
 
+
 @app.delete(
     "/api/users/{user_id}",
     status_code=200
@@ -806,6 +833,7 @@ def delete_user(user_id: int):
             f"{user.last_name}"
         )
 
+        send_removal(removed_name, user.email)
         session.delete(user)
         session.commit()
 
@@ -814,8 +842,6 @@ def delete_user(user_id: int):
                 f"{removed_name} was removed successfully"
             )
         }
-
-
 
 
 @app.get(
