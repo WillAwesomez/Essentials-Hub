@@ -259,14 +259,12 @@ input:disabled {
     margin-bottom: 6px;
 }
 
-/* Requirements text under password inputs */
+/* Requirements text under username and password inputs */
 .instructions {
-    font-size: 13px;
+    font-size: 15px;
     color: #000;
-    font-style: italic;
     text-align: left;
     line-height: 1.35;
-    margin-top: -10px;
 }
 
 .save-options {

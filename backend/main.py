@@ -2,6 +2,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from auth import hash_password, verify_password
 from datetime import date
 from upload_validation import validate_csv
+from email_sys import send_invite, send_removal
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from sqlalchemy import func, select
@@ -31,7 +32,9 @@ from schemas import (
     UserCreate,
     UserResponse,
     LoginRequest,
-    UserUpdate
+    UserUpdate,
+    UserInfo,
+    UserRoleUpdate
 )
 
 
@@ -678,7 +681,7 @@ def create_user(user_data: UserCreate):
             ),
             position=None,
             department_id=None,
-            access_role="viewer"
+            access_role="Viewer"
         )
 
         session.add(new_user)
@@ -724,39 +727,213 @@ def login(login_data: LoginRequest):
         }
 
 
-@app.post(
-    "/api/profile",
-    response_model=UserResponse,
-    status_code=201
+@app.get(
+    "/api/users",
+    response_model=list[UserInfo]
 )
-def update_account(user_data: UserUpdate):
+def get_users():
     with SessionLocal() as session:
-        user_statement = select(User).where(
-            User.email == user_data.email
+        statement = (
+            select(User)
+            .order_by(
+                User.last_name,
+                User.first_name
+            )
         )
-        user = session.scalar(user_statement)
 
-        if user is None:
-            raise HTTPException(status_code=404, detail="User not found")
+        users = session.scalars(
+            statement
+        ).all()
 
-        dept_statement = select(Department).where(
-            func.lower(Department.department_name) == user_data.department_name.strip().lower()
-        )
-        dept = session.scalar(dept_statement)
+        users_alt = []
+        for user in users:
+            dept_statement = select(Department).where(
+                Department.department_id == user.department_id
+            )
+            dept = session.scalar(dept_statement)
+            
+            department_name = None
+            if dept is not None:
+                department_name = dept.department_name
 
-        if dept is None:
-            raise HTTPException(
-                status_code=404,
-                detail=f"Department '{user_data.department_name}' not found"
+            user_alt = UserInfo(
+                user_id=user.user_id,
+                first_name=user.first_name,
+                last_name=user.last_name,
+                email=user.email,
+                position=user.position,
+                department_name=department_name,
+                access_role=user.access_role
             )
 
-        if user.first_name != user_data.first_name: user.first_name = user_data.first_name
-        if user.last_name != user_data.last_name: user.last_name = user_data.last_name        
-        if user.department_id != dept.department_id: user.department_id = dept.department_id        
-        if user.position != user_data.position: user.position = user_data.position
-        
-        if not verify_password(user_data.password, user.password_hash):
-            user.password_hash = hash_password(user_data.password)
+            users_alt.append(user_alt)
+
+        return users_alt
+
+
+@app.patch(
+    "/api/users/{user_id}/role",
+    response_model=UserResponse
+)
+def update_user_role(
+    user_id: int,
+    role_data: UserRoleUpdate
+):
+    allowed_roles = {
+        "Viewer",
+        "Contributor",
+        "Administrator"
+    }
+
+    if role_data.access_role not in allowed_roles:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid user role"
+        )
+
+    with SessionLocal() as session:
+        user = session.get(
+            User,
+            user_id
+        )
+
+        if user is None:
+            raise HTTPException(
+                status_code=404,
+                detail="User not found"
+            )
+
+        user.access_role = role_data.access_role
+
+        session.commit()
+        session.refresh(user)
+
+        return user
+
+
+@app.delete(
+    "/api/users/{user_id}",
+    status_code=200
+)
+def delete_user(user_id: int):
+    with SessionLocal() as session:
+        user = session.get(
+            User,
+            user_id
+        )
+
+        if user is None:
+            raise HTTPException(
+                status_code=404,
+                detail="User not found"
+            )
+
+        removed_name = (
+            f"{user.first_name} "
+            f"{user.last_name}"
+        )
+
+        send_removal(removed_name, user.email)
+        session.delete(user)
+        session.commit()
+
+        return {
+            "message": (
+                f"{removed_name} was removed successfully"
+            )
+        }
+
+
+@app.get(
+    "/api/profile/{user_id}",
+    response_model=UserResponse
+)
+def get_profile(user_id: int):
+    with SessionLocal() as session:
+        user = session.get(
+            User,
+            user_id
+        )
+
+        if user is None:
+            raise HTTPException(
+                status_code=404,
+                detail="User not found"
+            )
+
+        return user
+
+
+@app.patch(
+    "/api/profile/{user_id}",
+    response_model=UserResponse
+)
+def update_account(
+    user_id: int,
+    user_data: UserUpdate
+):
+    with SessionLocal() as session:
+        user = session.get(
+            User,
+            user_id
+        )
+
+        if user is None:
+            raise HTTPException(
+                status_code=404,
+                detail="User not found"
+            )
+
+        dept = None
+
+        if (
+            user_data.department_name
+            and user_data.department_name.strip()
+        ):
+            dept_statement = select(
+                Department
+            ).where(
+                func.lower(
+                    Department.department_name
+                )
+                == user_data.department_name
+                    .strip()
+                    .lower()
+            )
+
+            dept = session.scalar(
+                dept_statement
+            )
+
+            if dept is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail=(
+                        f"Department "
+                        f"'{user_data.department_name}' "
+                        f"not found"
+                    )
+                )
+
+        if user.first_name != user_data.first_name:
+            user.first_name = user_data.first_name
+
+        if user.last_name != user_data.last_name:
+            user.last_name = user_data.last_name
+
+        if (
+            dept is not None
+            and user.department_id != dept.department_id
+        ):
+            user.department_id = dept.department_id
+
+        if user.position != user_data.position:
+            user.position = user_data.position
+
+        if user_data.password:
+            user.password_hash = hash_password(
+                user_data.password
+            )
 
         session.commit()
         session.refresh(user)

@@ -14,6 +14,79 @@ const position = document.getElementById("position");
 const errorMessage = document.getElementById("error-message");
 const saveButton = document.getElementById("save-btn");
 const cancelButton = document.getElementById("cancel-btn");
+const roleDisplay = document.getElementById("role");
+
+
+async function loadProfile() {
+    const userId =
+        sessionStorage.getItem("user_id");
+
+    if (!userId) {
+        document.location.href =
+            "../login-page/login-page.html";
+
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `http://127.0.0.1:8000/api/profile/${userId}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.detail ||
+                "Unable to retrieve profile."
+            );
+        }
+
+        firstName.value =
+            data.first_name;
+
+        lastName.value =
+            data.last_name;
+
+        username.value =
+            data.email;
+
+        position.value =
+            data.position || "";
+
+        roleDisplay.textContent =
+            data.access_role.charAt(0).toUpperCase()
+            + data.access_role.slice(1);
+
+        password.value = "";
+
+        if (data.department_id !== null) {
+            const departmentResponse =
+                await fetch(
+                    `http://127.0.0.1:8000/api/departments/${data.department_id}`
+                );
+
+            const departmentData =
+                await departmentResponse.json();
+
+            if (departmentResponse.ok) {
+                department.value =
+                    departmentData.department_name;
+            }
+        } else {
+            department.value = "";
+        }
+
+    } catch (error) {
+        console.error(
+            "Profile load error:",
+            error
+        );
+
+        errorMessage.textContent =
+            "Unable to load profile.";
+    }
+}
 
 // Enables form input fields when the user clicks the edit icon
 editButton.addEventListener("click", () => {
@@ -21,9 +94,15 @@ editButton.addEventListener("click", () => {
     lastName.disabled = false;
     department.disabled = false;
     position.disabled = false;
+    username.disabled = true;
     password.disabled = false;
     cancelButton.disabled = false;
 })
+
+// Username: must end with @umbc.edu
+function isUsernameValid() {
+    return /^[^\s@]+@umbc\.edu$/i.test(username.value.trim());
+}
 
 // Password: 8+ characters, at least one number and one special character
 function isPasswordValid() {
@@ -45,7 +124,7 @@ function recheckName(input) {
     }
 }
 
-// Re-checks the password field as the user types and clears the error once valid
+// Re-checks the username and password fields as the user types and clears the error once valid
 function recheckCredentials(input, isValid) {
     if (!input.classList.contains("invalid")) return;
 
@@ -54,14 +133,15 @@ function recheckCredentials(input, isValid) {
     }
 
     // Remove the message once neither field is flagged anymore
-    if (!password.classList.contains("invalid")) {
+    if (!username.classList.contains("invalid") && !password.classList.contains("invalid")) {
         errorMessage.textContent = "";
     }
 }
 
-// Checks the inputs again whenever the user types
+// Checks the username and password again whenever the user types
 firstName.addEventListener("input", () => recheckName(firstName));
 lastName.addEventListener("input", () => recheckName(lastName));
+username.addEventListener("input", () => recheckCredentials(username, isUsernameValid));
 password.addEventListener("input", () => recheckCredentials(password, isPasswordValid));
 
 // Enable the save button when the user changes an input
@@ -76,14 +156,10 @@ cancelButton.addEventListener("click", () => {
     lastName.disabled = true;
     department.disabled = true;
     position.disabled = true;
+    username.disabled = true;
     password.disabled = true;
     saveButton.disabled = true;
     cancelButton.disabled = true;
-    
-    // Reset previous errors
-    firstName.classList.remove("invalid");
-    lastName.classList.remove("invalid");
-    password.classList.remove("invalid");
     errorMessage.textContent = "";
 })
 
@@ -93,6 +169,7 @@ form.addEventListener("submit", async function (e) {
     // Reset previous errors
     firstName.classList.remove("invalid");
     lastName.classList.remove("invalid");
+    username.classList.remove("invalid");
     password.classList.remove("invalid");
     errorMessage.textContent = "";
 
@@ -109,14 +186,14 @@ form.addEventListener("submit", async function (e) {
         hasNameError = true;
     }
 
-    if (!isPasswordValid()) {
+    if (password.value && !isPasswordValid()) {
         password.classList.add("invalid");
         hasCredentialsError = true;
     }
 
     // Error messages
     if (hasCredentialsError) {
-        errorMessage.textContent = "Invalid password; please try again.";
+        errorMessage.textContent = "Invalid credentials; please try again.";
         return;
     } else if (hasNameError) {
         errorMessage.textContent = "Invalid name; please try again.";
@@ -126,17 +203,19 @@ form.addEventListener("submit", async function (e) {
     const accountData = {
         first_name: firstName.value.trim(),
         last_name: lastName.value.trim(),
-        email: username.value.trim(),
-        password: password.value,
-        department_name: department.value.trim(),
-        position: position.value.trim()
+        password: password.value || null,
+        department_name: department.value.trim() || null,
+        position: position.value.trim() || null
     };
 
     try {
+        const userId =
+            sessionStorage.getItem("user_id");
+
         const response = await fetch(
-            "http://127.0.0.1:8000/api/profile",
+            `http://127.0.0.1:8000/api/profile/${userId}`,
             {
-                method: "POST",
+                method: "PATCH",
                 headers: {
                     "Content-Type": "application/json"
                 },
@@ -161,6 +240,7 @@ form.addEventListener("submit", async function (e) {
         lastName.disabled = true;
         department.disabled = true;
         position.disabled = true;
+        username.disabled = true;
         password.disabled = true;
         saveButton.disabled = true;
         cancelButton.disabled = true;
@@ -172,3 +252,5 @@ form.addEventListener("submit", async function (e) {
             "Unable to connect to the server.";
     }
 });
+
+loadProfile();

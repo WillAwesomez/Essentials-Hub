@@ -4,7 +4,6 @@
 
 <!DOCTYPE html>
 <html lang="en">
-<html>
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -56,27 +55,30 @@
                 <form id="profile-form" novalidate>
                     <div class="form-group">
                         <label for="first-name">First name</label>
-                        <input type="text" id="first-name" name="first-name" autocomplete="first-name" value="Test" disabled>
+                        <input type="text" id="first-name" name="first-name" autocomplete="first-name" disabled>
                     </div>
                     <div class="form-group">
                         <label for="last-name">Last name</label>
-                        <input type="text" id="last-name" name="last-name" autocomplete="last-name" value="User" disabled>
+                        <input type="text" id="last-name" name="last-name" autocomplete="last-name" disabled>
                     </div>
                     <div class="form-group">
                         <label for="department">Department</label>
-                        <input type="text" id="department" name="department" autocomplete="organization" value="Department" disabled>
+                        <input type="text" id="department" name="department" autocomplete="organization" disabled>
                     </div>
                     <div class="form-group">
                         <label for="position">Position</label>
-                        <input type="text" id="position" name="position" autocomplete="organization-title" value="Position" disabled>
+                        <input type="text" id="position" name="position" autocomplete="organization-title" disabled>
                     </div>
                     <div class="form-group">
                         <label for="username">Username</label>
-                        <input type="text" id="username" name="username" autocomplete="username" value="tuser@umbc.edu" disabled>
+                        <input type="text" id="username" name="username" autocomplete="username" disabled>
+                        <p class="instructions">
+                            Username must be a valid UMBC email.
+                        </p>
                     </div>
                     <div class="form-group">
                         <label for="password">Password</label>
-                        <input type="password" id="password" name="password" autocomplete="new-password" value="**********" disabled>
+                        <input type="password" id="password" name="password" autocomplete="new-password" placeholder="Enter new password" disabled>
                         <p class="instructions">
                             Password must be at least 8 characters long and contain at least one special character and number.
                         </p>
