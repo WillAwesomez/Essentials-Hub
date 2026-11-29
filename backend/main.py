@@ -677,9 +677,23 @@ def invite_user(user_data: UserInvite):
                 detail="An account with this email has already been invited"
             )
 
+        allowed_roles = {
+            "viewer",
+            "contributor",
+            "administrator"
+        }
+
+        new_role = user_data.access_role.lower()
+
+        if new_role not in allowed_roles:
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid user role"
+            )
+
         new_user = InvitedUser(
             email=user_data.email,
-            access_role=user_data.access_role.lower()
+            access_role=new_role
         )
 
         session.add(new_user)
