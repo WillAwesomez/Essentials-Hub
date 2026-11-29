@@ -33,6 +33,7 @@ def send_invite(invited_user_email):
         print("Email successfuly sent!")
     except SMTPResponseException as e:
         print(f"ERROR: {e.smtp_error}")
+        raise
 
 
 # Call when an Admin removes an existing user
