@@ -256,16 +256,18 @@ SET @form_service = (
 
 INSERT INTO students (
     student_id,
+    campus_id,
     academic_status,
     major,
     minor,
     gpa
 )
 VALUES
-    (1, 'Junior', 'Computer Science', NULL, 3.50),
-    (2, 'Senior', 'Information Systems', NULL, 3.20),
-    (3, 'Sophomore', 'Biological Sciences', 'Psychology', 3.70)
+    (1, 'AB12345', 'Junior', 'Computer Science', NULL, 3.50),
+    (2, 'CD67890', 'Senior', 'Information Systems', NULL, 3.20),
+    (3, 'EF54321', 'Sophomore', 'Biological Sciences', 'Psychology', 3.70)
 ON DUPLICATE KEY UPDATE
+    campus_id = VALUES(campus_id),
     academic_status = VALUES(academic_status),
     major = VALUES(major),
     minor = VALUES(minor),
@@ -771,3 +773,24 @@ FROM service_usage su
 JOIN services s
     ON su.service_id = s.service_id
 ORDER BY su.usage_date;
+
+
+UPDATE students
+SET campus_id = 'AB12345'
+WHERE student_id = 1;
+
+UPDATE students
+SET campus_id = 'CD67890'
+WHERE student_id = 2;
+
+UPDATE students
+SET campus_id = 'EF54321'
+WHERE student_id = 3;
+
+
+ALTER TABLE students
+MODIFY campus_id VARCHAR(7) NOT NULL;
+
+ALTER TABLE students
+ADD CONSTRAINT uq_students_campus_id
+UNIQUE (campus_id);
