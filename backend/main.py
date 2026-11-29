@@ -2,6 +2,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from auth import hash_password, verify_password, authenticate_viewer, authenticate_contributor, authenticate_administrator
 from datetime import date
 from upload_validation import validate_csv
+from email_sys import send_invite, send_removal
 from dotenv import load_dotenv
 import os
 
@@ -36,7 +37,8 @@ from schemas import (
     UserResponse,
     LoginRequest,
     UserUpdate,
-    UserInfo
+    UserInfo,
+    UserRoleUpdate
 )
 
 load_dotenv()
@@ -771,7 +773,124 @@ def get_current_user(user: User = Depends(authenticate_viewer)):
         )
 
 
-@app.post(
+@app.get(
+    "/api/users",
+    response_model=list[UserInfo]
+)
+def get_users():
+    with SessionLocal() as session:
+        statement = (
+            select(User)
+            .order_by(
+                User.last_name,
+                User.first_name
+            )
+        )
+
+        users = session.scalars(
+            statement
+        ).all()
+
+        users_alt = []
+        for user in users:
+            dept_statement = select(Department).where(
+                    Department.department_id == user.department_id
+                )
+            dept = session.scalar(dept_statement)
+            
+            department_name = None
+            if dept is not None:
+                department_name = dept.department_name
+
+            user_alt = UserInfo(
+                user_id=user.user_id,
+                first_name=user.first_name,
+                last_name=user.last_name,
+                email=user.email,
+                position=user.position,
+                department_name=department_name,
+                access_role=user.access_role
+            )
+
+            users_alt.append(user_alt)
+
+        return users_alt
+
+
+@app.patch(
+    "/api/users/{user_id}/role",
+    response_model=UserResponse
+)
+def update_user_role(
+    user_id: int,
+    role_data: UserRoleUpdate
+):
+    allowed_roles = {
+        "Viewer",
+        "Contributor",
+        "Administrator"
+    }
+
+    if role_data.access_role not in allowed_roles:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid user role"
+        )
+
+    with SessionLocal() as session:
+        user = session.get(
+            User,
+            user_id
+        )
+
+        if user is None:
+            raise HTTPException(
+                status_code=404,
+                detail="User not found"
+            )
+
+        user.access_role = role_data.access_role
+
+        session.commit()
+        session.refresh(user)
+
+        return user
+
+
+@app.delete(
+    "/api/users/{user_id}",
+    status_code=200
+)
+def delete_user(user_id: int):
+    with SessionLocal() as session:
+        user = session.get(
+            User,
+            user_id
+        )
+
+        if user is None:
+            raise HTTPException(
+                status_code=404,
+                detail="User not found"
+            )
+
+        removed_name = (
+            f"{user.first_name} "
+            f"{user.last_name}"
+        )
+
+        send_removal(removed_name, user.email)
+        session.delete(user)
+        session.commit()
+
+        return {
+            "message": (
+                f"{removed_name} was removed successfully"
+            )
+        }
+
+
+@app.patch(
     "/api/profile",
     response_model=UserResponse,
     dependencies=[Depends(authenticate_viewer)]
@@ -802,7 +921,7 @@ def update_account(user_data: UserUpdate):
             department_id = dept.department_id
 
         if user.first_name != user_data.first_name: user.first_name = user_data.first_name
-        if user.last_name != user_data.last_name: user.last_name = user_data.last_name        
+        if user.last_name != user_data.last_name: user.last_name = user_data.last_name
         if user.department_id != department_id: user.department_id = department_id
 
         if user_data.position is None or user_data.position == "":

@@ -82,9 +82,15 @@ editButton.addEventListener("click", () => {
     lastName.disabled = false;
     department.disabled = false;
     position.disabled = false;
+    username.disabled = true;
     password.disabled = false;
     cancelButton.disabled = false;
 })
+
+// Username: must end with @umbc.edu
+function isUsernameValid() {
+    return /^[^\s@]+@umbc\.edu$/i.test(username.value.trim());
+}
 
 // Password: 8+ characters, at least one number and one special character
 function isPasswordValid() {
@@ -107,7 +113,7 @@ function recheckName(input) {
     }
 }
 
-// Re-checks the password field as the user types and clears the error once valid
+// Re-checks the username and password fields as the user types and clears the error once valid
 function recheckCredentials(input, isValid) {
     if (!input.classList.contains("invalid")) return;
 
@@ -116,14 +122,15 @@ function recheckCredentials(input, isValid) {
     }
 
     // Remove the message once neither field is flagged anymore
-    if (!password.classList.contains("invalid")) {
+    if (!username.classList.contains("invalid") && !password.classList.contains("invalid")) {
         errorMessage.textContent = "";
     }
 }
 
-// Checks the inputs again whenever the user types
+// Checks the username and password again whenever the user types
 firstName.addEventListener("input", () => recheckName(firstName));
 lastName.addEventListener("input", () => recheckName(lastName));
+username.addEventListener("input", () => recheckCredentials(username, isUsernameValid));
 password.addEventListener("input", () => recheckCredentials(password, isPasswordValid));
 
 // Enable the save button when the user changes an input
@@ -139,14 +146,10 @@ cancelButton.addEventListener("click", () => {
     lastName.disabled = true;
     department.disabled = true;
     position.disabled = true;
+    username.disabled = true;
     password.disabled = true;
     saveButton.disabled = true;
     cancelButton.disabled = true;
-    
-    // Reset previous errors
-    firstName.classList.remove("invalid");
-    lastName.classList.remove("invalid");
-    password.classList.remove("invalid");
     errorMessage.textContent = "";
 })
 
@@ -156,6 +159,7 @@ form.addEventListener("submit", async function (e) {
     // Reset previous errors
     firstName.classList.remove("invalid");
     lastName.classList.remove("invalid");
+    username.classList.remove("invalid");
     password.classList.remove("invalid");
     errorMessage.textContent = "";
 
@@ -172,14 +176,14 @@ form.addEventListener("submit", async function (e) {
         hasNameError = true;
     }
 
-    if (!isPasswordValid()) {
+    if (password.value && !isPasswordValid()) {
         password.classList.add("invalid");
         hasCredentialsError = true;
     }
 
     // Error messages
     if (hasCredentialsError) {
-        errorMessage.textContent = "Invalid password; please try again.";
+        errorMessage.textContent = "Invalid credentials; please try again.";
         return;
     } else if (hasNameError) {
         errorMessage.textContent = "Invalid name; please try again.";
@@ -190,16 +194,16 @@ form.addEventListener("submit", async function (e) {
         first_name: firstName.value.trim(),
         last_name: lastName.value.trim(),
         email: username.value.trim(),
-        password: password.value,
-        department_name: department.value.trim(),
-        position: position.value.trim()
+        password: password.value || null,
+        department_name: department.value.trim() || null,
+        position: position.value.trim() || null
     };
 
     try {
         const response = await fetch(
             "http://localhost:8000/api/profile",
             {
-                method: "POST",
+                method: "PATCH",
                 credentials: "include",
                 headers: {
                     "Content-Type": "application/json"
@@ -225,6 +229,7 @@ form.addEventListener("submit", async function (e) {
         lastName.disabled = true;
         department.disabled = true;
         position.disabled = true;
+        username.disabled = true;
         password.disabled = true;
         saveButton.disabled = true;
         cancelButton.disabled = true;

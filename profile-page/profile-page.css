@@ -259,7 +259,7 @@ input:disabled {
     margin-bottom: 6px;
 }
 
-/* Requirements text under password inputs */
+/* Requirements text under username and password inputs */
 .instructions {
     font-size: 13px;
     color: #000;

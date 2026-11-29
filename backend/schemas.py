@@ -141,3 +141,29 @@ class FormSubmissionDataPoint(BaseModel):
 class FormAnalyticsResponse(BaseModel):
     total_submissions: int
     data: list[FormSubmissionDataPoint]
+
+
+class UserUpdate(BaseModel):
+    first_name: str
+    last_name: str
+    password: str | None = None
+    position: str | None
+    department_name: str | None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class UserInfo(BaseModel):
+    user_id: int
+    first_name: str
+    last_name: str
+    email: str
+    position: str | None
+    department_name: str | None
+    access_role: str
+
+    model_config = ConfigDict(from_attributes=True)
+    
+
+class UserRoleUpdate(BaseModel):
+    access_role: str

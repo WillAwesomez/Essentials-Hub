@@ -73,119 +73,18 @@
         <!-- user table -->
         <main class="main-2">
             <table class="user-table">
-                <tr class="table-header">
-                    <td></td>
-                    <th>User</th>
-                    <th>Position</th>
-                    <th>Role</th>
-                    <th style="text-align: center;">Options</th>
-                </tr>
-                <tr>
-                    <td>
-                        <div class="user-circle">
-                            <img class="user-img" src="profile_default.PNG"> <!-- icon -->
-                        </div>
-                    </td>
-                    <td style="font-weight: bold;">Jacob Diaz (You)</td> <!-- name -->
-                    <td>Dean of Students</td> <!-- position -->
-                    <td>Administrator</td> <!-- role -->
-                    <td></td>
-                </tr>
-                <tr>
-                    <td>
-                        <div class="user-circle">
-                            <img class="user-img" src="profile_default.PNG"> <!-- icon -->
-                        </div>
-                    </td>
-                    <td style="font-weight: bold;">Michael Berardi</td> <!-- name -->
-                    <td>Assistant Director, Retriever Essentials</td> <!-- position -->
-                    <td> <!-- role dropdown -->
-                        <select class="role-button">
-                            <option value="Viewer">Viewer</option>
-                            <option value="Contributor" selected>Contributor</option>
-                            <option value="Administrator">Administrator</option>
-                        </select>
-                    </td>
-                    <td> <!-- remove-user button -->
-                        <button class="remove-button">Remove</button>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <div class="user-circle">
-                            <img class="user-img" src="profile_default.PNG"> <!-- icon -->
-                        </div>
-                    </td>
-                    <td style="font-weight: bold;">Griselda Flores</td> <!-- name -->
-                    <td>Director, Essentials Needs and Connections</td> <!-- position -->
-                    <td> <!-- role dropdown -->
-                        <select class="role-button">
-                            <option value="Viewer" class="drop-option" selected>Viewer</option>
-                            <option value="Contributor" class="drop-option">Contributor</option>
-                            <option value="Administrator" class="drop-option">Administrator</option>
-                        </select>
-                    </td>
-                    <td> <!-- remove-user button -->
-                        <button class="remove-button">Remove</button>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <div class="user-circle">
-                            <img class="user-img" src="profile_default.PNG"> <!-- icon -->
-                        </div>
-                    </td>
-                    <td style="font-weight: bold;">Dennis Walker</td> <!-- name -->
-                    <td>N/A, Veteran Student Success</td> <!-- position -->
-                    <td> <!-- role dropdown -->
-                        <select class="role-button">
-                            <option value="Viewer" class="drop-option">Viewer</option>
-                            <option value="Contributor" class="drop-option" selected>Contributor</option>
-                            <option value="Administrator" class="drop-option">Administrator</option>
-                        </select>
-                    </td>
-                    <td> <!-- remove-user button -->
-                        <button class="remove-button">Remove</button>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <div class="user-circle">
-                            <img class="user-img" src="profile_default.PNG"> <!-- icon -->
-                        </div>
-                    </td>
-                    <td style="font-weight: bold;">Sue Poandl</td> <!-- name -->
-                    <td>Director, Retriever Cares</td> <!-- position -->
-                    <td> <!-- role dropdown -->
-                        <select class="role-button">
-                            <option value="Viewer" class="drop-option" selected>Viewer</option>
-                            <option value="Contributor" class="drop-option">Contributor</option>
-                            <option value="Administrator" class="drop-option">Administrator</option>
-                        </select>
-                    </td>
-                    <td> <!-- remove-user button -->
-                        <button class="remove-button">Remove</button>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <div class="user-circle">
-                            <img class="user-img" src="profile_default.PNG"> <!-- icon -->
-                        </div>
-                    </td>
-                    <td style="font-weight: bold;">Cassandra Dobbs</td> <!-- name -->
-                    <td>Case Manager, Retriever Cares</td> <!-- position -->
-                    <td> <!-- role dropdown -->
-                        <select class="role-button">
-                            <option value="Viewer" class="drop-option">Viewer</option>
-                            <option value="Contributor" class="drop-option" selected>Contributor</option>
-                            <option value="Administrator" class="drop-option">Administrator</option>
-                        </select>
-                    </td>
-                    <td> <!-- remove-user button -->
-                        <button class="remove-button">Remove</button>
-                    </td>
-                </tr>
+                <thead>
+                    <tr class="table-header">
+                        <th></th>
+                        <th>User</th>
+                        <th>Position</th>
+                        <th>Role</th>
+                        <th style="text-align: center;">Options</th>
+                    </tr>
+                </thead>
+
+                <tbody id="user-table-body">
+                </tbody>
             </table>
         </main>
         <script src="manage-users-page.js"></script>
