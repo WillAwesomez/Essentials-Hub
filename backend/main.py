@@ -758,6 +758,11 @@ def create_user(user_data: UserCreate):
         )
 
         session.add(new_user)
+
+        # The invitation has now been redeemed,
+        # so remove it from the pending invitations table.
+        session.delete(invited_user)
+        
         session.commit()
         session.refresh(new_user)
 
