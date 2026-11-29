@@ -193,7 +193,6 @@ form.addEventListener("submit", async function (e) {
     const accountData = {
         first_name: firstName.value.trim(),
         last_name: lastName.value.trim(),
-        email: username.value.trim(),
         password: password.value || null,
         department_name: department.value.trim() || null,
         position: position.value.trim() || null

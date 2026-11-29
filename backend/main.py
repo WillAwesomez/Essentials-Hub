@@ -745,7 +745,10 @@ def login(login_data: LoginRequest, request: Request):
         }
 
 
-@app.post("/api/auth/logout")
+@app.post(
+    "/api/auth/logout",
+    dependencies=[Depends(authenticate_viewer)]
+)
 async def logout(request: Request):
     request.session.clear()
     return {"message": "Logout successful"}
@@ -753,7 +756,8 @@ async def logout(request: Request):
 
 @app.get(
     "/api/auth/me",
-    response_model=UserInfo
+    response_model=UserInfo,
+    dependencies=[Depends(authenticate_viewer)]
 )
 def get_current_user(user: User = Depends(authenticate_viewer)):
     with SessionLocal() as session:
@@ -775,7 +779,8 @@ def get_current_user(user: User = Depends(authenticate_viewer)):
 
 @app.get(
     "/api/users",
-    response_model=list[UserInfo]
+    response_model=list[UserInfo],
+    dependencies=[Depends(authenticate_administrator)]
 )
 def get_users():
     with SessionLocal() as session:
@@ -819,7 +824,8 @@ def get_users():
 
 @app.patch(
     "/api/users/{user_id}/role",
-    response_model=UserResponse
+    response_model=UserResponse,
+    dependencies=[Depends(authenticate_administrator)]
 )
 def update_user_role(
     user_id: int,
@@ -859,7 +865,8 @@ def update_user_role(
 
 @app.delete(
     "/api/users/{user_id}",
-    status_code=200
+    status_code=200,
+    dependencies=[Depends(authenticate_administrator)]
 )
 def delete_user(user_id: int):
     with SessionLocal() as session:
@@ -895,16 +902,8 @@ def delete_user(user_id: int):
     response_model=UserResponse,
     dependencies=[Depends(authenticate_viewer)]
 )
-def update_account(user_data: UserUpdate):
+def update_account(user_data: UserUpdate, user: User = Depends(authenticate_viewer)):
     with SessionLocal() as session:
-        user_statement = select(User).where(
-            User.email == user_data.email
-        )
-        user = session.scalar(user_statement)
-
-        if user is None:
-            raise HTTPException(status_code=404, detail="User not found")
-
         department_id = None
         if user_data.department_name is not None and user_data.department_name != "":
             dept_statement = select(Department).where(
