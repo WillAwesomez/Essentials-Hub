@@ -104,13 +104,13 @@ form.addEventListener("submit", async function (e) {
         last_name: lastName.value.trim(),
         email: username.value.trim(),
         password: password.value,
-        department: department.value.trim(),
+        department_name: department.value.trim(),
         position: position.value.trim()
     };
 
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/users",
+            "http://127.0.0.1:8000/api/users/create-account",
             {
                 method: "POST",
                 headers: {

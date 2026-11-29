@@ -53,11 +53,18 @@ class UsageSummaryResponse(BaseModel):
     services: list[ServiceUsageSummary]
 
 
+class UserInvite(BaseModel):
+    email: str
+    access_role: str
+
+
 class UserCreate(BaseModel):
     first_name: str
     last_name: str
     email: str
     password: str
+    department_name: str | None
+    position: str | None
 
 
 class LoginRequest(BaseModel):

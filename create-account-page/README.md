@@ -1,11 +1,11 @@
 # Create Account Page
-This directory contains the files for the create account page of the Essentials Hub website.
+This directory contains the files for the create-account page of the Essentials Hub website.
 
 The website design is implemented using HTML, CSS, and JavaScript.
 
 ## Files
-- `create-account-page.css`: The stylesheet for the create account page
-- `create-account.html`: The basic UI for the create account page
+- `create-account-page.css`: The stylesheet for the create-account page
+- `create-account.html`: The basic UI for the create-account page
 - `create-account.js`: Handles login form validation and error message
 - `essentials_hub_logo.png`: The Essentials Hub logo (transparent background)
 - `profile_default`: The default profile image used for the login card
@@ -19,12 +19,11 @@ The website design is implemented using HTML, CSS, and JavaScript.
 5. Choose what browser you want to use.
 
 ## Current Functionality
-The create account page currently includes:
+The create-account page currently includes:
 
-- Username and password input fields
+- Username, password, first name, last name, department, and position input fields
 - Empty-field validation
 - Error message
 - Invalid-field highlighting
 - Create Account button
-
-The actual account creation functionality have not been implemented yet and will be added when the frontend is connected to the backend.
+- API call to backend for creating an account for the user

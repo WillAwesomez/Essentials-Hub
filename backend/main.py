@@ -3,6 +3,7 @@ from auth import hash_password, verify_password
 from datetime import date
 from upload_validation import validate_csv
 from email_sys import send_invite, send_removal
+from smtplib import SMTPResponseException
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from sqlalchemy import func, select
@@ -18,7 +19,8 @@ from models import (
     Service,
     ServiceUsage,
     Student,
-    User
+    User,
+    InvitedUser
 )
 from schemas import (
     DepartmentResponse,
@@ -29,6 +31,7 @@ from schemas import (
     ServiceResponse,
     UsageResponse,
     UsageSummaryResponse,
+    UserInvite,
     UserCreate,
     UserResponse,
     LoginRequest,
@@ -653,17 +656,12 @@ async def upload_file(
     }
 
 
-@app.post(
-    "/api/users",
-    response_model=UserResponse,
-    status_code=201
-)
-def create_user(user_data: UserCreate):
+@app.post("/api/users/invite")
+def invite_user(user_data: UserInvite):
     with SessionLocal() as session:
         statement = select(User).where(
             User.email == user_data.email
         )
-
         existing_user = session.scalar(statement)
 
         if existing_user is not None:
@@ -672,6 +670,96 @@ def create_user(user_data: UserCreate):
                 detail="An account with this email already exists"
             )
 
+        statement = select(InvitedUser).where(
+            InvitedUser.email == user_data.email
+        )
+        existing_user = session.scalar(statement)
+    
+        if existing_user is not None:
+            raise HTTPException(
+                status_code=409,
+                detail="An account with this email has already been invited"
+            )
+
+        allowed_roles = {
+            "Viewer",
+            "Contributor",
+            "Administrator"
+        }
+
+        new_role = user_data.access_role.strip().title()
+
+        if new_role not in allowed_roles:
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid user role"
+            )
+
+        new_user = InvitedUser(
+            email=user_data.email,
+            access_role=new_role
+        )
+
+        session.add(new_user)
+        session.commit()
+        
+        try:
+            send_invite(new_user.email)
+
+        except SMTPResponseException:
+            session.delete(new_user)
+            session.commit()
+        
+            raise HTTPException(
+                status_code=500,
+                detail="Unable to send invitation email"
+            )
+    
+
+@app.post(
+    "/api/users/create-account",
+    response_model=UserResponse,
+    status_code=201
+)
+def create_user(user_data: UserCreate):
+    with SessionLocal() as session:
+        statement = select(User).where(
+            User.email == user_data.email
+        )
+        existing_user = session.scalar(statement)
+        
+        if existing_user is not None:
+            raise HTTPException(
+                status_code=409,
+                detail="An account with this email already exists"
+            )
+
+        statement = select(InvitedUser).where(
+            InvitedUser.email == user_data.email
+        )
+        invited_user = session.scalar(statement)
+
+        if invited_user is None:
+            raise HTTPException(
+                status_code=409,
+                detail="This email has not been invited"
+            )
+
+        department_id = None
+        if user_data.department_name is not None and user_data.department_name != "":
+            dept_statement = select(Department).where(
+                func.lower(Department.department_name) == user_data.department_name.strip().lower()
+            )
+            dept = session.scalar(dept_statement)
+
+            if dept is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"Department '{user_data.department_name}' not found"
+                )
+
+            department_id = dept.department_id
+
         new_user = User(
             first_name=user_data.first_name,
             last_name=user_data.last_name,
@@ -679,12 +767,17 @@ def create_user(user_data: UserCreate):
             password_hash=hash_password(
                 user_data.password
             ),
-            position=None,
-            department_id=None,
-            access_role="Viewer"
+            position=user_data.position,
+            department_id=department_id,
+            access_role=invited_user.access_role
         )
 
         session.add(new_user)
+
+        # The invitation has now been redeemed,
+        # so remove it from the pending invitations table.
+        session.delete(invited_user)
+        
         session.commit()
         session.refresh(new_user)
 
@@ -726,7 +819,7 @@ def login(login_data: LoginRequest):
             }
         }
 
-
+    
 @app.get(
     "/api/users",
     response_model=list[UserInfo]

@@ -6,6 +6,15 @@ CREATE DATABASE IF NOT EXISTS essentials_hub;
 
 USE essentials_hub;
 
+CREATE TABLE IF NOT EXISTS invited_users (
+    user_id INT AUTO_INCREMENT,
+    email VARCHAR(255) NOT NULL,
+    access_role VARCHAR(50) NOT NULL,
+
+    PRIMARY KEY (user_id),
+    UNIQUE (email)
+);
+
 CREATE TABLE IF NOT EXISTS departments (
     department_id INT AUTO_INCREMENT,
     department_name VARCHAR(100) NOT NULL,
