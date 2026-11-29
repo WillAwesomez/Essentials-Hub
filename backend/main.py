@@ -698,7 +698,18 @@ def invite_user(user_data: UserInvite):
 
         session.add(new_user)
         session.commit()
-        send_invite(new_user.email)
+        
+        try:
+            send_invite(new_user.email)
+
+        except SMTPResponseException:
+            session.delete(new_user)
+            session.commit()
+        
+            raise HTTPException(
+                status_code=500,
+                detail="Unable to send invitation email"
+            )
     
 
 @app.post(
