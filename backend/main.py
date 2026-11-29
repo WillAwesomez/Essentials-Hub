@@ -1,7 +1,15 @@
 from fastapi.middleware.cors import CORSMiddleware
 from auth import hash_password, verify_password
 from datetime import date
-from upload_validation import validate_csv
+from upload_validation import (
+    validate_csv,
+    validate_food_usage,
+    validate_swipe_usage,
+    validate_workshop_usage,
+    validate_scholarship_usage,
+    validate_counseling_usage,
+    validate_form_usage
+)
 from email_sys import send_invite, send_removal
 from smtplib import SMTPResponseException
 
@@ -16,6 +24,8 @@ from models import (
     ScholarshipUsage,
     CounselingUsage,
     FormUsage,
+    SwipeUsage,
+    WorkshopUsage,
     Service,
     ServiceUsage,
     Student,
@@ -587,7 +597,7 @@ async def upload_file(
 
     contents = await file.read()
 
-    rows, errors = validate_csv(contents)
+    headers, rows, errors = validate_csv(contents)
 
     if errors:
         raise HTTPException(
@@ -595,64 +605,192 @@ async def upload_file(
             detail=errors
         )
 
+    # Determine which service-usage subtype
+    # this CSV represents.
+    usage_type = None
+
+    validators = [
+        ("food", validate_food_usage),
+        ("swipe", validate_swipe_usage),
+        ("workshop", validate_workshop_usage),
+        ("scholarship", validate_scholarship_usage),
+        ("counseling", validate_counseling_usage),
+        ("form", validate_form_usage)
+    ]
+
+    for type_name, validator in validators:
+        is_usage, subtype_errors = validator(
+            headers,
+            rows
+        )
+
+        if is_usage:
+            usage_type = type_name
+
+            if subtype_errors:
+                raise HTTPException(
+                    status_code=400,
+                    detail=subtype_errors
+                )
+
+            break
+
+    if usage_type is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Unrecognized service usage"
+        )
+
     with SessionLocal() as session:
         database_errors = []
+        resolved_rows = []
 
-        # Validate every database reference first
-        for row_number, row in enumerate(rows, start=2):
-            student_id = int(row["student_id"])
-            service_id = int(row["service_id"])
+        # Resolve contributor-facing identifiers
+        # to internal database records first.
+        for row_number, row in enumerate(
+            rows,
+            start=2
+        ):
+            campus_id = row["campus_id"].strip()
+            service_name = row[
+                "service_name"
+            ].strip()
 
-            student = session.get(
-                Student,
-                student_id
+            student_statement = (
+                select(Student)
+                .where(
+                    Student.campus_id
+                    == campus_id
+                )
             )
 
-            service = session.get(
-                Service,
-                service_id
+            student = session.scalar(
+                student_statement
+            )
+
+            service_statement = (
+                select(Service)
+                .where(
+                    Service.service_name
+                    == service_name
+                )
+            )
+
+            service = session.scalar(
+                service_statement
             )
 
             if student is None:
                 database_errors.append(
                     f"Row {row_number}: "
-                    f"student_id {student_id} does not exist"
+                    f"campus_id '{campus_id}' "
+                    "does not exist"
                 )
 
             if service is None:
                 database_errors.append(
                     f"Row {row_number}: "
-                    f"service_id {service_id} does not exist"
+                    f"service_name "
+                    f"'{service_name}' "
+                    "does not exist"
                 )
 
-        # Do not insert anything if any row is invalid
+            resolved_rows.append(
+                (row, student, service)
+            )
+
+        # All database references must be valid
+        # before inserting anything
         if database_errors:
             raise HTTPException(
                 status_code=400,
                 detail=database_errors
             )
 
-        # All rows are valid, so now create the records
-        usage_records = []
-
-        for row in rows:
+        for row, student, service in resolved_rows:
             usage = ServiceUsage(
-                student_id=int(row["student_id"]),
-                service_id=int(row["service_id"]),
+                student_id=student.student_id,
+                service_id=service.service_id,
                 usage_date=date.fromisoformat(
                     row["usage_date"]
                 )
             )
 
-            usage_records.append(usage)
+            session.add(usage)
 
-        session.add_all(usage_records)
+            # Flush so MySQL generates usage_id
+            # before inserting the subtype row
+            session.flush()
+
+            if usage_type == "food":
+                subtype = FoodUsage(
+                    usage_id=usage.usage_id,
+                    pounds_of_food=float(
+                        row["pounds_of_food"]
+                    )
+                )
+
+            elif usage_type == "swipe":
+                subtype = SwipeUsage(
+                    usage_id=usage.usage_id,
+                    number_of_swipes=int(
+                        row["number_of_swipes"]
+                    )
+                )
+
+            elif usage_type == "workshop":
+                subtype = WorkshopUsage(
+                    usage_id=usage.usage_id,
+                    workshop_name=row[
+                        "workshop_name"
+                    ].strip(),
+                    workshop_length=int(
+                        row["workshop_length"]
+                    )
+                )
+
+            elif usage_type == "scholarship":
+                subtype = ScholarshipUsage(
+                    usage_id=usage.usage_id,
+                    scholarship_donor=row[
+                        "scholarship_donor"
+                    ].strip(),
+                    scholarship_value=float(
+                        row["scholarship_value"]
+                    )
+                )
+
+            elif usage_type == "counseling":
+                subtype = CounselingUsage(
+                    usage_id=usage.usage_id,
+                    counselor_name=row[
+                        "counselor_name"
+                    ].strip(),
+                    session_length=int(
+                        row["session_length"]
+                    ),
+                    session_topic=row[
+                        "session_topic"
+                    ].strip()
+                )
+
+            else:
+                subtype = FormUsage(
+                    usage_id=usage.usage_id,
+                    form_name=row[
+                        "form_name"
+                    ].strip()
+                )
+
+            session.add(subtype)
+
         session.commit()
 
     return {
         "message": "CSV data uploaded successfully",
         "filename": file.filename,
-        "rows": len(rows)
+        "rows": len(rows),
+        "usage_type": usage_type
     }
 
 
