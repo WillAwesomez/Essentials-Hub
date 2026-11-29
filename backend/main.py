@@ -3,6 +3,7 @@ from auth import hash_password, verify_password
 from datetime import date
 from upload_validation import validate_csv
 from email_sys import send_invite, send_removal
+from smtplib import SMTPResponseException
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from sqlalchemy import func, select
@@ -33,7 +34,10 @@ from schemas import (
     UserInvite,
     UserCreate,
     UserResponse,
-    LoginRequest
+    LoginRequest,
+    UserUpdate,
+    UserInfo,
+    UserRoleUpdate
 )
 
 
@@ -678,12 +682,12 @@ def invite_user(user_data: UserInvite):
             )
 
         allowed_roles = {
-            "viewer",
-            "contributor",
-            "administrator"
+            "Viewer",
+            "Contributor",
+            "Administrator"
         }
 
-        new_role = user_data.access_role.lower()
+        new_role = user_data.access_role.strip().title()
 
         if new_role not in allowed_roles:
             raise HTTPException(
