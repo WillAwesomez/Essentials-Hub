@@ -55,9 +55,10 @@ form.addEventListener("submit", async (event) => {
 
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/auth/login",
+            "http://localhost:8000/api/auth/login",
             {
                 method: "POST",
+                credentials: "include",
                 headers: {
                     "Content-Type": "application/json"
                 },

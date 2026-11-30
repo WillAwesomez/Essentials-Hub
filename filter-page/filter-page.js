@@ -350,7 +350,7 @@ applyButton.addEventListener("click", async () => {
         selectedChart === "Top Three Services"
     ) {
         endpoint =
-            `http://127.0.0.1:8000/api/usage/summary` +
+            `http://localhost:8000/api/usage/summary` +
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 
@@ -358,7 +358,7 @@ applyButton.addEventListener("click", async () => {
         selectedChart === "Pounds of Food Distributed"
     ) {
         endpoint =
-            `http://127.0.0.1:8000/api/analytics/food` +
+            `http://localhost:8000/api/analytics/food` +
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 
@@ -366,7 +366,7 @@ applyButton.addEventListener("click", async () => {
         selectedChart === "Scholarship Funding"
     ) {
         endpoint =
-            `http://127.0.0.1:8000/api/analytics/scholarships` +
+            `http://localhost:8000/api/analytics/scholarships` +
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 
@@ -374,7 +374,7 @@ applyButton.addEventListener("click", async () => {
         selectedChart === "Counseling Topics"
     ) {
         endpoint =
-            `http://127.0.0.1:8000/api/analytics/counseling` +
+            `http://localhost:8000/api/analytics/counseling` +
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 
@@ -382,7 +382,7 @@ applyButton.addEventListener("click", async () => {
         selectedChart === "Form Submissions"
     ) {
         endpoint =
-            `http://127.0.0.1:8000/api/analytics/forms` +
+            `http://localhost:8000/api/analytics/forms` +
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 
@@ -390,7 +390,7 @@ applyButton.addEventListener("click", async () => {
         selectedChart === "Number of Meal Swipes Used"
     ) {
         endpoint =
-            `http://127.0.0.1:8000/api/analytics/swipes` +
+            `http://localhost:8000/api/analytics/swipes` +
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 
@@ -398,7 +398,7 @@ applyButton.addEventListener("click", async () => {
         selectedChart === "Workshop Attendance"
     ) {
         endpoint =
-            `http://127.0.0.1:8000/api/analytics/workshops` +
+            `http://localhost:8000/api/analytics/workshops` +
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 
@@ -416,7 +416,12 @@ applyButton.addEventListener("click", async () => {
     }
 
     try {
-        const response = await fetch(endpoint);
+        const response = await fetch(
+            endpoint,
+            {
+                credentials: "include"
+            }
+        );
 
         const data = await response.json();
 

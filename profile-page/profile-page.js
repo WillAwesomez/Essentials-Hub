@@ -30,7 +30,10 @@ async function loadProfile() {
 
     try {
         const response = await fetch(
-            `http://127.0.0.1:8000/api/profile/${userId}`
+            `http://localhost:8000/api/profile/${userId}`,
+            {
+                credentials: "include"
+            }
         );
 
         const data = await response.json();
@@ -63,7 +66,10 @@ async function loadProfile() {
         if (data.department_id !== null) {
             const departmentResponse =
                 await fetch(
-                    `http://127.0.0.1:8000/api/departments/${data.department_id}`
+                    `http://localhost:8000/api/departments/${data.department_id}`,
+                    {
+                        credentials: "include"
+                    }
                 );
 
             const departmentData =
@@ -213,9 +219,10 @@ form.addEventListener("submit", async function (e) {
             sessionStorage.getItem("user_id");
 
         const response = await fetch(
-            `http://127.0.0.1:8000/api/profile/${userId}`,
+            `http://localhost:8000/api/profile/${userId}`,
             {
                 method: "PATCH",
+                credentials: "include",
                 headers: {
                     "Content-Type": "application/json"
                 },

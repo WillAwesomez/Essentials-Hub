@@ -117,9 +117,10 @@ form.addEventListener("submit", async function (e) {
 
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/users/invite",
+            "http://localhost:8000/api/users/invite",
             {
                 method: "POST",
+                credentials: "include",
                 headers: {
                     "Content-Type": "application/json"
                 },
@@ -386,7 +387,10 @@ function createUserRow(
 async function loadUsers() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/users"
+            "http://localhost:8000/api/users",
+            {
+                credentials: "include"
+            }
         );
 
         const users =
@@ -432,9 +436,10 @@ async function updateUserRole(
     newRole
 ) {
     const response = await fetch(
-        `http://127.0.0.1:8000/api/users/${userId}/role`,
+        `http://localhost:8000/api/users/${userId}/role`,
         {
             method: "PATCH",
+            credentials: "include",
             headers: {
                 "Content-Type": "application/json"
             },
@@ -458,9 +463,10 @@ async function updateUserRole(
 
 async function removeUser(userId) {
     const response = await fetch(
-        `http://127.0.0.1:8000/api/users/${userId}`,
+        `http://localhost:8000/api/users/${userId}`,
         {
-            method: "DELETE"
+            method: "DELETE",
+            credentials: "include"
         }
     );
 

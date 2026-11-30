@@ -154,7 +154,10 @@ function displayPercent(
 async function loadInsights() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/analytics/insights"
+            "http://localhost:8000/api/analytics/insights",
+            {
+                credentials: "include"
+            }
         );
 
         const data = await response.json();
@@ -220,7 +223,10 @@ async function loadInsights() {
 async function loadFormAnalytics() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/analytics/forms"
+            "http://localhost:8000/api/analytics/forms",
+            {
+                credentials: "include"
+            }
         );
 
         const data = await response.json();
@@ -327,7 +333,10 @@ function displayFormChart(data) {
 async function loadCounselingAnalytics() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/analytics/counseling"
+            "http://localhost:8000/api/analytics/counseling",
+            {
+                credentials: "include"
+            }
         );
 
         const data = await response.json();
@@ -418,7 +427,10 @@ function displayCounselingChart(data) {
 async function loadScholarshipAnalytics() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/analytics/scholarships"
+            "http://localhost:8000/api/analytics/scholarships",
+            {
+                credentials: "include"
+            }
         );
 
         const data = await response.json();
@@ -559,7 +571,10 @@ const scholarshipColors = [
 async function loadFoodAnalytics() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/analytics/food"
+            "http://localhost:8000/api/analytics/food",
+            {
+                credentials: "include"
+            }
         );
 
         const data = await response.json();
@@ -654,9 +669,11 @@ function displayFoodChart(data) {
 async function loadSwipeAnalytics() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/analytics/swipes"
+            "http://localhost:8000/api/analytics/swipes",
+            {
+                credentials: "include"
+            }
         );
-
         const data = await response.json();
 
         if (!response.ok) {
@@ -759,7 +776,10 @@ function displaySwipeChart(data) {
 async function loadWorkshopAnalytics() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/analytics/workshops"
+            "http://localhost:8000/api/analytics/workshops",
+            {
+                credentials: "include"
+            }
         );
 
         const data = await response.json();
@@ -852,7 +872,10 @@ function displayWorkshopChart(data) {
 async function loadDashboardData() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/usage/summary"
+            "http://localhost:8000/api/usage/summary",
+            {
+                credentials: "include"
+            }
         );
 
         const data = await response.json();

@@ -107,9 +107,10 @@ form.addEventListener('submit', async (event) => {
 
     try {
         const response = await fetch(
-            'http://127.0.0.1:8000/api/uploads',
+            "http://localhost:8000/api/uploads",
             {
-                method: 'POST',
+                method: "POST",
+                credentials: "include",
                 body: formData
             }
         );
