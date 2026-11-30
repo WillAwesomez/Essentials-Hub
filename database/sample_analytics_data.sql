@@ -253,6 +253,18 @@ SET @form_service = (
 -- STUDENT TEST DATA!!!
 -- =====================================================
 
+ALTER TABLE students
+ADD COLUMN first_generation BOOLEAN NOT NULL DEFAULT FALSE,
+ADD COLUMN transfer_student BOOLEAN NOT NULL DEFAULT FALSE,
+ADD COLUMN international_student BOOLEAN NOT NULL DEFAULT FALSE;
+
+SELECT
+    student_id,
+    campus_id,
+    first_generation,
+    transfer_student,
+    international_student
+FROM students;
 
 INSERT INTO students (
     student_id,
@@ -260,18 +272,54 @@ INSERT INTO students (
     academic_status,
     major,
     minor,
-    gpa
+    gpa,
+    first_generation,
+    transfer_student,
+    international_student
 )
 VALUES
-    (1, 'AB12345', 'Junior', 'Computer Science', NULL, 3.50),
-    (2, 'CD67890', 'Senior', 'Information Systems', NULL, 3.20),
-    (3, 'EF54321', 'Sophomore', 'Biological Sciences', 'Psychology', 3.70)
+    (
+        1,
+        'AB12345',
+        'Junior',
+        'Computer Science',
+        NULL,
+        3.50,
+        TRUE,
+        FALSE,
+        FALSE
+    ),
+    (
+        2,
+        'CD67890',
+        'Senior',
+        'Information Systems',
+        NULL,
+        3.20,
+        FALSE,
+        TRUE,
+        FALSE
+    ),
+    (
+        3,
+        'EF54321',
+        'Sophomore',
+        'Biological Sciences',
+        'Psychology',
+        3.70,
+        FALSE,
+        FALSE,
+        TRUE
+    )
 ON DUPLICATE KEY UPDATE
     campus_id = VALUES(campus_id),
     academic_status = VALUES(academic_status),
     major = VALUES(major),
     minor = VALUES(minor),
-    gpa = VALUES(gpa);
+    gpa = VALUES(gpa),
+    first_generation = VALUES(first_generation),
+    transfer_student = VALUES(transfer_student),
+    international_student = VALUES(international_student);
 
 
 -- =====================================================
