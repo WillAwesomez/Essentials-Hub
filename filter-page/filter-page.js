@@ -434,7 +434,7 @@ applyButton.addEventListener("click", async () => {
         selectedChart === "Number of Meal Swipes Used"
     ) {
         endpoint =
-            `http://127.0.0.1:8000/api/analytics/swipes` +
+            `http://localhost:8000/api/analytics/swipes` +
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 
@@ -442,7 +442,7 @@ applyButton.addEventListener("click", async () => {
         selectedChart === "Workshop Attendance"
     ) {
         endpoint =
-            `http://127.0.0.1:8000/api/analytics/workshops` +
+            `http://localhost:8000/api/analytics/workshops` +
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 

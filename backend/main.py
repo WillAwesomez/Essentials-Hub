@@ -366,7 +366,8 @@ def get_food_analytics(
 
 @app.get(
     "/api/analytics/swipes",
-    response_model=SwipeAnalyticsResponse
+    response_model=SwipeAnalyticsResponse,
+    dependencies=[Depends(authenticate_viewer)]
 )
 def get_swipe_analytics(
     start_date: date | None = None,
@@ -438,7 +439,8 @@ def get_swipe_analytics(
 
 @app.get(
     "/api/analytics/workshops",
-    response_model=WorkshopAnalyticsResponse
+    response_model=WorkshopAnalyticsResponse,
+    dependencies=[Depends(authenticate_viewer)]
 )
 def get_workshop_analytics(
     start_date: date | None = None,
@@ -774,294 +776,8 @@ def get_form_analytics(
 
 @app.get(
     "/api/analytics/insights",
-    response_model=InsightsResponse
-)
-def get_insights():
-    today = date.today()
-
-    # First day of the current month
-    current_month_start = date(
-        today.year,
-        today.month,
-        1
-    )
-
-    # Most recently completed month
-    current_period_end = (
-        current_month_start
-        - timedelta(days=1)
-    )
-
-    current_period_start = date(
-        current_period_end.year,
-        current_period_end.month,
-        1
-    )
-
-    # Month before the most recently completed month
-    previous_period_end = (
-        current_period_start
-        - timedelta(days=1)
-    )
-
-    previous_period_start = date(
-        previous_period_end.year,
-        previous_period_end.month,
-        1
-    )
-
-    with SessionLocal() as session:
-
-        def get_month_total(
-            model,
-            value_column,
-            start_date,
-            end_date
-        ):
-            statement = (
-                select(
-                    func.coalesce(
-                        func.sum(value_column),
-                        0
-                    )
-                )
-                .select_from(model)
-                .join(
-                    ServiceUsage,
-                    model.usage_id
-                    == ServiceUsage.usage_id
-                )
-                .where(
-                    ServiceUsage.usage_date
-                    >= start_date,
-                    ServiceUsage.usage_date
-                    <= end_date
-                )
-            )
-
-            value = session.scalar(statement)
-
-            return float(value or 0)
-
-        def get_month_count(
-            model,
-            start_date,
-            end_date
-        ):
-            statement = (
-                select(
-                    func.count(model.usage_id)
-                )
-                .select_from(model)
-                .join(
-                    ServiceUsage,
-                    model.usage_id
-                    == ServiceUsage.usage_id
-                )
-                .where(
-                    ServiceUsage.usage_date
-                    >= start_date,
-
-                    ServiceUsage.usage_date
-                    <= end_date
-                )
-            )
-
-            value = session.scalar(statement)
-
-            return float(value or 0)
-        current_food = get_month_total(
-            FoodUsage,
-            FoodUsage.pounds_of_food,
-            current_period_start,
-            current_period_end
-        )
-
-        previous_food = get_month_total(
-            FoodUsage,
-            FoodUsage.pounds_of_food,
-            previous_period_start,
-            previous_period_end
-        )
-
-        current_workshops = get_month_count(
-            WorkshopUsage,
-            current_period_start,
-            current_period_end
-        )
-
-        previous_workshops = get_month_count(
-            WorkshopUsage,
-            previous_period_start,
-            previous_period_end
-        )
-
-        current_forms = get_month_count(
-            FormUsage,
-            current_period_start,
-            current_period_end
-        )
-
-        previous_forms = get_month_count(
-            FormUsage,
-            previous_period_start,
-            previous_period_end
-        )
-
-        current_scholarships = get_month_total(
-            ScholarshipUsage,
-            ScholarshipUsage.scholarship_value,
-            current_period_start,
-            current_period_end
-        )
-
-        previous_scholarships = get_month_total(
-            ScholarshipUsage,
-            ScholarshipUsage.scholarship_value,
-            previous_period_start,
-            previous_period_end
-        )
-
-        current_swipes = get_month_total(
-            SwipeUsage,
-            SwipeUsage.number_of_swipes,
-            current_period_start,
-            current_period_end
-        )
-
-        previous_swipes = get_month_total(
-            SwipeUsage,
-            SwipeUsage.number_of_swipes,
-            previous_period_start,
-            previous_period_end
-        )
-
-        current_counseling_minutes = (
-            get_month_total(
-                CounselingUsage,
-                CounselingUsage.session_length,
-                current_period_start,
-                current_period_end
-            )
-        )
-
-        previous_counseling_minutes = (
-            get_month_total(
-                CounselingUsage,
-                CounselingUsage.session_length,
-                previous_period_start,
-                previous_period_end
-            )
-        )
-
-        current_counseling_hours = (
-            current_counseling_minutes / 60
-        )
-
-        previous_counseling_hours = (
-            previous_counseling_minutes / 60
-        )
-
-        return {
-            "current_period":
-                current_period_start.strftime(
-                    "%B %Y"
-                ),
-
-            "previous_period":
-                previous_period_start.strftime(
-                    "%B %Y"
-                ),
-
-            "food": {
-                "current_value":
-                    current_food,
-
-                "previous_value":
-                    previous_food,
-
-                "change_percent":
-                    calculate_percent_change(
-                        current_food,
-                        previous_food
-                    )
-            },
-
-            "swipes": {
-                "current_value":
-                    current_swipes,
-
-                "previous_value":
-                    previous_swipes,
-
-                "change_percent":
-                    calculate_percent_change(
-                        current_swipes,
-                        previous_swipes
-                    )
-            },
-
-            "counseling_hours": {
-                "current_value":
-                    current_counseling_hours,
-
-                "previous_value":
-                    previous_counseling_hours,
-
-                "change_percent":
-                    calculate_percent_change(
-                        current_counseling_hours,
-                        previous_counseling_hours
-                    )
-            },
-            
-            "workshops": {
-                "current_value":
-                    current_workshops,
-
-                "previous_value":
-                    previous_workshops,
-
-                "change_percent":
-                    calculate_percent_change(
-                        current_workshops,
-                        previous_workshops
-                    )
-            },
-
-            "forms": {
-                "current_value":
-                    current_forms,
-
-                "previous_value":
-                    previous_forms,
-
-                "change_percent":
-                    calculate_percent_change(
-                        current_forms,
-                        previous_forms
-                    )
-            },
-
-            "scholarships": {
-                "current_value":
-                    current_scholarships,
-
-                "previous_value":
-                    previous_scholarships,
-
-                "change_percent":
-                    calculate_percent_change(
-                        current_scholarships,
-                        previous_scholarships
-                    )
-            }
-        }
-
-
-@app.get(
-    "/api/analytics/insights",
-    response_model=InsightsResponse
+    response_model=InsightsResponse,
+    dependencies=[Depends(authenticate_viewer)]
 )
 def get_insights():
     today = date.today()
@@ -1562,7 +1278,10 @@ def upload_file(file: UploadFile = File(...)):
     }
 
 
-@app.post("/api/users/invite")
+@app.post(
+    "/api/users/invite",
+    dependencies=[Depends(authenticate_administrator)]
+)
 def invite_user(user_data: UserInvite):
     with SessionLocal() as session:
         statement = select(User).where(
@@ -1665,6 +1384,9 @@ def create_user(user_data: UserCreate):
                 )
 
             department_id = dept.department_id
+
+        if user_data.position is None or user_data.position == "":
+            user_data.position = None
 
         new_user = User(
             first_name=user_data.first_name,

@@ -198,7 +198,10 @@ function displayPercent(
 async function loadInsights() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/analytics/insights"
+            "http://localhost:8000/api/analytics/insights",
+            {
+                credentials: "include"
+            }
         );
 
         const data = await response.json();
@@ -710,7 +713,10 @@ function displayFoodChart(data) {
 async function loadSwipeAnalytics() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/analytics/swipes"
+            "http://localhost:8000/api/analytics/swipes",
+            {
+                credentials: "include"
+            }
         );
 
         const data = await response.json();
@@ -815,7 +821,10 @@ function displaySwipeChart(data) {
 async function loadWorkshopAnalytics() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/analytics/workshops"
+            "http://localhost:8000/api/analytics/workshops",
+            {
+                credentials: "include"
+            }
         );
 
         const data = await response.json();

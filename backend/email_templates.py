@@ -71,7 +71,7 @@ def monthly_reminder_email(contributor_name, contributor_email, sender_email):
     {contributor_name},\n\n
     Please upload your department's data for the month of {last_month.strftime("%B")} \
         before {due_date.strftime("%m/%d")}.\n\n
-    Follow this link: http://localhost:8080/file-upload-page/file-upload-page-contributor.html
+    Follow this link: http://localhost:8080/file-upload-page/file-upload-page.html
     """
     
     html = f"""\
@@ -81,7 +81,7 @@ def monthly_reminder_email(contributor_name, contributor_email, sender_email):
             Please upload your department's data for {last_month.strftime("%B")}
             before {due_date.strftime("%m/%d")}.<br><br>
             Follow this link: 
-            <a href="http://localhost:8080/file-upload-page/file-upload-page-contributor.html">Upload data</a>
+            <a href="http://localhost:8080/file-upload-page/file-upload-page.html">Upload data</a>
             </p>
         </body>
     </html>
