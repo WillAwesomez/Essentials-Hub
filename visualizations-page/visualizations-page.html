@@ -40,14 +40,49 @@
         <main class="main-1">
             <div class="insights-section">
                 <div class="insights-title">
-                <h2>Insights</h2> <!-- title -->
-                <h3>September / August</h3> <!-- month range -->
-            </div>
-            <div class="insights-details"> <!-- quick overview of important trends -->
-                <p><span class="pos-percent">+30%</span> pounds of food distributed</p>
-                <p><span class="pos-percent">+4%</span> number of food swipes used</p>
-                <p><span class="neg-percent">-6%</span> hours of counseling</p>
-            </div>
+                    <h2>Insights</h2>
+
+                    <h3 id="insights-period">
+                        Loading...
+                    </h3>
+                </div>
+
+                <div class="insights-details">
+                    <p>
+                        <span id="food-insight">
+                            --
+                        </span>
+                        pounds of food distributed
+                    </p>
+
+                    <p>
+                        <span id="swipe-insight">
+                            --
+                        </span>
+                        number of food swipes used
+                    </p>
+
+                    <p>
+                        <span id="counseling-insight">
+                            --
+                        </span>
+                        hours of counseling
+                    </p>
+                    <p>
+                        <span id="workshop-insight">--</span>
+                        workshop attendance
+                    </p>
+
+                    <p>
+                        <span id="form-insight">--</span>
+                        form submissions
+                    </p>
+
+                    <p>
+                        <span id="scholarship-insight">--</span>
+                        scholarship funding
+                    </p>
+                </div>
             </div>
         </main>
 
@@ -129,6 +164,39 @@
                                 class="live-chart-container">
 
                                 <canvas id="form-chart"></canvas>
+
+                            </div>
+                        </a>
+                    </td>
+                </tr>
+                <tr> <!-- row 7: titles -->
+                    <td class="chart-title">
+                        Number of Meal Swipes Used
+                    </td>
+                    <td class="chart-title">
+                        Workshop Attendance
+                    </td>
+                </tr>
+                <tr> <!-- row 8: hyperlinked charts -->
+                    <td class="chart-img">
+                        <a href="../filter-page/filter-page.html?chart=swipes">
+                            <div
+                                id="swipe-chart-container"
+                                class="live-chart-container">
+
+                                <canvas id="swipe-chart"></canvas>
+
+                            </div>
+                        </a>
+                    </td>
+
+                    <td class="chart-img">
+                        <a href="../filter-page/filter-page.html?chart=workshops">
+                            <div
+                                id="workshop-chart-container"
+                                class="live-chart-container">
+
+                                <canvas id="workshop-chart"></canvas>
 
                             </div>
                         </a>

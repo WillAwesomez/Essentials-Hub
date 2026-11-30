@@ -94,6 +94,26 @@ class FoodAnalyticsResponse(BaseModel):
     data: list[FoodUsageDataPoint]
 
 
+class SwipeUsageDataPoint(BaseModel):
+    usage_date: date
+    swipes: int
+
+
+class SwipeAnalyticsResponse(BaseModel):
+    total_swipes: int
+    data: list[SwipeUsageDataPoint]
+
+
+class WorkshopUsageDataPoint(BaseModel):
+    workshop_name: str
+    count: int
+
+
+class WorkshopAnalyticsResponse(BaseModel):
+    total_workshop_usages: int
+    data: list[WorkshopUsageDataPoint]
+
+
 class ScholarshipDataPoint(BaseModel):
     year: int
     month: int
@@ -151,3 +171,21 @@ class UserInfo(BaseModel):
 
 class UserRoleUpdate(BaseModel):
     access_role: str
+
+
+class InsightMetric(BaseModel):
+    current_value: float
+    previous_value: float
+    change_percent: float | None
+
+
+class InsightsResponse(BaseModel):
+    current_period: str
+    previous_period: str
+
+    food: InsightMetric
+    swipes: InsightMetric
+    counseling_hours: InsightMetric
+    workshops: InsightMetric
+    forms: InsightMetric
+    scholarships: InsightMetric

@@ -59,12 +59,18 @@ CREATE TABLE IF NOT EXISTS services (
 
 CREATE TABLE IF NOT EXISTS students (
     student_id INT AUTO_INCREMENT,
+    campus_id VARCHAR(7) NOT NULL,
     academic_status VARCHAR(50),
     major VARCHAR(100),
     minor VARCHAR(100),
     gpa DECIMAL(3, 2),
 
-    PRIMARY KEY (student_id)
+    first_generation BOOLEAN NOT NULL DEFAULT FALSE,
+    transfer_student BOOLEAN NOT NULL DEFAULT FALSE,
+    international_student BOOLEAN NOT NULL DEFAULT FALSE,
+
+    PRIMARY KEY (student_id),
+    UNIQUE (campus_id)
 );
 
 CREATE TABLE IF NOT EXISTS service_usage (
