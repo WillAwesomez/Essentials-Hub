@@ -1,0 +1,13 @@
+campus_id,service_name,usage_date,workshop_name,workshop_length
+AB12345,Workshop Service,2026-09-04,Fundraising Fun,45
+CD67890,Workshop Service,2026-09-04,Fundraising Fun,45
+EF54321,Workshop Service,2026-09-04,Fundraising Fun,45
+AB12345,Workshop Service,2026-09-11,Internship Info,60
+AB12345,Workshop Service,2026-09-11,Be A Good Person,30
+EF54321,Workshop Service,2026-09-11,Internship Info,60
+CD67890,Workshop Service,2026-09-11,Be A Good Person,30
+AB12345,Workshop Service,2026-09-25,Gift And Give,20
+CD67890,Workshop Service,2026-09-25,Gift And Give,20
+CD67890,Workshop Service,2026-09-30,Mission Internship,75
+EF54321,Workshop Service,2026-09-30,Mission Internship,75
+AB12345,Workshop Service,2026-09-30,Mission Internship,75

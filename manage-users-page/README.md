@@ -26,6 +26,7 @@ The manage-users page currently includes:
 - Success alert
 - Invalid-field highlighting
 - Invite User button
+- API call to backend for adding an invited user and sending the email invitation
 - Logout option
 
-Note: Adding and removing users, sending the email notifications, and updating user roles has not yet been implemented. This functionality will be added when the frontend is connected to the backend.
+Removing users, sending the email notification, and updating user roles has not yet been implemented.

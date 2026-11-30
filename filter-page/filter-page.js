@@ -430,6 +430,22 @@ applyButton.addEventListener("click", async () => {
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 
+    else if (
+        selectedChart === "Number of Meal Swipes Used"
+    ) {
+        endpoint =
+            `http://127.0.0.1:8000/api/analytics/swipes` +
+            `?start_date=${startDate}&end_date=${endDate}`;
+    }
+
+    else if (
+        selectedChart === "Workshop Attendance"
+    ) {
+        endpoint =
+            `http://127.0.0.1:8000/api/analytics/workshops` +
+            `?start_date=${startDate}&end_date=${endDate}`;
+    }
+
     else {
         resultsMessage.textContent = "";
 
@@ -504,6 +520,18 @@ function displayResults(data) {
 
     if (selectedChart === "Form Submissions") {
         displayFormChart(data);
+        return;
+    }
+
+    if (selectedChart === "Number of Meal Swipes Used") {
+        displaySwipeChart(data);
+        return;
+    }
+
+    if (
+        selectedChart === "Workshop Attendance"
+    ) {
+        displayWorkshopChart(data);
         return;
     }
 
@@ -678,6 +706,214 @@ function displayFoodChart(data) {
     );
 }
 
+let filteredSwipeChart = null;
+
+function displaySwipeChart(data) {
+    if (data.data.length === 0) {
+        resultsContent.innerHTML = `
+            <div class="result-card">
+                <h2>Number of Meal Swipes Used</h2>
+                <p>
+                    No meal swipe data was found
+                    for this date range.
+                </p>
+            </div>
+        `;
+
+        return;
+    }
+
+    resultsContent.innerHTML = `
+        <div class="result-card">
+            <h2>Number of Meal Swipes Used</h2>
+
+            <p class="food-total">
+                ${data.total_swipes} total swipes
+            </p>
+
+            <div class="filtered-chart-container">
+                <canvas id="filtered-swipe-chart"></canvas>
+            </div>
+        </div>
+    `;
+
+    const canvas =
+        document.getElementById(
+            "filtered-swipe-chart"
+        );
+
+    const labels = data.data.map(item => {
+        const date = new Date(
+            `${item.usage_date}T00:00:00`
+        );
+
+        return date.toLocaleDateString(
+            "en-US",
+            {
+                month: "short",
+                day: "numeric"
+            }
+        );
+    });
+
+    const swipes = data.data.map(
+        item => item.swipes
+    );
+
+    if (filteredSwipeChart !== null) {
+        filteredSwipeChart.destroy();
+    }
+
+    filteredSwipeChart = new Chart(
+        canvas,
+        {
+            type: "bar",
+
+            data: {
+                labels: labels,
+
+                datasets: [
+                    {
+                        label: "Meal Swipes",
+                        data: swipes,
+                        backgroundColor:
+                            "rgba(254, 181, 22, 0.7)",
+                        borderColor:
+                            "#FEB516",
+                        borderWidth: 1
+                    }
+                ]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+
+                        title: {
+                            display: true,
+                            text: "Swipes"
+                        },
+
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        }
+    );
+}
+
+let filteredWorkshopChart = null;
+
+function displayWorkshopChart(data) {
+    if (data.data.length === 0) {
+        resultsContent.innerHTML = `
+            <div class="result-card">
+                <h2>Workshop Attendance</h2>
+
+                <p>
+                    No workshop data was found
+                    for this date range.
+                </p>
+            </div>
+        `;
+
+        return;
+    }
+
+    resultsContent.innerHTML = `
+        <div class="result-card">
+            <h2>Workshop Attendance</h2>
+
+            <p class="food-total">
+                ${data.total_workshop_usages}
+                total workshop usages
+            </p>
+
+            <div class="filtered-chart-container">
+                <canvas
+                    id="filtered-workshop-chart">
+                </canvas>
+            </div>
+        </div>
+    `;
+
+    const canvas =
+        document.getElementById(
+            "filtered-workshop-chart"
+        );
+
+    const labels = data.data.map(
+        item => item.workshop_name
+    );
+
+    const counts = data.data.map(
+        item => item.count
+    );
+
+    const palette = [
+        "rgba(254, 181, 22, 0.85)",
+        "rgba(0, 0, 0, 0.75)",
+        "rgba(140, 140, 140, 0.75)",
+        "rgba(254, 181, 22, 0.55)",
+        "rgba(70, 70, 70, 0.65)"
+    ];
+
+    if (filteredWorkshopChart !== null) {
+        filteredWorkshopChart.destroy();
+    }
+
+    filteredWorkshopChart = new Chart(
+        canvas,
+        {
+            type: "doughnut",
+
+            data: {
+                labels: labels,
+
+                datasets: [
+                    {
+                        data: counts,
+
+                        backgroundColor:
+                            labels.map(
+                                (_, index) =>
+                                    palette[
+                                        index %
+                                        palette.length
+                                    ]
+                            ),
+
+                        borderWidth: 1
+                    }
+                ]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+        }
+    );
+}
+
 // ----- DASHBOARD NAVIGATION -----
 
 function loadChartFromUrl() {
@@ -690,6 +926,8 @@ function loadChartFromUrl() {
         total: "Total Service Usage",
         top: "Top Three Services",
         food: "Pounds of Food Distributed",
+        swipes: "Number of Meal Swipes Used",
+        workshops: "Workshop Attendance",
         scholarship: "Scholarship Funding",
         counseling: "Counseling Topics",
         forms: "Form Submissions"

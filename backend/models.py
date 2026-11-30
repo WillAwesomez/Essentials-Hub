@@ -1,12 +1,32 @@
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import Date, ForeignKey, Numeric, String
+from sqlalchemy import Boolean, Date, ForeignKey, Numeric, String
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
 class Base(DeclarativeBase):
     pass
+
+
+class InvitedUser(Base):
+    __tablename__ = "invited_users"
+
+    user_id: Mapped[int] = mapped_column(
+        primary_key=True,
+        autoincrement=True
+    )
+
+    email: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False,
+        unique=True
+    )
+
+    access_role: Mapped[str] = mapped_column(
+        String(50),
+        nullable=False
+    )
 
 
 class Department(Base):
@@ -126,6 +146,12 @@ class Student(Base):
         autoincrement=True
     )
 
+    campus_id: Mapped[str] = mapped_column(
+        String(7),
+        nullable=False,
+        unique=True
+    )
+
     academic_status: Mapped[str | None] = mapped_column(
         String(50),
         nullable=True
@@ -144,6 +170,24 @@ class Student(Base):
     gpa: Mapped[Decimal | None] = mapped_column(
         Numeric(3, 2),
         nullable=True
+    )
+
+    first_generation: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False
+    )
+
+    transfer_student: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False
+    )
+
+    international_student: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False
     )
 
     usage_records: Mapped[list["ServiceUsage"]] = relationship(
