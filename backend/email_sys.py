@@ -2,6 +2,9 @@ import os
 import smtplib
 import ssl
 from smtplib import SMTPResponseException
+from database import SessionLocal
+from contextlib import asynccontextmanager
+from fastapi import FastAPI
 from dotenv import load_dotenv
 from email_templates import invitation_email, removal_email, monthly_reminder_email, monthly_notification_email
 from sqlalchemy import select
@@ -48,39 +51,107 @@ def send_removal(removed_user_name, removed_user_email):
 
 # Set up the monthly email reminders
 def send_monthly_reminders():
-    contributors = select(User).where(User.access_role == "Contributor")
-    for c in contributors:
-        msg = monthly_reminder_email(c.first_name + " " + c.last_name, c.email, sender_email)
-        try:
-            send(msg, sender_email)
-            print("Email successfuly sent!")
-        except SMTPResponseException as e:
-            print(f"ERROR: {e.smtp_error}")
+    with SessionLocal() as session:
+        statement = select(User).where(
+            User.access_role == "Contributor"
+        )
+
+        contributors = session.scalars(
+            statement
+        ).all()
+
+        for c in contributors:
+            full_name = (
+                f"{c.first_name or ''} "
+                f"{c.last_name or ''}"
+            ).strip()
+
+            msg = monthly_reminder_email(
+                full_name,
+                c.email,
+                sender_email
+            )
+
+            try:
+                send(msg, sender_email)
+
+                print(
+                    f"Reminder sent to {c.email}"
+                )
+
+            except SMTPResponseException as e:
+                print(
+                    f"ERROR sending reminder "
+                    f"to {c.email}: "
+                    f"{e.smtp_error}"
+                )
 
 
 # Set up the monthly email notifications
 def send_monthly_notifications():
-    viewers = User.query.all()
-    for v in viewers:
-        msg = monthly_notification_email(v.first_name + " " + v.last_name, v.email, sender_email)
-        try:
-            send(msg, sender_email)
-            print("Email successfuly sent!")
-        except SMTPResponseException as e:
-            print(f"ERROR: {e.smtp_error}")
+    with SessionLocal() as session:
+        statement = select(User)
 
+        users = session.scalars(
+            statement
+        ).all()
 
-# Schedule the monthly emails
+        for u in users:
+            full_name = (
+                f"{u.first_name or ''} "
+                f"{u.last_name or ''}"
+            ).strip()
+
+            msg = monthly_notification_email(
+                full_name,
+                u.email,
+                sender_email
+            )
+
+            try:
+                send(msg, sender_email)
+
+                print(
+                    f"Notification sent to "
+                    f"{u.email}"
+                )
+
+            except SMTPResponseException as e:
+                print(
+                    f"ERROR sending notification "
+                    f"to {u.email}: "
+                    f"{e.smtp_error}"
+                )
+
 scheduler = BackgroundScheduler()
-scheduler.add_job(send_monthly_reminders, "cron", day=1, hour=9, minute=0) # 9am on the 1st day of each month
-scheduler.add_job(send_monthly_notifications, "cron", day=7, hour=9, minute=0) # 9am on the 7th day of each month
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    scheduler.add_job(
+        send_monthly_reminders,
+        "cron",
+        day=1,
+        hour=9,
+        minute=0,
+        id="monthly_reminder",
+        replace_existing=True
+    )
 
-if __name__ == "__main__":
-    try:
-        scheduler.start()
-        print("Scheduler started. Waiting for scheduled run times...")
-    except (KeyboardInterrupt, SystemExit):
-        scheduler.shutdown()
-        print("Scheduler stopped.")
+    scheduler.add_job(
+        send_monthly_notifications,
+        "cron",
+        day=7,
+        hour=9,
+        minute=0,
+        id="monthly_notification",
+        replace_existing=True
+    )
+
+    scheduler.start()
+    print("Scheduler started.")
+
+    yield
+
+    scheduler.shutdown()
+    print("Scheduler stopped.")
