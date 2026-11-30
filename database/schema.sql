@@ -65,6 +65,10 @@ CREATE TABLE IF NOT EXISTS students (
     minor VARCHAR(100),
     gpa DECIMAL(3, 2),
 
+    first_generation BOOLEAN NOT NULL DEFAULT FALSE,
+    transfer_student BOOLEAN NOT NULL DEFAULT FALSE,
+    international_student BOOLEAN NOT NULL DEFAULT FALSE,
+
     PRIMARY KEY (student_id),
     UNIQUE (campus_id)
 );
