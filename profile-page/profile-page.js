@@ -211,8 +211,6 @@ form.addEventListener("submit", async function (e) {
             }
         );
 
-        const data = await response.json();
-
         if (!response.ok) {
             if (typeof data.detail === "string") {
                 errorMessage.textContent = data.detail;

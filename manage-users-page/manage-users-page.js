@@ -182,10 +182,7 @@ function createRoleOption(
     return option;
 }
 
-function createUserRow(
-    user,
-    currentUserId
-) {
+function createUserRow(user) {
     const row =
         document.createElement("tr");
 
@@ -397,7 +394,10 @@ function createUserRow(
 async function loadUsers() {
     try {
         const response = await fetch(
-            "http://localhost:8000/api/users"
+            "http://localhost:8000/api/users",
+            {
+                credentials: "include"
+            }
         );
 
         const users =
@@ -414,8 +414,7 @@ async function loadUsers() {
         users.forEach(user => {
             const row =
                 createUserRow(
-                    user,
-                    currentUserId
+                    user
                 );
 
             userTableBody.appendChild(
@@ -439,6 +438,7 @@ async function updateUserRole(
         `http://localhost:8000/api/users/${userId}/role`,
         {
             method: "PATCH",
+            credentials: "include",
             headers: {
                 "Content-Type": "application/json"
             },
@@ -464,7 +464,8 @@ async function removeUser(userId) {
     const response = await fetch(
         `http://localhost:8000/api/users/${userId}`,
         {
-            method: "DELETE"
+            method: "DELETE",
+            credentials: "include"
         }
     );
 

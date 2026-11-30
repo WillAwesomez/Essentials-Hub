@@ -899,11 +899,15 @@ def delete_user(user_id: int):
 
 @app.patch(
     "/api/profile",
-    response_model=UserResponse,
     dependencies=[Depends(authenticate_viewer)]
 )
 def update_account(user_data: UserUpdate, user: User = Depends(authenticate_viewer)):
     with SessionLocal() as session:
+        updated_user = session.get(
+            User,
+            user.user_id
+        )
+
         department_id = None
         if user_data.department_name is not None and user_data.department_name != "":
             dept_statement = select(Department).where(
@@ -919,20 +923,18 @@ def update_account(user_data: UserUpdate, user: User = Depends(authenticate_view
 
             department_id = dept.department_id
 
-        if user.first_name != user_data.first_name: user.first_name = user_data.first_name
-        if user.last_name != user_data.last_name: user.last_name = user_data.last_name
-        if user.department_id != department_id: user.department_id = department_id
+        if updated_user.first_name != user_data.first_name: updated_user.first_name = user_data.first_name
+        if updated_user.last_name != user_data.last_name: updated_user.last_name = user_data.last_name
+        if updated_user.department_id != department_id: updated_user.department_id = department_id
 
         if user_data.position is None or user_data.position == "":
-            user.position = None
+            updated_user.position = None
         else:
-            if user.position != user_data.position: user.position = user_data.position
+            if updated_user.position != user_data.position: updated_user.position = user_data.position
         
         if user_data.password is not None and user_data.password != "":
-            if not verify_password(user_data.password, user.password_hash):
-                user.password_hash = hash_password(user_data.password)
+            if not verify_password(user_data.password, updated_user.password_hash):
+                updated_user.password_hash = hash_password(user_data.password)
 
         session.commit()
-        session.refresh(user)
-
-        return user
+        session.refresh(updated_user)
