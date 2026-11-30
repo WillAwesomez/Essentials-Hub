@@ -1,5 +1,13 @@
+import os
+from dotenv import load_dotenv
 from fastapi.middleware.cors import CORSMiddleware
-from auth import hash_password, verify_password
+from auth import (
+    hash_password,
+    verify_password,
+    authenticate_viewer,
+    authenticate_contributor,
+    authenticate_administrator
+)
 from datetime import date, timedelta
 from upload_validation import (
     validate_csv,
@@ -13,7 +21,19 @@ from upload_validation import (
 from email_sys import send_invite, send_removal, lifespan
 from smtplib import SMTPResponseException
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import (
+    Depends,
+    FastAPI,
+    File,
+    HTTPException,
+    Request,
+    UploadFile
+)
+
+from starlette.middleware.sessions import (
+    SessionMiddleware
+)
+
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 
@@ -72,7 +92,25 @@ def calculate_percent_change(
     return round(change, 1)
 
 
+load_dotenv()
+
+session_secret = os.getenv(
+    "SM_KEY"
+)
+
+if not session_secret:
+    raise RuntimeError(
+        "SM_KEY is not configured"
+    )
+
 app = FastAPI(lifespan=lifespan)
+
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=session_secret,
+    same_site="lax",
+    https_only=False
+)
 
 app.add_middleware(
     CORSMiddleware,
@@ -80,7 +118,7 @@ app.add_middleware(
         "http://localhost:8080",
         "http://127.0.0.1:8080"
     ],
-    allow_credentials=False,
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -1381,7 +1419,7 @@ def create_user(user_data: UserCreate):
 
 
 @app.post("/api/auth/login")
-def login(login_data: LoginRequest):
+def login(login_data: LoginRequest, request: Request):
     with SessionLocal() as session:
         statement = select(User).where(
             User.email == login_data.email
@@ -1404,6 +1442,12 @@ def login(login_data: LoginRequest):
                 detail="Invalid email or password"
             )
 
+        request.session.clear()
+
+        request.session["user_id"] = (
+            user.user_id
+        )
+
         return {
             "message": "Login successful",
             "user": {
@@ -1415,6 +1459,49 @@ def login(login_data: LoginRequest):
             }
         }
 
+
+@app.post(
+    "/api/auth/logout"
+)
+def logout(request: Request):
+    request.session.clear()
+
+    return {
+        "message": "Logout successful"
+    }
+
+
+@app.get(
+    "/api/auth/me",
+    response_model=UserInfo
+)
+def get_current_user(
+    user: User = Depends(
+        authenticate_viewer
+    )
+):
+    with SessionLocal() as session:
+        department = None
+
+        if user.department_id is not None:
+            department = session.get(
+                Department,
+                user.department_id
+            )
+
+        return UserInfo(
+            user_id=user.user_id,
+            first_name=user.first_name,
+            last_name=user.last_name,
+            email=user.email,
+            position=user.position,
+            department_name=(
+                department.department_name
+                if department
+                else None
+            ),
+            access_role=user.access_role
+        )
     
 @app.get(
     "/api/users",
