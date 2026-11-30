@@ -1,6 +1,6 @@
 from fastapi.middleware.cors import CORSMiddleware
 from auth import hash_password, verify_password
-from datetime import date
+from datetime import date, timedelta
 from upload_validation import (
     validate_csv,
     validate_food_usage,
@@ -35,6 +35,8 @@ from models import (
 from schemas import (
     DepartmentResponse,
     FoodAnalyticsResponse,
+    SwipeAnalyticsResponse,
+    WorkshopAnalyticsResponse,
     ScholarshipAnalyticsResponse,
     CounselingAnalyticsResponse,
     FormAnalyticsResponse,
@@ -47,9 +49,27 @@ from schemas import (
     LoginRequest,
     UserUpdate,
     UserInfo,
-    UserRoleUpdate
+    UserRoleUpdate,
+    InsightsResponse
 )
 
+
+def calculate_percent_change(
+    current_value: float,
+    previous_value: float
+):
+    if previous_value == 0:
+        if current_value == 0:
+            return 0.0
+
+        return None
+
+    change = (
+        (current_value - previous_value)
+        / previous_value
+    ) * 100
+
+    return round(change, 1)
 
 
 app = FastAPI()
@@ -326,6 +346,157 @@ def get_food_analytics(
 
 
 @app.get(
+    "/api/analytics/swipes",
+    response_model=SwipeAnalyticsResponse
+)
+def get_swipe_analytics(
+    start_date: date | None = None,
+    end_date: date | None = None
+):
+    if (
+        start_date is not None
+        and end_date is not None
+        and start_date > end_date
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Start date cannot be after end date"
+        )
+
+    with SessionLocal() as session:
+        statement = (
+            select(
+                ServiceUsage.usage_date,
+                func.sum(
+                    SwipeUsage.number_of_swipes
+                ).label("swipes")
+            )
+            .join(
+                SwipeUsage,
+                SwipeUsage.usage_id
+                == ServiceUsage.usage_id
+            )
+        )
+
+        if start_date is not None:
+            statement = statement.where(
+                ServiceUsage.usage_date >= start_date
+            )
+
+        if end_date is not None:
+            statement = statement.where(
+                ServiceUsage.usage_date <= end_date
+            )
+
+        statement = (
+            statement
+            .group_by(ServiceUsage.usage_date)
+            .order_by(ServiceUsage.usage_date)
+        )
+
+        rows = session.execute(statement).all()
+
+        data = []
+
+        for row in rows:
+            data.append(
+                {
+                    "usage_date": row.usage_date,
+                    "swipes": row.swipes
+                }
+            )
+
+        total_swipes = sum(
+            item["swipes"]
+            for item in data
+        )
+
+        return {
+            "total_swipes": total_swipes,
+            "data": data
+        }
+
+
+@app.get(
+    "/api/analytics/workshops",
+    response_model=WorkshopAnalyticsResponse
+)
+def get_workshop_analytics(
+    start_date: date | None = None,
+    end_date: date | None = None
+):
+    if (
+        start_date is not None
+        and end_date is not None
+        and start_date > end_date
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Start date cannot be after end date"
+        )
+
+    with SessionLocal() as session:
+        statement = (
+            select(
+                WorkshopUsage.workshop_name,
+                func.count(
+                    WorkshopUsage.usage_id
+                ).label("count")
+            )
+            .join(
+                ServiceUsage,
+                WorkshopUsage.usage_id
+                == ServiceUsage.usage_id
+            )
+        )
+
+        if start_date is not None:
+            statement = statement.where(
+                ServiceUsage.usage_date >= start_date
+            )
+
+        if end_date is not None:
+            statement = statement.where(
+                ServiceUsage.usage_date <= end_date
+            )
+
+        statement = (
+            statement
+            .group_by(
+                WorkshopUsage.workshop_name
+            )
+            .order_by(
+                func.count(
+                    WorkshopUsage.usage_id
+                ).desc()
+            )
+        )
+
+        rows = session.execute(statement).all()
+
+        data = []
+
+        for row in rows:
+            data.append(
+                {
+                    "workshop_name": row.workshop_name,
+                    "count": row.count
+                }
+            )
+
+        total_workshop_usages = sum(
+            item["count"]
+            for item in data
+        )
+
+        return {
+            "total_workshop_usages":
+                total_workshop_usages,
+            "data": data
+        }
+
+
+@app.get(
     "/api/analytics/scholarships",
     response_model=ScholarshipAnalyticsResponse
 )
@@ -576,6 +747,293 @@ def get_form_analytics(
         return {
             "total_submissions": total_submissions,
             "data": data
+        }
+
+
+@app.get(
+    "/api/analytics/insights",
+    response_model=InsightsResponse
+)
+def get_insights():
+    today = date.today()
+
+    # First day of the current month
+    current_month_start = date(
+        today.year,
+        today.month,
+        1
+    )
+
+    # Most recently completed month
+    current_period_end = (
+        current_month_start
+        - timedelta(days=1)
+    )
+
+    current_period_start = date(
+        current_period_end.year,
+        current_period_end.month,
+        1
+    )
+
+    # Month before the most recently completed month
+    previous_period_end = (
+        current_period_start
+        - timedelta(days=1)
+    )
+
+    previous_period_start = date(
+        previous_period_end.year,
+        previous_period_end.month,
+        1
+    )
+
+    with SessionLocal() as session:
+
+        def get_month_total(
+            model,
+            value_column,
+            start_date,
+            end_date
+        ):
+            statement = (
+                select(
+                    func.coalesce(
+                        func.sum(value_column),
+                        0
+                    )
+                )
+                .select_from(model)
+                .join(
+                    ServiceUsage,
+                    model.usage_id
+                    == ServiceUsage.usage_id
+                )
+                .where(
+                    ServiceUsage.usage_date
+                    >= start_date,
+                    ServiceUsage.usage_date
+                    <= end_date
+                )
+            )
+
+            value = session.scalar(statement)
+
+            return float(value or 0)
+
+        def get_month_count(
+            model,
+            start_date,
+            end_date
+        ):
+            statement = (
+                select(
+                    func.count(model.usage_id)
+                )
+                .select_from(model)
+                .join(
+                    ServiceUsage,
+                    model.usage_id
+                    == ServiceUsage.usage_id
+                )
+                .where(
+                    ServiceUsage.usage_date
+                    >= start_date,
+
+                    ServiceUsage.usage_date
+                    <= end_date
+                )
+            )
+
+            value = session.scalar(statement)
+
+            return float(value or 0)
+        current_food = get_month_total(
+            FoodUsage,
+            FoodUsage.pounds_of_food,
+            current_period_start,
+            current_period_end
+        )
+
+        previous_food = get_month_total(
+            FoodUsage,
+            FoodUsage.pounds_of_food,
+            previous_period_start,
+            previous_period_end
+        )
+
+        current_workshops = get_month_count(
+            WorkshopUsage,
+            current_period_start,
+            current_period_end
+        )
+
+        previous_workshops = get_month_count(
+            WorkshopUsage,
+            previous_period_start,
+            previous_period_end
+        )
+
+        current_forms = get_month_count(
+            FormUsage,
+            current_period_start,
+            current_period_end
+        )
+
+        previous_forms = get_month_count(
+            FormUsage,
+            previous_period_start,
+            previous_period_end
+        )
+
+        current_scholarships = get_month_total(
+            ScholarshipUsage,
+            ScholarshipUsage.scholarship_value,
+            current_period_start,
+            current_period_end
+        )
+
+        previous_scholarships = get_month_total(
+            ScholarshipUsage,
+            ScholarshipUsage.scholarship_value,
+            previous_period_start,
+            previous_period_end
+        )
+
+        current_swipes = get_month_total(
+            SwipeUsage,
+            SwipeUsage.number_of_swipes,
+            current_period_start,
+            current_period_end
+        )
+
+        previous_swipes = get_month_total(
+            SwipeUsage,
+            SwipeUsage.number_of_swipes,
+            previous_period_start,
+            previous_period_end
+        )
+
+        current_counseling_minutes = (
+            get_month_total(
+                CounselingUsage,
+                CounselingUsage.session_length,
+                current_period_start,
+                current_period_end
+            )
+        )
+
+        previous_counseling_minutes = (
+            get_month_total(
+                CounselingUsage,
+                CounselingUsage.session_length,
+                previous_period_start,
+                previous_period_end
+            )
+        )
+
+        current_counseling_hours = (
+            current_counseling_minutes / 60
+        )
+
+        previous_counseling_hours = (
+            previous_counseling_minutes / 60
+        )
+
+        return {
+            "current_period":
+                current_period_start.strftime(
+                    "%B %Y"
+                ),
+
+            "previous_period":
+                previous_period_start.strftime(
+                    "%B %Y"
+                ),
+
+            "food": {
+                "current_value":
+                    current_food,
+
+                "previous_value":
+                    previous_food,
+
+                "change_percent":
+                    calculate_percent_change(
+                        current_food,
+                        previous_food
+                    )
+            },
+
+            "swipes": {
+                "current_value":
+                    current_swipes,
+
+                "previous_value":
+                    previous_swipes,
+
+                "change_percent":
+                    calculate_percent_change(
+                        current_swipes,
+                        previous_swipes
+                    )
+            },
+
+            "counseling_hours": {
+                "current_value":
+                    current_counseling_hours,
+
+                "previous_value":
+                    previous_counseling_hours,
+
+                "change_percent":
+                    calculate_percent_change(
+                        current_counseling_hours,
+                        previous_counseling_hours
+                    )
+            },
+            
+            "workshops": {
+                "current_value":
+                    current_workshops,
+
+                "previous_value":
+                    previous_workshops,
+
+                "change_percent":
+                    calculate_percent_change(
+                        current_workshops,
+                        previous_workshops
+                    )
+            },
+
+            "forms": {
+                "current_value":
+                    current_forms,
+
+                "previous_value":
+                    previous_forms,
+
+                "change_percent":
+                    calculate_percent_change(
+                        current_forms,
+                        previous_forms
+                    )
+            },
+
+            "scholarships": {
+                "current_value":
+                    current_scholarships,
+
+                "previous_value":
+                    previous_scholarships,
+
+                "change_percent":
+                    calculate_percent_change(
+                        current_scholarships,
+                        previous_scholarships
+                    )
+            }
         }
 
 
