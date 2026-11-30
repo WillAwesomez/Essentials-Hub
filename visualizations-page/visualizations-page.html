@@ -16,8 +16,21 @@
             <img class="logo" src="logo.png" alt="Essentials Hub logo"> <!-- logo -->
             <a href="#">Home</a>
             <a href="../filter-page/filter-page.html">Filter Data</a>
-            <a href="../file-upload-page/file-upload-page.html">Upload Data</a>
-            <a href="../manage-users-page/manage-users-page.html">Manage Users</a>
+            <a
+                href="../file-upload-page/file-upload-page.html"
+                data-roles="contributor,administrator"
+                style="display: none;"
+            >
+                Upload Data
+            </a>
+
+            <a
+                href="../manage-users-page/manage-users-page.html"
+                data-roles="administrator"
+                style="display: none;"
+            >
+                Manage Users
+            </a>
             <div class="logout-container"> <!-- wrapper for the logout-option dropdown -->
                 <a class="user-icon" href="../profile-page/profile-page.html">
                     <div class="avatar">

@@ -17,6 +17,73 @@ const cancelButton = document.getElementById("cancel-btn");
 const roleDisplay = document.getElementById("role");
 
 
+//Authentication
+async function initAuthUI() {
+    try {
+        const response = await fetch(
+            "http://localhost:8000/api/auth/me",
+            {
+                credentials: "include"
+            }
+        );
+
+        if (response.status === 401) {
+            window.location.replace(
+                "../login-page/login-page.html"
+            );
+
+            return null;
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                `Unexpected status: ${response.status}`
+            );
+        }
+
+        const user = await response.json();
+
+        const role =
+            (user.access_role || "")
+                .toLowerCase();
+
+        document
+            .querySelectorAll("[data-roles]")
+            .forEach((navLink) => {
+                const allowedRoles =
+                    navLink.dataset.roles
+                        .split(",")
+                        .map(
+                            (item) =>
+                                item.trim()
+                                    .toLowerCase()
+                        );
+
+                if (
+                    allowedRoles.includes(role)
+                ) {
+                    navLink.style.display = "";
+                }
+            });
+
+        return user;
+
+    } catch (error) {
+        console.error(
+            "Failed to verify session:",
+            error
+        );
+
+        return null;
+    }
+}
+
+document.addEventListener(
+    "DOMContentLoaded",
+    initAuthUI
+);
+
+
 async function loadProfile() {
     const userId =
         sessionStorage.getItem("user_id");
