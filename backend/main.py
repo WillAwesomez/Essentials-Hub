@@ -10,7 +10,7 @@ from upload_validation import (
     validate_counseling_usage,
     validate_form_usage
 )
-from email_sys import send_invite, send_removal
+from email_sys import send_invite, send_removal, lifespan
 from smtplib import SMTPResponseException
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
@@ -72,7 +72,7 @@ def calculate_percent_change(
     return round(change, 1)
 
 
-app = FastAPI()
+app = FastAPI(lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
