@@ -32,6 +32,18 @@ async function initAuthUI() {
             (user.access_role || "")
                 .toLowerCase();
 
+        // only contributors and admis may access the upload data page
+        if (
+            role !== "contributor" &&
+            role !== "administrator"
+        ) {
+            window.location.replace(
+                "../visualizations-page/visualizations-page.html"
+            );
+
+            return null;
+        }
+
         document
             .querySelectorAll("[data-roles]")
             .forEach((navLink) => {

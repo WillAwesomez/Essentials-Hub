@@ -31,11 +31,20 @@ async function initAuthUI() {
 
         const user = await response.json();
 
-        currentUserId = user.user_id;
-
         const role =
             (user.access_role || "")
                 .toLowerCase();
+
+        // only admins may access the manage users page
+        if (role !== "administrator") {
+            window.location.replace(
+                "../visualizations-page/visualizations-page.html"
+            );
+
+            return null;
+        }
+
+        currentUserId = user.user_id;
 
         document
             .querySelectorAll("[data-roles]")
