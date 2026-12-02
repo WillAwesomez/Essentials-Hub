@@ -543,6 +543,10 @@ const scholarshipColors = [
     {
         border: "#000000",
         background: "rgba(0, 0, 0, 0.15)"
+    },
+    {
+        border: "#8c8c8c",
+        background: "rgba(140, 140, 140, 0.25)"
     }
 ];
 
