@@ -22,7 +22,7 @@ let currentUser = null;
 async function initAuthUI() {
     try {
         const response = await fetch(
-            "http://localhost:8000/api/auth/me",
+            `${window.ESSENTIALS_API_BASE}/api/auth/me`,
             {
                 credentials: "include"
             }
@@ -234,7 +234,7 @@ form.addEventListener("submit", async function (e) {
 
     try {
         const response = await fetch(
-            "http://localhost:8000/api/profile",
+            `${window.ESSENTIALS_API_BASE}/api/profile`,
             {
                 method: "PATCH",
                 credentials: "include",
@@ -258,7 +258,7 @@ form.addEventListener("submit", async function (e) {
         }
 
         const currentUserResponse = await fetch(
-            "http://localhost:8000/api/auth/me",
+            `${window.ESSENTIALS_API_BASE}/api/auth/me`,
             {
                 credentials: "include"
             }
@@ -300,7 +300,7 @@ logoutLink.addEventListener(
 
         try {
             const response = await fetch(
-                "http://localhost:8000/api/auth/logout",
+                `${window.ESSENTIALS_API_BASE}/api/auth/logout`,
                 {
                     method: "POST",
                     credentials: "include"
