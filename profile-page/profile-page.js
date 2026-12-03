@@ -19,6 +19,7 @@ const roleDisplay = document.getElementById("role");
 let currentUser = null;
 
 const MAX_NAME_LENGTH = 100;
+const MAX_DEPARTMENT_LENGTH = 100;
 
 // Populates the profile form with the current user's data.
 // This function is shared by initial page loading, Cancel, and Save.
@@ -145,6 +146,13 @@ function isNameValid(input) {
     );
 }
 
+function isDepartmentValid() {
+    return (
+        department.value.trim().length
+        <= MAX_DEPARTMENT_LENGTH
+    );
+}
+
 // Re-checks the first-name and last-name fields as the user types and clears the error once valid
 function recheckName(input) {
     if (!input.classList.contains("invalid")) return;
@@ -176,6 +184,20 @@ function recheckCredentials(input, isValid) {
 // Checks the username and password again whenever the user types
 firstName.addEventListener("input", () => recheckName(firstName));
 lastName.addEventListener("input", () => recheckName(lastName));
+
+department.addEventListener("input", () => {
+    if (isDepartmentValid()) {
+        department.classList.remove("invalid");
+
+        if (
+            !firstName.classList.contains("invalid")
+            && !lastName.classList.contains("invalid")
+        ) {
+            errorMessage.textContent = "";
+        }
+    }
+});
+
 username.addEventListener("input", () => recheckCredentials(username, isUsernameValid));
 password.addEventListener("input", () => recheckCredentials(password, isPasswordValid));
 
@@ -197,6 +219,7 @@ cancelButton.addEventListener("click", () => {
     password.disabled = true;
     saveButton.disabled = true;
     cancelButton.disabled = true;
+    department.classList.remove("invalid");
     errorMessage.textContent = "";
 })
 
@@ -208,9 +231,11 @@ form.addEventListener("submit", async function (e) {
     lastName.classList.remove("invalid");
     username.classList.remove("invalid");
     password.classList.remove("invalid");
+    department.classList.remove("invalid");
     errorMessage.textContent = "";
 
     let hasNameError = false;
+    let hasDepartmentError = false;
     let hasCredentialsError = false;
 
     if (!isNameValid(firstName)) {
@@ -221,6 +246,11 @@ form.addEventListener("submit", async function (e) {
     if (!isNameValid(lastName)) {
         lastName.classList.add("invalid");
         hasNameError = true;
+    }
+
+    if (!isDepartmentValid()) {
+        department.classList.add("invalid");
+        hasDepartmentError = true;
     }
 
     if (password.value && !isPasswordValid()) {
@@ -235,6 +265,10 @@ form.addEventListener("submit", async function (e) {
     } else if (hasNameError) {
         errorMessage.textContent =
             "Invalid name; first and last names must be between 1 and 100 characters.";
+        return;
+    } else if (hasDepartmentError) {
+        errorMessage.textContent =
+            "Invalid department; department name must be 100 characters or fewer.";
         return;
     }
 
