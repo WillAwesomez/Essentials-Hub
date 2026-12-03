@@ -6,7 +6,7 @@
 async function initAuthUI() {
     try {
         const response = await fetch(
-            "http://localhost:8000/api/auth/me",
+            `${window.ESSENTIALS_API_BASE}/api/auth/me`,
             {
                 credentials: "include"
             }
@@ -220,7 +220,7 @@ function displayPercent(
 async function loadInsights() {
     try {
         const response = await fetch(
-            "http://localhost:8000/api/analytics/insights",
+            `${window.ESSENTIALS_API_BASE}/api/analytics/insights`,
             {
                 credentials: "include"
             }
@@ -289,7 +289,7 @@ async function loadInsights() {
 async function loadFormAnalytics() {
     try {
         const response = await fetch(
-            "http://localhost:8000/api/analytics/forms",
+            `${window.ESSENTIALS_API_BASE}/api/analytics/forms`,
             {
                 credentials: "include"
             }
@@ -399,7 +399,7 @@ function displayFormChart(data) {
 async function loadCounselingAnalytics() {
     try {
         const response = await fetch(
-            "http://localhost:8000/api/analytics/counseling",
+            `${window.ESSENTIALS_API_BASE}/api/analytics/counseling`,
             {
                 credentials: "include"
             }
@@ -493,7 +493,7 @@ function displayCounselingChart(data) {
 async function loadScholarshipAnalytics() {
     try {
         const response = await fetch(
-            "http://localhost:8000/api/analytics/scholarships",
+            `${window.ESSENTIALS_API_BASE}/api/analytics/scholarships`,
             {
                 credentials: "include"
             }
@@ -637,7 +637,7 @@ const scholarshipColors = [
 async function loadFoodAnalytics() {
     try {
         const response = await fetch(
-            "http://localhost:8000/api/analytics/food",
+            `${window.ESSENTIALS_API_BASE}/api/analytics/food`,
             {
                 credentials: "include"
             }
@@ -735,7 +735,7 @@ function displayFoodChart(data) {
 async function loadSwipeAnalytics() {
     try {
         const response = await fetch(
-            "http://localhost:8000/api/analytics/swipes",
+            `${window.ESSENTIALS_API_BASE}/api/analytics/swipes`,
             {
                 credentials: "include"
             }
@@ -842,7 +842,7 @@ function displaySwipeChart(data) {
 async function loadWorkshopAnalytics() {
     try {
         const response = await fetch(
-            "http://localhost:8000/api/analytics/workshops",
+            `${window.ESSENTIALS_API_BASE}/api/analytics/workshops`,
             {
                 credentials: "include"
             }
@@ -938,7 +938,7 @@ function displayWorkshopChart(data) {
 async function loadDashboardData() {
     try {
         const response = await fetch(
-            "http://localhost:8000/api/usage/summary",
+            `${window.ESSENTIALS_API_BASE}/api/usage/summary`,
             {
                 credentials: "include"
             }
@@ -1037,7 +1037,7 @@ logoutLink.addEventListener(
 
         try {
             const response = await fetch(
-                "http://localhost:8000/api/auth/logout",
+                `${window.ESSENTIALS_API_BASE}/api/auth/logout`,
                 {
                     method: "POST",
                     credentials: "include"
