@@ -6,7 +6,7 @@
 async function initAuthUI() {
     try {
         const response = await fetch(
-            "http://localhost:8000/api/auth/me",
+            `${window.ESSENTIALS_API_BASE}/api/auth/me`,
             {
                 credentials: "include"
             }
@@ -185,7 +185,7 @@ form.addEventListener('submit', async (event) => {
 
     try {
         const response = await fetch(
-            "http://localhost:8000/api/uploads",
+            `${window.ESSENTIALS_API_BASE}/api/uploads`,
             {
                 method: "POST",
                 credentials: "include",
@@ -232,7 +232,7 @@ logoutLink.addEventListener(
 
         try {
             const response = await fetch(
-                "http://localhost:8000/api/auth/logout",
+                `${window.ESSENTIALS_API_BASE}/api/auth/logout`,
                 {
                     method: "POST",
                     credentials: "include"
