@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from datetime import date
 
 
@@ -148,8 +148,8 @@ class FormAnalyticsResponse(BaseModel):
 
 
 class UserUpdate(BaseModel):
-    first_name: str
-    last_name: str
+    first_name: str = Field(min_length=1, max_length=100)
+    last_name: str = Field(min_length=1, max_length=100)
     password: str | None = None
     position: str | None
     department_name: str | None
