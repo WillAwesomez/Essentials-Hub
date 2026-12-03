@@ -55,7 +55,7 @@ form.addEventListener("submit", async (event) => {
 
     try {
         const response = await fetch(
-            "http://localhost:8000/api/auth/login",
+            `${window.ESSENTIALS_API_BASE}/api/auth/login`,
             {
                 method: "POST",
                 credentials: "include",
