@@ -18,6 +18,30 @@ const roleDisplay = document.getElementById("role");
 
 let currentUser = null;
 
+// Populates the profile form with the current user's data.
+// This function is shared by initial page loading, Cancel, and Save.
+function populateProfile(user) {
+    firstName.value =
+        user.first_name;
+
+    lastName.value =
+        user.last_name;
+
+    username.value =
+        user.email;
+
+    department.value =
+        user.department_name || "";
+
+    position.value =
+        user.position || "";
+
+    roleDisplay.textContent =
+        user.access_role;
+
+    password.value = "";
+}
+
 //Authentication
 async function initAuthUI() {
     try {
@@ -43,28 +67,6 @@ async function initAuthUI() {
         }
 
         const user = await response.json();
-
-        function populateProfile(user) {
-            firstName.value =
-                user.first_name;
-
-            lastName.value =
-                user.last_name;
-
-            username.value =
-                user.email;
-
-            department.value =
-                user.department_name || "";
-
-            position.value =
-                user.position || "";
-
-            roleDisplay.textContent =
-                user.access_role;
-
-            password.value = "";
-        }
 
         currentUser = user;
 
