@@ -1678,57 +1678,20 @@ def delete_user(user_id: int):
         }
 
 
-@app.get(
-    "/api/profile/{user_id}",
-    response_model=UserResponse
-)
-def get_profile(
-    user_id: int,
-    current_user: User = Depends(
-        authenticate_viewer
-    )
-):
-    if user_id != current_user.user_id:
-        raise HTTPException(
-            status_code=403,
-            detail="Insufficient permissions"
-        )
-
-    with SessionLocal() as session:
-        user = session.get(
-            User,
-            user_id
-        )
-
-        if user is None:
-            raise HTTPException(
-                status_code=404,
-                detail="User not found"
-            )
-
-        return user
-    
-
 @app.patch(
-    "/api/profile/{user_id}",
+    "/api/profile",
     response_model=UserResponse
 )
 def update_account(
-    user_id: int,
     user_data: UserUpdate,
     current_user: User = Depends(
         authenticate_viewer
     )
 ):
-    if user_id != current_user.user_id:
-        raise HTTPException(
-            status_code=403,
-            detail="Insufficient permissions"
-        )
     with SessionLocal() as session:
         user = session.get(
             User,
-            user_id
+            current_user.user_id
         )
 
         if user is None:
@@ -1737,7 +1700,7 @@ def update_account(
                 detail="User not found"
             )
 
-        dept = None
+        department_id = None
 
         if (
             user_data.department_name
@@ -1768,17 +1731,16 @@ def update_account(
                     )
                 )
 
+            department_id = dept.department_id
+
         if user.first_name != user_data.first_name:
             user.first_name = user_data.first_name
 
         if user.last_name != user_data.last_name:
             user.last_name = user_data.last_name
 
-        if (
-            dept is not None
-            and user.department_id != dept.department_id
-        ):
-            user.department_id = dept.department_id
+        if user.department_id != department_id:
+            user.department_id = department_id
 
         if user.position != user_data.position:
             user.position = user_data.position

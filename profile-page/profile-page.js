@@ -16,6 +16,7 @@ const saveButton = document.getElementById("save-btn");
 const cancelButton = document.getElementById("cancel-btn");
 const roleDisplay = document.getElementById("role");
 
+let currentUser = null;
 
 //Authentication
 async function initAuthUI() {
@@ -43,6 +44,30 @@ async function initAuthUI() {
 
         const user = await response.json();
 
+        function populateProfile(user) {
+            firstName.value =
+                user.first_name;
+
+            lastName.value =
+                user.last_name;
+
+            username.value =
+                user.email;
+
+            department.value =
+                user.department_name || "";
+
+            position.value =
+                user.position || "";
+
+            roleDisplay.textContent =
+                user.access_role;
+
+            password.value = "";
+        }
+
+        currentUser = user;
+
         const role =
             (user.access_role || "")
                 .toLowerCase();
@@ -66,6 +91,8 @@ async function initAuthUI() {
                 }
             });
 
+        populateProfile(user);
+
         return user;
 
     } catch (error) {
@@ -82,84 +109,6 @@ document.addEventListener(
     "DOMContentLoaded",
     initAuthUI
 );
-
-
-async function loadProfile() {
-    const userId =
-        sessionStorage.getItem("user_id");
-
-    if (!userId) {
-        document.location.href =
-            "../login-page/login-page.html";
-
-        return;
-    }
-
-    try {
-        const response = await fetch(
-            `http://localhost:8000/api/profile/${userId}`,
-            {
-                credentials: "include"
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(
-                data.detail ||
-                "Unable to retrieve profile."
-            );
-        }
-
-        firstName.value =
-            data.first_name;
-
-        lastName.value =
-            data.last_name;
-
-        username.value =
-            data.email;
-
-        position.value =
-            data.position || "";
-
-        roleDisplay.textContent =
-            data.access_role.charAt(0).toUpperCase()
-            + data.access_role.slice(1);
-
-        password.value = "";
-
-        if (data.department_id !== null) {
-            const departmentResponse =
-                await fetch(
-                    `http://localhost:8000/api/departments/${data.department_id}`,
-                    {
-                        credentials: "include"
-                    }
-                );
-
-            const departmentData =
-                await departmentResponse.json();
-
-            if (departmentResponse.ok) {
-                department.value =
-                    departmentData.department_name;
-            }
-        } else {
-            department.value = "";
-        }
-
-    } catch (error) {
-        console.error(
-            "Profile load error:",
-            error
-        );
-
-        errorMessage.textContent =
-            "Unable to load profile.";
-    }
-}
 
 // Enables form input fields when the user clicks the edit icon
 editButton.addEventListener("click", () => {
@@ -224,7 +173,9 @@ form.addEventListener("change", () => {
 
 // Reset the form when the user clicks the cancel button
 cancelButton.addEventListener("click", () => {
-    form.reset();
+    if (currentUser) {
+        populateProfile(currentUser);
+    }
     firstName.disabled = true;
     lastName.disabled = true;
     department.disabled = true;
@@ -282,11 +233,8 @@ form.addEventListener("submit", async function (e) {
     };
 
     try {
-        const userId =
-            sessionStorage.getItem("user_id");
-
         const response = await fetch(
-            `http://localhost:8000/api/profile/${userId}`,
+            "http://localhost:8000/api/profile",
             {
                 method: "PATCH",
                 credentials: "include",
@@ -309,6 +257,20 @@ form.addEventListener("submit", async function (e) {
             return;
         }
 
+        const currentUserResponse = await fetch(
+            "http://localhost:8000/api/auth/me",
+            {
+                credentials: "include"
+            }
+        );
+
+        if (currentUserResponse.ok) {
+            currentUser =
+                await currentUserResponse.json();
+
+            populateProfile(currentUser);
+        }
+
         // Disable all the inputs again
         firstName.disabled = true;
         lastName.disabled = true;
@@ -327,4 +289,48 @@ form.addEventListener("submit", async function (e) {
     }
 });
 
-loadProfile();
+// Logs the current user out and clears the session
+const logoutLink =
+    document.getElementById("logout-link");
+
+logoutLink.addEventListener(
+    "click",
+    async function (event) {
+        event.preventDefault();
+
+        try {
+            const response = await fetch(
+                "http://localhost:8000/api/auth/logout",
+                {
+                    method: "POST",
+                    credentials: "include"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    "Unable to log out."
+                );
+            }
+
+            // Temporary cleanup while some pages still use sessionStorage
+            sessionStorage.removeItem(
+                "user_id"
+            );
+
+            window.location.replace(
+                "../login-page/login-page.html"
+            );
+
+        } catch (error) {
+            console.error(
+                "Logout error:",
+                error
+            );
+
+            alert(
+                "Unable to log out. Please try again."
+            );
+        }
+    }
+);

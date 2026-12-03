@@ -82,11 +82,6 @@ form.addEventListener("submit", async (event) => {
 
         console.log("LOGIN ACCEPTED - REDIRECTING");
 
-        sessionStorage.setItem(
-            "user_id",
-            data.user.user_id
-        );
-        
         document.location.href =
             "../visualizations-page/visualizations-page.html";
 
