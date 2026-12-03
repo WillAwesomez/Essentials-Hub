@@ -110,7 +110,7 @@ form.addEventListener("submit", async function (e) {
 
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/users/create-account",
+            `${window.ESSENTIALS_API_BASE}/api/users/create-account`,
             {
                 method: "POST",
                 headers: {
