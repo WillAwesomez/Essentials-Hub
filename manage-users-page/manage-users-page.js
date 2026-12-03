@@ -9,7 +9,7 @@ let currentUserId = null;
 async function initAuthUI() {
     try {
         const response = await fetch(
-            "http://localhost:8000/api/auth/me",
+            `${window.ESSENTIALS_API_BASE}/api/auth/me`,
             {
                 credentials: "include"
             }
@@ -193,7 +193,7 @@ form.addEventListener("submit", async function (e) {
 
     try {
         const response = await fetch(
-            "http://localhost:8000/api/users/invite",
+            `${window.ESSENTIALS_API_BASE}/api/users/invite`,
             {
                 method: "POST",
                 credentials: "include",
@@ -463,7 +463,7 @@ function createUserRow(
 async function loadUsers() {
     try {
         const response = await fetch(
-            "http://localhost:8000/api/users",
+            `${window.ESSENTIALS_API_BASE}/api/users`,
             {
                 credentials: "include"
             }
@@ -505,7 +505,7 @@ async function updateUserRole(
     newRole
 ) {
     const response = await fetch(
-        `http://localhost:8000/api/users/${userId}/role`,
+        `${window.ESSENTIALS_API_BASE}/api/users/${userId}/role`,
         {
             method: "PATCH",
             credentials: "include",
@@ -532,7 +532,7 @@ async function updateUserRole(
 
 async function removeUser(userId) {
     const response = await fetch(
-        `http://localhost:8000/api/users/${userId}`,
+        `${window.ESSENTIALS_API_BASE}/api/users/${userId}`,
         {
             method: "DELETE",
             credentials: "include"
@@ -578,7 +578,7 @@ logoutLink.addEventListener(
 
         try {
             const response = await fetch(
-                "http://localhost:8000/api/auth/logout",
+                `${window.ESSENTIALS_API_BASE}/api/auth/logout`,
                 {
                     method: "POST",
                     credentials: "include"
