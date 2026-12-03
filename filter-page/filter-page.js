@@ -7,7 +7,7 @@
 async function initAuthUI() {
     try {
         const response = await fetch(
-            "http://localhost:8000/api/auth/me",
+            `${window.ESSENTIALS_API_BASE}/api/auth/me`,
             {
                 credentials: "include"
             }
@@ -417,7 +417,7 @@ applyButton.addEventListener("click", async () => {
         selectedChart === "Top Three Services"
     ) {
         endpoint =
-            `http://localhost:8000/api/usage/summary` +
+            `${window.ESSENTIALS_API_BASE}/api/usage/summary` +
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 
@@ -425,7 +425,7 @@ applyButton.addEventListener("click", async () => {
         selectedChart === "Pounds of Food Distributed"
     ) {
         endpoint =
-            `http://localhost:8000/api/analytics/food` +
+            `${window.ESSENTIALS_API_BASE}/api/analytics/food` +
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 
@@ -433,7 +433,7 @@ applyButton.addEventListener("click", async () => {
         selectedChart === "Scholarship Funding"
     ) {
         endpoint =
-            `http://localhost:8000/api/analytics/scholarships` +
+            `${window.ESSENTIALS_API_BASE}/api/analytics/scholarships` +
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 
@@ -441,7 +441,7 @@ applyButton.addEventListener("click", async () => {
         selectedChart === "Counseling Topics"
     ) {
         endpoint =
-            `http://localhost:8000/api/analytics/counseling` +
+            `${window.ESSENTIALS_API_BASE}/api/analytics/counseling` +
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 
@@ -449,7 +449,7 @@ applyButton.addEventListener("click", async () => {
         selectedChart === "Form Submissions"
     ) {
         endpoint =
-            `http://localhost:8000/api/analytics/forms` +
+            `${window.ESSENTIALS_API_BASE}/api/analytics/forms` +
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 
@@ -457,7 +457,7 @@ applyButton.addEventListener("click", async () => {
         selectedChart === "Number of Meal Swipes Used"
     ) {
         endpoint =
-            `http://localhost:8000/api/analytics/swipes` +
+            `${window.ESSENTIALS_API_BASE}/api/analytics/swipes` +
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 
@@ -465,7 +465,7 @@ applyButton.addEventListener("click", async () => {
         selectedChart === "Workshop Attendance"
     ) {
         endpoint =
-            `http://localhost:8000/api/analytics/workshops` +
+            `${window.ESSENTIALS_API_BASE}/api/analytics/workshops` +
             `?start_date=${startDate}&end_date=${endDate}`;
     }
 
@@ -1349,7 +1349,7 @@ logoutLink.addEventListener(
 
         try {
             const response = await fetch(
-                "http://localhost:8000/api/auth/logout",
+                `${window.ESSENTIALS_API_BASE}/api/auth/logout`,
                 {
                     method: "POST",
                     credentials: "include"
