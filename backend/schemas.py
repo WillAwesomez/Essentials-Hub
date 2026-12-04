@@ -151,7 +151,7 @@ class UserUpdate(BaseModel):
     first_name: str = Field(min_length=1, max_length=100)
     last_name: str = Field(min_length=1, max_length=100)
     password: str | None = None
-    position: str | None
+    position: str | None = Field(default=None, max_length=100)
     department_name: str | None = Field(default=None, max_length=100)
 
     model_config = ConfigDict(from_attributes=True)
