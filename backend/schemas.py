@@ -63,8 +63,8 @@ class UserCreate(BaseModel):
     last_name: str = Field(min_length=1, max_length=100)
     email: str
     password: str
-    department_name: str | None
-    position: str | None
+    department_name: str | None = Field(default=None, max_length=100)
+    position: str | None = Field(default=None, max_length=100)
 
 
 class LoginRequest(BaseModel):
