@@ -2,6 +2,72 @@
 // CMSC 447 - Principles of Software Engineering
 // Section 6 Team 5
 
+//Authentication
+async function initAuthUI() {
+    try {
+        const response = await fetch(
+            `${window.ESSENTIALS_API_BASE}/api/auth/me`,
+            {
+                credentials: "include"
+            }
+        );
+
+        if (response.status === 401) {
+            window.location.replace(
+                "../login-page/login-page.html"
+            );
+
+            return null;
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                `Unexpected status: ${response.status}`
+            );
+        }
+
+        const user = await response.json();
+
+        const role =
+            (user.access_role || "")
+                .toLowerCase();
+
+        document
+            .querySelectorAll("[data-roles]")
+            .forEach((navLink) => {
+                const allowedRoles =
+                    navLink.dataset.roles
+                        .split(",")
+                        .map(
+                            (item) =>
+                                item.trim()
+                                    .toLowerCase()
+                        );
+
+                if (
+                    allowedRoles.includes(role)
+                ) {
+                    navLink.style.display = "";
+                }
+            });
+
+        return user;
+
+    } catch (error) {
+        console.error(
+            "Failed to verify session:",
+            error
+        );
+
+        return null;
+    }
+}
+
+document.addEventListener(
+    "DOMContentLoaded",
+    initAuthUI
+);
+
 const totalUsageContainer =
     document.getElementById("total-service-usage");
 
@@ -154,7 +220,10 @@ function displayPercent(
 async function loadInsights() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/analytics/insights"
+            `${window.ESSENTIALS_API_BASE}/api/analytics/insights`,
+            {
+                credentials: "include"
+            }
         );
 
         const data = await response.json();
@@ -220,7 +289,10 @@ async function loadInsights() {
 async function loadFormAnalytics() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/analytics/forms"
+            `${window.ESSENTIALS_API_BASE}/api/analytics/forms`,
+            {
+                credentials: "include"
+            }
         );
 
         const data = await response.json();
@@ -327,7 +399,10 @@ function displayFormChart(data) {
 async function loadCounselingAnalytics() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/analytics/counseling"
+            `${window.ESSENTIALS_API_BASE}/api/analytics/counseling`,
+            {
+                credentials: "include"
+            }
         );
 
         const data = await response.json();
@@ -418,7 +493,10 @@ function displayCounselingChart(data) {
 async function loadScholarshipAnalytics() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/analytics/scholarships"
+            `${window.ESSENTIALS_API_BASE}/api/analytics/scholarships`,
+            {
+                credentials: "include"
+            }
         );
 
         const data = await response.json();
@@ -559,7 +637,10 @@ const scholarshipColors = [
 async function loadFoodAnalytics() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/analytics/food"
+            `${window.ESSENTIALS_API_BASE}/api/analytics/food`,
+            {
+                credentials: "include"
+            }
         );
 
         const data = await response.json();
@@ -654,9 +735,11 @@ function displayFoodChart(data) {
 async function loadSwipeAnalytics() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/analytics/swipes"
+            `${window.ESSENTIALS_API_BASE}/api/analytics/swipes`,
+            {
+                credentials: "include"
+            }
         );
-
         const data = await response.json();
 
         if (!response.ok) {
@@ -759,7 +842,10 @@ function displaySwipeChart(data) {
 async function loadWorkshopAnalytics() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/analytics/workshops"
+            `${window.ESSENTIALS_API_BASE}/api/analytics/workshops`,
+            {
+                credentials: "include"
+            }
         );
 
         const data = await response.json();
@@ -852,7 +938,10 @@ function displayWorkshopChart(data) {
 async function loadDashboardData() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/usage/summary"
+            `${window.ESSENTIALS_API_BASE}/api/usage/summary`,
+            {
+                credentials: "include"
+            }
         );
 
         const data = await response.json();
@@ -935,3 +1024,50 @@ loadCounselingAnalytics();
 loadFormAnalytics();
 loadSwipeAnalytics();
 loadWorkshopAnalytics();
+
+
+// Logs the current user out and clears the session
+const logoutLink =
+    document.getElementById("logout-link");
+
+logoutLink.addEventListener(
+    "click",
+    async function (event) {
+        event.preventDefault();
+
+        try {
+            const response = await fetch(
+                `${window.ESSENTIALS_API_BASE}/api/auth/logout`,
+                {
+                    method: "POST",
+                    credentials: "include"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    "Unable to log out."
+                );
+            }
+
+            // Temporary cleanup while some pages still use sessionStorage
+            sessionStorage.removeItem(
+                "user_id"
+            );
+
+            window.location.replace(
+                "../login-page/login-page.html"
+            );
+
+        } catch (error) {
+            console.error(
+                "Logout error:",
+                error
+            );
+
+            alert(
+                "Unable to log out. Please try again."
+            );
+        }
+    }
+);

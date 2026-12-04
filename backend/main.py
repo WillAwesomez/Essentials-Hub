@@ -1,5 +1,13 @@
+import os
+from dotenv import load_dotenv
 from fastapi.middleware.cors import CORSMiddleware
-from auth import hash_password, verify_password
+from auth import (
+    hash_password,
+    verify_password,
+    authenticate_viewer,
+    authenticate_contributor,
+    authenticate_administrator
+)
 from datetime import date, timedelta
 from upload_validation import (
     validate_csv,
@@ -13,7 +21,19 @@ from upload_validation import (
 from email_sys import send_invite, send_removal, lifespan
 from smtplib import SMTPResponseException
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import (
+    Depends,
+    FastAPI,
+    File,
+    HTTPException,
+    Request,
+    UploadFile
+)
+
+from starlette.middleware.sessions import (
+    SessionMiddleware
+)
+
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 
@@ -72,7 +92,25 @@ def calculate_percent_change(
     return round(change, 1)
 
 
+load_dotenv()
+
+session_secret = os.getenv(
+    "SM_KEY"
+)
+
+if not session_secret:
+    raise RuntimeError(
+        "SM_KEY is not configured"
+    )
+
 app = FastAPI(lifespan=lifespan)
+
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=session_secret,
+    same_site="lax",
+    https_only=False
+)
 
 app.add_middleware(
     CORSMiddleware,
@@ -80,7 +118,7 @@ app.add_middleware(
         "http://localhost:8080",
         "http://127.0.0.1:8080"
     ],
-    allow_credentials=False,
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -95,7 +133,10 @@ def home():
 
 @app.get(
     "/api/services",
-    response_model=list[ServiceResponse]
+    response_model=list[ServiceResponse],
+    dependencies=[
+        Depends(authenticate_viewer)
+    ]
 )
 def get_services():
     with SessionLocal() as session:
@@ -112,7 +153,10 @@ def get_services():
 
 @app.get(
     "/api/services/{service_id}",
-    response_model=ServiceResponse
+    response_model=ServiceResponse,
+    dependencies=[
+        Depends(authenticate_viewer)
+    ]
 )
 def get_service(service_id: int):
     with SessionLocal() as session:
@@ -128,7 +172,10 @@ def get_service(service_id: int):
 
 @app.get(
     "/api/departments",
-    response_model=list[DepartmentResponse]
+    response_model=list[DepartmentResponse],
+    dependencies=[
+        Depends(authenticate_viewer)
+    ]
 )
 def get_departments():
     with SessionLocal() as session:
@@ -142,7 +189,10 @@ def get_departments():
 
 @app.get(
     "/api/departments/{department_id}",
-    response_model=DepartmentResponse
+    response_model=DepartmentResponse,
+    dependencies=[
+        Depends(authenticate_viewer)
+    ]
 )
 def get_department(department_id: int):
     with SessionLocal() as session:
@@ -162,7 +212,10 @@ def get_department(department_id: int):
 
 @app.get(
     "/api/usage",
-    response_model=list[UsageResponse]
+    response_model=list[UsageResponse],
+    dependencies=[
+        Depends(authenticate_viewer)
+    ]
 )
 def get_usage(
     start_date: date | None = None,
@@ -203,7 +256,10 @@ def get_usage(
 
 @app.get(
     "/api/usage/summary",
-    response_model=UsageSummaryResponse
+    response_model=UsageSummaryResponse,
+    dependencies=[
+        Depends(authenticate_viewer)
+    ]
 )
 def get_usage_summary(
     start_date: date | None = None,
@@ -275,7 +331,10 @@ def get_usage_summary(
 
 @app.get(
     "/api/analytics/food",
-    response_model=FoodAnalyticsResponse
+    response_model=FoodAnalyticsResponse,
+    dependencies=[
+        Depends(authenticate_viewer)
+    ]
 )
 def get_food_analytics(
     start_date: date | None = None,
@@ -347,7 +406,10 @@ def get_food_analytics(
 
 @app.get(
     "/api/analytics/swipes",
-    response_model=SwipeAnalyticsResponse
+    response_model=SwipeAnalyticsResponse,
+    dependencies=[
+        Depends(authenticate_viewer)
+    ]
 )
 def get_swipe_analytics(
     start_date: date | None = None,
@@ -419,7 +481,10 @@ def get_swipe_analytics(
 
 @app.get(
     "/api/analytics/workshops",
-    response_model=WorkshopAnalyticsResponse
+    response_model=WorkshopAnalyticsResponse,
+    dependencies=[
+        Depends(authenticate_viewer)
+    ]
 )
 def get_workshop_analytics(
     start_date: date | None = None,
@@ -498,7 +563,10 @@ def get_workshop_analytics(
 
 @app.get(
     "/api/analytics/scholarships",
-    response_model=ScholarshipAnalyticsResponse
+    response_model=ScholarshipAnalyticsResponse,
+    dependencies=[
+        Depends(authenticate_viewer)
+    ]
 )
 def get_scholarship_analytics(
     start_date: date | None = None,
@@ -588,7 +656,10 @@ def get_scholarship_analytics(
 
 @app.get(
     "/api/analytics/counseling",
-    response_model=CounselingAnalyticsResponse
+    response_model=CounselingAnalyticsResponse,
+    dependencies=[
+        Depends(authenticate_viewer)
+    ]
 )
 def get_counseling_analytics(
     start_date: date | None = None,
@@ -666,7 +737,10 @@ def get_counseling_analytics(
 
 @app.get(
     "/api/analytics/forms",
-    response_model=FormAnalyticsResponse
+    response_model=FormAnalyticsResponse,
+    dependencies=[
+        Depends(authenticate_viewer)
+    ]
 )
 def get_form_analytics(
     start_date: date | None = None,
@@ -752,7 +826,10 @@ def get_form_analytics(
 
 @app.get(
     "/api/analytics/insights",
-    response_model=InsightsResponse
+    response_model=InsightsResponse,
+    dependencies=[
+        Depends(authenticate_viewer)
+    ]
 )
 def get_insights():
     today = date.today()
@@ -1037,7 +1114,12 @@ def get_insights():
         }
 
 
-@app.post("/api/uploads")
+@app.post(
+    "/api/uploads",
+    dependencies=[
+        Depends(authenticate_contributor)
+    ]
+)
 async def upload_file(
     file: UploadFile = File(...)
 ):
@@ -1252,7 +1334,12 @@ async def upload_file(
     }
 
 
-@app.post("/api/users/invite")
+@app.post(
+    "/api/users/invite",
+    dependencies=[
+        Depends(authenticate_administrator)
+    ]
+)
 def invite_user(user_data: UserInvite):
     with SessionLocal() as session:
         statement = select(User).where(
@@ -1381,7 +1468,7 @@ def create_user(user_data: UserCreate):
 
 
 @app.post("/api/auth/login")
-def login(login_data: LoginRequest):
+def login(login_data: LoginRequest, request: Request):
     with SessionLocal() as session:
         statement = select(User).where(
             User.email == login_data.email
@@ -1404,6 +1491,12 @@ def login(login_data: LoginRequest):
                 detail="Invalid email or password"
             )
 
+        request.session.clear()
+
+        request.session["user_id"] = (
+            user.user_id
+        )
+
         return {
             "message": "Login successful",
             "user": {
@@ -1415,10 +1508,56 @@ def login(login_data: LoginRequest):
             }
         }
 
+
+@app.post(
+    "/api/auth/logout"
+)
+def logout(request: Request):
+    request.session.clear()
+
+    return {
+        "message": "Logout successful"
+    }
+
+
+@app.get(
+    "/api/auth/me",
+    response_model=UserInfo
+)
+def get_current_user(
+    user: User = Depends(
+        authenticate_viewer
+    )
+):
+    with SessionLocal() as session:
+        department = None
+
+        if user.department_id is not None:
+            department = session.get(
+                Department,
+                user.department_id
+            )
+
+        return UserInfo(
+            user_id=user.user_id,
+            first_name=user.first_name,
+            last_name=user.last_name,
+            email=user.email,
+            position=user.position,
+            department_name=(
+                department.department_name
+                if department
+                else None
+            ),
+            access_role=user.access_role
+        )
     
 @app.get(
     "/api/users",
-    response_model=list[UserInfo]
+    response_model=list[UserInfo],
+    dependencies=[
+        Depends(authenticate_administrator)
+    ]
 )
 def get_users():
     with SessionLocal() as session:
@@ -1462,7 +1601,10 @@ def get_users():
 
 @app.patch(
     "/api/users/{user_id}/role",
-    response_model=UserResponse
+    response_model=UserResponse,
+    dependencies=[
+        Depends(authenticate_administrator)
+    ]
 )
 def update_user_role(
     user_id: int,
@@ -1502,7 +1644,10 @@ def update_user_role(
 
 @app.delete(
     "/api/users/{user_id}",
-    status_code=200
+    status_code=200,
+    dependencies=[
+        Depends(authenticate_administrator)
+    ]
 )
 def delete_user(user_id: int):
     with SessionLocal() as session:
@@ -1533,38 +1678,20 @@ def delete_user(user_id: int):
         }
 
 
-@app.get(
-    "/api/profile/{user_id}",
-    response_model=UserResponse
-)
-def get_profile(user_id: int):
-    with SessionLocal() as session:
-        user = session.get(
-            User,
-            user_id
-        )
-
-        if user is None:
-            raise HTTPException(
-                status_code=404,
-                detail="User not found"
-            )
-
-        return user
-
-
 @app.patch(
-    "/api/profile/{user_id}",
+    "/api/profile",
     response_model=UserResponse
 )
 def update_account(
-    user_id: int,
-    user_data: UserUpdate
+    user_data: UserUpdate,
+    current_user: User = Depends(
+        authenticate_viewer
+    )
 ):
     with SessionLocal() as session:
         user = session.get(
             User,
-            user_id
+            current_user.user_id
         )
 
         if user is None:
@@ -1573,7 +1700,7 @@ def update_account(
                 detail="User not found"
             )
 
-        dept = None
+        department_id = None
 
         if (
             user_data.department_name
@@ -1604,17 +1731,16 @@ def update_account(
                     )
                 )
 
+            department_id = dept.department_id
+
         if user.first_name != user_data.first_name:
             user.first_name = user_data.first_name
 
         if user.last_name != user_data.last_name:
             user.last_name = user_data.last_name
 
-        if (
-            dept is not None
-            and user.department_id != dept.department_id
-        ):
-            user.department_id = dept.department_id
+        if user.department_id != department_id:
+            user.department_id = department_id
 
         if user.position != user_data.position:
             user.position = user_data.position

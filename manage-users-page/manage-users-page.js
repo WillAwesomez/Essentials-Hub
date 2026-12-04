@@ -2,6 +2,82 @@
 // CMSC 447 - Principles of Software Engineering
 // Section 6 Team 5
 
+//Authentication
+
+let currentUserId = null;
+
+async function initAuthUI() {
+    try {
+        const response = await fetch(
+            `${window.ESSENTIALS_API_BASE}/api/auth/me`,
+            {
+                credentials: "include"
+            }
+        );
+
+        if (response.status === 401) {
+            window.location.replace(
+                "../login-page/login-page.html"
+            );
+
+            return null;
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                `Unexpected status: ${response.status}`
+            );
+        }
+
+        const user = await response.json();
+
+        const role =
+            (user.access_role || "")
+                .toLowerCase();
+
+        // only admins may access the manage users page
+        if (role !== "administrator") {
+            window.location.replace(
+                "../visualizations-page/visualizations-page.html"
+            );
+
+            return null;
+        }
+
+        currentUserId = user.user_id;
+
+        document
+            .querySelectorAll("[data-roles]")
+            .forEach((navLink) => {
+                const allowedRoles =
+                    navLink.dataset.roles
+                        .split(",")
+                        .map(
+                            (item) =>
+                                item.trim()
+                                    .toLowerCase()
+                        );
+
+                if (
+                    allowedRoles.includes(role)
+                ) {
+                    navLink.style.display = "";
+                }
+            });
+
+        return user;
+
+    } catch (error) {
+        console.error(
+            "Failed to verify session:",
+            error
+        );
+
+        return null;
+    }
+}
+
+
 // ----- INVITATION: ROLE SELECT -----
 
 // Get information from the HTML
@@ -117,9 +193,10 @@ form.addEventListener("submit", async function (e) {
 
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/users/invite",
+            `${window.ESSENTIALS_API_BASE}/api/users/invite`,
             {
                 method: "POST",
+                credentials: "include",
                 headers: {
                     "Content-Type": "application/json"
                 },
@@ -386,7 +463,10 @@ function createUserRow(
 async function loadUsers() {
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/users"
+            `${window.ESSENTIALS_API_BASE}/api/users`,
+            {
+                credentials: "include"
+            }
         );
 
         const users =
@@ -397,13 +477,6 @@ async function loadUsers() {
                 "Unable to retrieve users."
             );
         }
-
-        const currentUserId =
-            Number(
-                sessionStorage.getItem(
-                    "user_id"
-                )
-            );
 
         userTableBody.innerHTML = "";
 
@@ -432,9 +505,10 @@ async function updateUserRole(
     newRole
 ) {
     const response = await fetch(
-        `http://127.0.0.1:8000/api/users/${userId}/role`,
+        `${window.ESSENTIALS_API_BASE}/api/users/${userId}/role`,
         {
             method: "PATCH",
+            credentials: "include",
             headers: {
                 "Content-Type": "application/json"
             },
@@ -458,9 +532,10 @@ async function updateUserRole(
 
 async function removeUser(userId) {
     const response = await fetch(
-        `http://127.0.0.1:8000/api/users/${userId}`,
+        `${window.ESSENTIALS_API_BASE}/api/users/${userId}`,
         {
-            method: "DELETE"
+            method: "DELETE",
+            credentials: "include"
         }
     );
 
@@ -476,4 +551,64 @@ async function removeUser(userId) {
     return data;
 }
 
-loadUsers();
+
+async function initializePage() {
+    const user = await initAuthUI();
+
+    if (!user) {
+        return;
+    }
+
+    await loadUsers();
+}
+
+document.addEventListener(
+    "DOMContentLoaded",
+    initializePage
+);
+
+// Logs the current user out and clears the session
+const logoutLink =
+    document.getElementById("logout-link");
+
+logoutLink.addEventListener(
+    "click",
+    async function (event) {
+        event.preventDefault();
+
+        try {
+            const response = await fetch(
+                `${window.ESSENTIALS_API_BASE}/api/auth/logout`,
+                {
+                    method: "POST",
+                    credentials: "include"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    "Unable to log out."
+                );
+            }
+
+            // Temporary cleanup while some pages still use sessionStorage
+            sessionStorage.removeItem(
+                "user_id"
+            );
+
+            window.location.replace(
+                "../login-page/login-page.html"
+            );
+
+        } catch (error) {
+            console.error(
+                "Logout error:",
+                error
+            );
+
+            alert(
+                "Unable to log out. Please try again."
+            );
+        }
+    }
+);

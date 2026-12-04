@@ -2,6 +2,84 @@
 // CMSC 447 - Principles of Software Engineering
 // Section 6 Team 5
 
+//Authentication
+async function initAuthUI() {
+    try {
+        const response = await fetch(
+            `${window.ESSENTIALS_API_BASE}/api/auth/me`,
+            {
+                credentials: "include"
+            }
+        );
+
+        if (response.status === 401) {
+            window.location.replace(
+                "../login-page/login-page.html"
+            );
+
+            return null;
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                `Unexpected status: ${response.status}`
+            );
+        }
+
+        const user = await response.json();
+
+        const role =
+            (user.access_role || "")
+                .toLowerCase();
+
+        // only contributors and admis may access the upload data page
+        if (
+            role !== "contributor" &&
+            role !== "administrator"
+        ) {
+            window.location.replace(
+                "../visualizations-page/visualizations-page.html"
+            );
+
+            return null;
+        }
+
+        document
+            .querySelectorAll("[data-roles]")
+            .forEach((navLink) => {
+                const allowedRoles =
+                    navLink.dataset.roles
+                        .split(",")
+                        .map(
+                            (item) =>
+                                item.trim()
+                                    .toLowerCase()
+                        );
+
+                if (
+                    allowedRoles.includes(role)
+                ) {
+                    navLink.style.display = "";
+                }
+            });
+
+        return user;
+
+    } catch (error) {
+        console.error(
+            "Failed to verify session:",
+            error
+        );
+
+        return null;
+    }
+}
+
+document.addEventListener(
+    "DOMContentLoaded",
+    initAuthUI
+);
+
 const fileInput = document.getElementById('file-input');
 const fileName = document.getElementById('file-name');
 const previewTable = document.getElementById('preview-table');
@@ -107,9 +185,10 @@ form.addEventListener('submit', async (event) => {
 
     try {
         const response = await fetch(
-            'http://127.0.0.1:8000/api/uploads',
+            `${window.ESSENTIALS_API_BASE}/api/uploads`,
             {
-                method: 'POST',
+                method: "POST",
+                credentials: "include",
                 body: formData
             }
         );
@@ -141,3 +220,49 @@ document.getElementById('upload-another').addEventListener('click', () => {
     resetUpload();
     showView('upload');
 });
+
+// Logs the current user out and clears the session
+const logoutLink =
+    document.getElementById("logout-link");
+
+logoutLink.addEventListener(
+    "click",
+    async function (event) {
+        event.preventDefault();
+
+        try {
+            const response = await fetch(
+                `${window.ESSENTIALS_API_BASE}/api/auth/logout`,
+                {
+                    method: "POST",
+                    credentials: "include"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    "Unable to log out."
+                );
+            }
+
+            // Temporary cleanup while some pages still use sessionStorage
+            sessionStorage.removeItem(
+                "user_id"
+            );
+
+            window.location.replace(
+                "../login-page/login-page.html"
+            );
+
+        } catch (error) {
+            console.error(
+                "Logout error:",
+                error
+            );
+
+            alert(
+                "Unable to log out. Please try again."
+            );
+        }
+    }
+);

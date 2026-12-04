@@ -16,77 +16,105 @@ const saveButton = document.getElementById("save-btn");
 const cancelButton = document.getElementById("cancel-btn");
 const roleDisplay = document.getElementById("role");
 
+let currentUser = null;
 
-async function loadProfile() {
-    const userId =
-        sessionStorage.getItem("user_id");
+const MAX_NAME_LENGTH = 100;
+const MAX_DEPARTMENT_LENGTH = 100;
+const MAX_POSITION_LENGTH = 100;
 
-    if (!userId) {
-        document.location.href =
-            "../login-page/login-page.html";
+// Populates the profile form with the current user's data.
+// This function is shared by initial page loading, Cancel, and Save.
+function populateProfile(user) {
+    firstName.value =
+        user.first_name;
 
-        return;
-    }
+    lastName.value =
+        user.last_name;
 
+    username.value =
+        user.email;
+
+    department.value =
+        user.department_name || "";
+
+    position.value =
+        user.position || "";
+
+    roleDisplay.textContent =
+        user.access_role;
+
+    password.value = "";
+}
+
+//Authentication
+async function initAuthUI() {
     try {
         const response = await fetch(
-            `http://127.0.0.1:8000/api/profile/${userId}`
+            `${window.ESSENTIALS_API_BASE}/api/auth/me`,
+            {
+                credentials: "include"
+            }
         );
 
-        const data = await response.json();
+        if (response.status === 401) {
+            window.location.replace(
+                "../login-page/login-page.html"
+            );
+
+            return null;
+        }
 
         if (!response.ok) {
             throw new Error(
-                data.detail ||
-                "Unable to retrieve profile."
+                `Unexpected status: ${response.status}`
             );
         }
 
-        firstName.value =
-            data.first_name;
+        const user = await response.json();
 
-        lastName.value =
-            data.last_name;
+        currentUser = user;
 
-        username.value =
-            data.email;
+        const role =
+            (user.access_role || "")
+                .toLowerCase();
 
-        position.value =
-            data.position || "";
+        document
+            .querySelectorAll("[data-roles]")
+            .forEach((navLink) => {
+                const allowedRoles =
+                    navLink.dataset.roles
+                        .split(",")
+                        .map(
+                            (item) =>
+                                item.trim()
+                                    .toLowerCase()
+                        );
 
-        roleDisplay.textContent =
-            data.access_role.charAt(0).toUpperCase()
-            + data.access_role.slice(1);
+                if (
+                    allowedRoles.includes(role)
+                ) {
+                    navLink.style.display = "";
+                }
+            });
 
-        password.value = "";
+        populateProfile(user);
 
-        if (data.department_id !== null) {
-            const departmentResponse =
-                await fetch(
-                    `http://127.0.0.1:8000/api/departments/${data.department_id}`
-                );
-
-            const departmentData =
-                await departmentResponse.json();
-
-            if (departmentResponse.ok) {
-                department.value =
-                    departmentData.department_name;
-            }
-        } else {
-            department.value = "";
-        }
+        return user;
 
     } catch (error) {
         console.error(
-            "Profile load error:",
+            "Failed to verify session:",
             error
         );
 
-        errorMessage.textContent =
-            "Unable to load profile.";
+        return null;
     }
 }
+
+document.addEventListener(
+    "DOMContentLoaded",
+    initAuthUI
+);
 
 // Enables form input fields when the user clicks the edit icon
 editButton.addEventListener("click", () => {
@@ -110,11 +138,34 @@ function isPasswordValid() {
     return p.length >= 8 && /\d/.test(p) && /[^A-Za-z0-9]/.test(p);
 }
 
+function isNameValid(input) {
+    const value = input.value.trim();
+
+    return (
+        value.length > 0
+        && value.length <= MAX_NAME_LENGTH
+    );
+}
+
+function isDepartmentValid() {
+    return (
+        department.value.trim().length
+        <= MAX_DEPARTMENT_LENGTH
+    );
+}
+
+function isPositionValid() {
+    return (
+        position.value.trim().length
+        <= MAX_POSITION_LENGTH
+    );
+}
+
 // Re-checks the first-name and last-name fields as the user types and clears the error once valid
 function recheckName(input) {
     if (!input.classList.contains("invalid")) return;
 
-    if (input.value.trim()) {
+    if (isNameValid(input)) {
         input.classList.remove("invalid");
     }
 
@@ -141,6 +192,26 @@ function recheckCredentials(input, isValid) {
 // Checks the username and password again whenever the user types
 firstName.addEventListener("input", () => recheckName(firstName));
 lastName.addEventListener("input", () => recheckName(lastName));
+
+department.addEventListener("input", () => {
+    if (isDepartmentValid()) {
+        department.classList.remove("invalid");
+
+        if (
+            !firstName.classList.contains("invalid")
+            && !lastName.classList.contains("invalid")
+        ) {
+            errorMessage.textContent = "";
+        }
+    }
+});
+
+position.addEventListener("input", () => {
+    if (isPositionValid()) {
+        position.classList.remove("invalid");
+    }
+});
+
 username.addEventListener("input", () => recheckCredentials(username, isUsernameValid));
 password.addEventListener("input", () => recheckCredentials(password, isPasswordValid));
 
@@ -151,7 +222,9 @@ form.addEventListener("change", () => {
 
 // Reset the form when the user clicks the cancel button
 cancelButton.addEventListener("click", () => {
-    form.reset();
+    if (currentUser) {
+        populateProfile(currentUser);
+    }
     firstName.disabled = true;
     lastName.disabled = true;
     department.disabled = true;
@@ -160,6 +233,8 @@ cancelButton.addEventListener("click", () => {
     password.disabled = true;
     saveButton.disabled = true;
     cancelButton.disabled = true;
+    department.classList.remove("invalid");
+    position.classList.remove("invalid");
     errorMessage.textContent = "";
 })
 
@@ -171,19 +246,32 @@ form.addEventListener("submit", async function (e) {
     lastName.classList.remove("invalid");
     username.classList.remove("invalid");
     password.classList.remove("invalid");
+    department.classList.remove("invalid");
     errorMessage.textContent = "";
 
     let hasNameError = false;
+    let hasDepartmentError = false;
+    let hasPositionError = false;
     let hasCredentialsError = false;
 
-    if (!firstName.value.trim()) {
-        firstName.classList.add("invalid"); // Adds the CSS class that highlights the field
+    if (!isNameValid(firstName)) {
+        firstName.classList.add("invalid");
         hasNameError = true;
     }
 
-    if (!lastName.value.trim()) {
-        lastName.classList.add("invalid"); // Adds the CSS class that highlights the field
+    if (!isNameValid(lastName)) {
+        lastName.classList.add("invalid");
         hasNameError = true;
+    }
+
+    if (!isDepartmentValid()) {
+        department.classList.add("invalid");
+        hasDepartmentError = true;
+    }
+
+    if (!isPositionValid()) {
+        position.classList.add("invalid");
+        hasPositionError = true;
     }
 
     if (password.value && !isPasswordValid()) {
@@ -196,7 +284,16 @@ form.addEventListener("submit", async function (e) {
         errorMessage.textContent = "Invalid credentials; please try again.";
         return;
     } else if (hasNameError) {
-        errorMessage.textContent = "Invalid name; please try again.";
+        errorMessage.textContent =
+            "Invalid name; first and last names must be between 1 and 100 characters.";
+        return;
+    } else if (hasDepartmentError) {
+        errorMessage.textContent =
+            "Invalid department; department name must be 100 characters or fewer.";
+        return;
+    } else if (hasPositionError) {
+        errorMessage.textContent =
+            "Invalid position; position must be 100 characters or fewer.";
         return;
     }
 
@@ -209,13 +306,11 @@ form.addEventListener("submit", async function (e) {
     };
 
     try {
-        const userId =
-            sessionStorage.getItem("user_id");
-
         const response = await fetch(
-            `http://127.0.0.1:8000/api/profile/${userId}`,
+            `${window.ESSENTIALS_API_BASE}/api/profile`,
             {
                 method: "PATCH",
+                credentials: "include",
                 headers: {
                     "Content-Type": "application/json"
                 },
@@ -233,6 +328,20 @@ form.addEventListener("submit", async function (e) {
             }
 
             return;
+        }
+
+        const currentUserResponse = await fetch(
+            `${window.ESSENTIALS_API_BASE}/api/auth/me`,
+            {
+                credentials: "include"
+            }
+        );
+
+        if (currentUserResponse.ok) {
+            currentUser =
+                await currentUserResponse.json();
+
+            populateProfile(currentUser);
         }
 
         // Disable all the inputs again
@@ -253,4 +362,48 @@ form.addEventListener("submit", async function (e) {
     }
 });
 
-loadProfile();
+// Logs the current user out and clears the session
+const logoutLink =
+    document.getElementById("logout-link");
+
+logoutLink.addEventListener(
+    "click",
+    async function (event) {
+        event.preventDefault();
+
+        try {
+            const response = await fetch(
+                `${window.ESSENTIALS_API_BASE}/api/auth/logout`,
+                {
+                    method: "POST",
+                    credentials: "include"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    "Unable to log out."
+                );
+            }
+
+            // Temporary cleanup while some pages still use sessionStorage
+            sessionStorage.removeItem(
+                "user_id"
+            );
+
+            window.location.replace(
+                "../login-page/login-page.html"
+            );
+
+        } catch (error) {
+            console.error(
+                "Logout error:",
+                error
+            );
+
+            alert(
+                "Unable to log out. Please try again."
+            );
+        }
+    }
+);

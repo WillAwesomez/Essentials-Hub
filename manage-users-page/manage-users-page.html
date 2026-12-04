@@ -16,8 +16,21 @@
             <img class="logo" src="logo.png" alt="Essentials Hub logo"> <!-- logo -->
             <a href="../visualizations-page/visualizations-page.html">Home</a>
             <a href="../filter-page/filter-page.html">Filter Data</a>
-            <a href="../file-upload-page/file-upload-page.html">Upload Data</a>
-            <a href="#">Manage Users</a>
+            <a
+                href="../file-upload-page/file-upload-page.html"
+                data-roles="contributor,administrator"
+                style="display: none;"
+            >
+                Upload Data
+            </a>
+
+            <a
+                href="#"
+                data-roles="administrator"
+                style="display: none;"
+            >
+                Manage Users
+            </a>
             <div class="logout-container"> <!-- wrapper for the logout-option dropdown -->
                 <a class="user-icon" href="../profile-page/profile-page.html">
                     <div class="avatar">
@@ -26,7 +39,7 @@
                 </a>
                 <div class="logout-dropdown"> <!-- logout-option dropdown -->
                     <li>
-                        <a href="../login-page/login-page.html">
+                        <a href="../login-page/login-page.html" id="logout-link">
                             <span>Logout</span>
                             <img src="logout-line-svgrepo-com.svg" class="logout-icon" alt="Logout icon">
                         </a>
@@ -84,6 +97,7 @@
                 </tbody>
             </table>
         </main>
+        <script src="../config.js"></script>
         <script src="manage-users-page.js"></script>
     </body>
 </html>

@@ -55,9 +55,10 @@ form.addEventListener("submit", async (event) => {
 
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/auth/login",
+            `${window.ESSENTIALS_API_BASE}/api/auth/login`,
             {
                 method: "POST",
+                credentials: "include",
                 headers: {
                     "Content-Type": "application/json"
                 },
@@ -81,11 +82,6 @@ form.addEventListener("submit", async (event) => {
 
         console.log("LOGIN ACCEPTED - REDIRECTING");
 
-        sessionStorage.setItem(
-            "user_id",
-            data.user.user_id
-        );
-        
         document.location.href =
             "../visualizations-page/visualizations-page.html";
 

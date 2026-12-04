@@ -257,6 +257,9 @@ input:disabled {
     min-height: 20px;
     text-align: center;
     margin-bottom: 6px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 /* Requirements text under username and password inputs */

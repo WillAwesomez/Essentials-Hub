@@ -12,6 +12,10 @@ const department = document.getElementById("department");
 const position = document.getElementById("position");
 const errorMessage = document.getElementById("error-message");
 
+const MAX_NAME_LENGTH = 100;
+const MAX_DEPARTMENT_LENGTH = 100;
+const MAX_POSITION_LENGTH = 100;
+
 // Username: must end with @umbc.edu
 function isUsernameValid() {
     return /^[^\s@]+@umbc\.edu$/i.test(username.value.trim());
@@ -23,11 +27,34 @@ function isPasswordValid() {
     return p.length >= 8 && /\d/.test(p) && /[^A-Za-z0-9]/.test(p);
 }
 
+function isNameValid(input) {
+    const value = input.value.trim();
+
+    return (
+        value.length > 0
+        && value.length <= MAX_NAME_LENGTH
+    );
+}
+
+function isDepartmentValid() {
+    return (
+        department.value.trim().length
+        <= MAX_DEPARTMENT_LENGTH
+    );
+}
+
+function isPositionValid() {
+    return (
+        position.value.trim().length
+        <= MAX_POSITION_LENGTH
+    );
+}
+
 // Re-checks the first-name and last-name fields as the user types and clears the error once valid
 function recheckName(input) {
     if (!input.classList.contains("invalid")) return;
 
-    if (input.value.trim()) {
+    if (isNameValid(input)) {
         input.classList.remove("invalid");
     }
 
@@ -54,6 +81,19 @@ function recheckCredentials(input, isValid) {
 // Checks the username and password again whenever the user types
 firstName.addEventListener("input", () => recheckName(firstName));
 lastName.addEventListener("input", () => recheckName(lastName));
+
+department.addEventListener("input", () => {
+    if (isDepartmentValid()) {
+        department.classList.remove("invalid");
+    }
+});
+
+position.addEventListener("input", () => {
+    if (isPositionValid()) {
+        position.classList.remove("invalid");
+    }
+});
+
 username.addEventListener("input", () => recheckCredentials(username, isUsernameValid));
 password.addEventListener("input", () => recheckCredentials(password, isPasswordValid));
 
@@ -65,19 +105,33 @@ form.addEventListener("submit", async function (e) {
     lastName.classList.remove("invalid");
     username.classList.remove("invalid");
     password.classList.remove("invalid");
+    department.classList.remove("invalid");
+    position.classList.remove("invalid");
     errorMessage.textContent = "";
 
     let hasNameError = false;
+    let hasDepartmentError = false;
+    let hasPositionError = false;
     let hasCredentialsError = false;
 
-    if (!firstName.value.trim()) {
-        firstName.classList.add("invalid"); // Adds the CSS class that highlights the field
+    if (!isNameValid(firstName)) {
+        firstName.classList.add("invalid");
         hasNameError = true;
     }
 
-    if (!lastName.value.trim()) {
-        lastName.classList.add("invalid"); // Adds the CSS class that highlights the field
+    if (!isNameValid(lastName)) {
+        lastName.classList.add("invalid");
         hasNameError = true;
+    }
+
+    if (!isDepartmentValid()) {
+        department.classList.add("invalid");
+        hasDepartmentError = true;
+    }
+
+    if (!isPositionValid()) {
+        position.classList.add("invalid");
+        hasPositionError = true;
     }
 
     if (!isUsernameValid()) {
@@ -95,7 +149,16 @@ form.addEventListener("submit", async function (e) {
         errorMessage.textContent = "Invalid credentials; please try again.";
         return;
     } else if (hasNameError) {
-        errorMessage.textContent = "Invalid name; please try again.";
+        errorMessage.textContent =
+            "Invalid name; first and last names must be between 1 and 100 characters.";
+        return;
+    } else if (hasDepartmentError) {
+        errorMessage.textContent =
+            "Invalid department; department name must be 100 characters or fewer.";
+        return;
+    } else if (hasPositionError) {
+        errorMessage.textContent =
+            "Invalid position; position must be 100 characters or fewer.";
         return;
     }
 
@@ -110,7 +173,7 @@ form.addEventListener("submit", async function (e) {
 
     try {
         const response = await fetch(
-            "http://127.0.0.1:8000/api/users/create-account",
+            `${window.ESSENTIALS_API_BASE}/api/users/create-account`,
             {
                 method: "POST",
                 headers: {
