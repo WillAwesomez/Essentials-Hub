@@ -59,8 +59,8 @@ class UserInvite(BaseModel):
 
 
 class UserCreate(BaseModel):
-    first_name: str
-    last_name: str
+    first_name: str = Field(min_length=1, max_length=100)
+    last_name: str = Field(min_length=1, max_length=100)
     email: str
     password: str
     department_name: str | None
