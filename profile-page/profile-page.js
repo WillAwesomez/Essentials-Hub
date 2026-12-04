@@ -127,11 +127,6 @@ editButton.addEventListener("click", () => {
     cancelButton.disabled = false;
 })
 
-// Username: must end with @umbc.edu
-function isUsernameValid() {
-    return /^[^\s@]+@umbc\.edu$/i.test(username.value.trim());
-}
-
 // Password: 8+ characters, at least one number and one special character
 function isPasswordValid() {
     const p = password.value;
@@ -212,7 +207,6 @@ position.addEventListener("input", () => {
     }
 });
 
-username.addEventListener("input", () => recheckCredentials(username, isUsernameValid));
 password.addEventListener("input", () => recheckCredentials(password, isPasswordValid));
 
 // Enable the save button when the user changes an input
@@ -233,8 +227,11 @@ cancelButton.addEventListener("click", () => {
     password.disabled = true;
     saveButton.disabled = true;
     cancelButton.disabled = true;
+    firstName.classList.remove("invalid");
+    lastName.classList.remove("invalid");
     department.classList.remove("invalid");
     position.classList.remove("invalid");
+    password.classList.remove("invalid");
     errorMessage.textContent = "";
 })
 
