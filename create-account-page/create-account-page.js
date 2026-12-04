@@ -12,6 +12,8 @@ const department = document.getElementById("department");
 const position = document.getElementById("position");
 const errorMessage = document.getElementById("error-message");
 
+const MAX_NAME_LENGTH = 100;
+
 // Username: must end with @umbc.edu
 function isUsernameValid() {
     return /^[^\s@]+@umbc\.edu$/i.test(username.value.trim());
@@ -23,11 +25,20 @@ function isPasswordValid() {
     return p.length >= 8 && /\d/.test(p) && /[^A-Za-z0-9]/.test(p);
 }
 
+function isNameValid(input) {
+    const value = input.value.trim();
+
+    return (
+        value.length > 0
+        && value.length <= MAX_NAME_LENGTH
+    );
+}
+
 // Re-checks the first-name and last-name fields as the user types and clears the error once valid
 function recheckName(input) {
     if (!input.classList.contains("invalid")) return;
 
-    if (input.value.trim()) {
+    if (isNameValid(input)) {
         input.classList.remove("invalid");
     }
 
@@ -70,13 +81,13 @@ form.addEventListener("submit", async function (e) {
     let hasNameError = false;
     let hasCredentialsError = false;
 
-    if (!firstName.value.trim()) {
-        firstName.classList.add("invalid"); // Adds the CSS class that highlights the field
+    if (!isNameValid(firstName)) {
+        firstName.classList.add("invalid");
         hasNameError = true;
     }
 
-    if (!lastName.value.trim()) {
-        lastName.classList.add("invalid"); // Adds the CSS class that highlights the field
+    if (!isNameValid(lastName)) {
+        lastName.classList.add("invalid");
         hasNameError = true;
     }
 
@@ -95,7 +106,8 @@ form.addEventListener("submit", async function (e) {
         errorMessage.textContent = "Invalid credentials; please try again.";
         return;
     } else if (hasNameError) {
-        errorMessage.textContent = "Invalid name; please try again.";
+        errorMessage.textContent =
+            "Invalid name; first and last names must be between 1 and 100 characters.";
         return;
     }
 
