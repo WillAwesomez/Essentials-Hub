@@ -13,6 +13,8 @@ const position = document.getElementById("position");
 const errorMessage = document.getElementById("error-message");
 
 const MAX_NAME_LENGTH = 100;
+const MAX_DEPARTMENT_LENGTH = 100;
+const MAX_POSITION_LENGTH = 100;
 
 // Username: must end with @umbc.edu
 function isUsernameValid() {
@@ -31,6 +33,20 @@ function isNameValid(input) {
     return (
         value.length > 0
         && value.length <= MAX_NAME_LENGTH
+    );
+}
+
+function isDepartmentValid() {
+    return (
+        department.value.trim().length
+        <= MAX_DEPARTMENT_LENGTH
+    );
+}
+
+function isPositionValid() {
+    return (
+        position.value.trim().length
+        <= MAX_POSITION_LENGTH
     );
 }
 
@@ -65,6 +81,19 @@ function recheckCredentials(input, isValid) {
 // Checks the username and password again whenever the user types
 firstName.addEventListener("input", () => recheckName(firstName));
 lastName.addEventListener("input", () => recheckName(lastName));
+
+department.addEventListener("input", () => {
+    if (isDepartmentValid()) {
+        department.classList.remove("invalid");
+    }
+});
+
+position.addEventListener("input", () => {
+    if (isPositionValid()) {
+        position.classList.remove("invalid");
+    }
+});
+
 username.addEventListener("input", () => recheckCredentials(username, isUsernameValid));
 password.addEventListener("input", () => recheckCredentials(password, isPasswordValid));
 
@@ -76,9 +105,13 @@ form.addEventListener("submit", async function (e) {
     lastName.classList.remove("invalid");
     username.classList.remove("invalid");
     password.classList.remove("invalid");
+    department.classList.remove("invalid");
+    position.classList.remove("invalid");
     errorMessage.textContent = "";
 
     let hasNameError = false;
+    let hasDepartmentError = false;
+    let hasPositionError = false;
     let hasCredentialsError = false;
 
     if (!isNameValid(firstName)) {
@@ -89,6 +122,16 @@ form.addEventListener("submit", async function (e) {
     if (!isNameValid(lastName)) {
         lastName.classList.add("invalid");
         hasNameError = true;
+    }
+
+    if (!isDepartmentValid()) {
+        department.classList.add("invalid");
+        hasDepartmentError = true;
+    }
+
+    if (!isPositionValid()) {
+        position.classList.add("invalid");
+        hasPositionError = true;
     }
 
     if (!isUsernameValid()) {
@@ -108,6 +151,14 @@ form.addEventListener("submit", async function (e) {
     } else if (hasNameError) {
         errorMessage.textContent =
             "Invalid name; first and last names must be between 1 and 100 characters.";
+        return;
+    } else if (hasDepartmentError) {
+        errorMessage.textContent =
+            "Invalid department; department name must be 100 characters or fewer.";
+        return;
+    } else if (hasPositionError) {
+        errorMessage.textContent =
+            "Invalid position; position must be 100 characters or fewer.";
         return;
     }
 
