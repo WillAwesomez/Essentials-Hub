@@ -20,6 +20,7 @@ let currentUser = null;
 
 const MAX_NAME_LENGTH = 100;
 const MAX_DEPARTMENT_LENGTH = 100;
+const MAX_POSITION_LENGTH = 100;
 
 // Populates the profile form with the current user's data.
 // This function is shared by initial page loading, Cancel, and Save.
@@ -153,6 +154,13 @@ function isDepartmentValid() {
     );
 }
 
+function isPositionValid() {
+    return (
+        position.value.trim().length
+        <= MAX_POSITION_LENGTH
+    );
+}
+
 // Re-checks the first-name and last-name fields as the user types and clears the error once valid
 function recheckName(input) {
     if (!input.classList.contains("invalid")) return;
@@ -198,6 +206,12 @@ department.addEventListener("input", () => {
     }
 });
 
+position.addEventListener("input", () => {
+    if (isPositionValid()) {
+        position.classList.remove("invalid");
+    }
+});
+
 username.addEventListener("input", () => recheckCredentials(username, isUsernameValid));
 password.addEventListener("input", () => recheckCredentials(password, isPasswordValid));
 
@@ -220,6 +234,7 @@ cancelButton.addEventListener("click", () => {
     saveButton.disabled = true;
     cancelButton.disabled = true;
     department.classList.remove("invalid");
+    position.classList.remove("invalid");
     errorMessage.textContent = "";
 })
 
@@ -236,6 +251,7 @@ form.addEventListener("submit", async function (e) {
 
     let hasNameError = false;
     let hasDepartmentError = false;
+    let hasPositionError = false;
     let hasCredentialsError = false;
 
     if (!isNameValid(firstName)) {
@@ -251,6 +267,11 @@ form.addEventListener("submit", async function (e) {
     if (!isDepartmentValid()) {
         department.classList.add("invalid");
         hasDepartmentError = true;
+    }
+
+    if (!isPositionValid()) {
+        position.classList.add("invalid");
+        hasPositionError = true;
     }
 
     if (password.value && !isPasswordValid()) {
@@ -269,6 +290,10 @@ form.addEventListener("submit", async function (e) {
     } else if (hasDepartmentError) {
         errorMessage.textContent =
             "Invalid department; department name must be 100 characters or fewer.";
+        return;
+    } else if (hasPositionError) {
+        errorMessage.textContent =
+            "Invalid position; position must be 100 characters or fewer.";
         return;
     }
 
