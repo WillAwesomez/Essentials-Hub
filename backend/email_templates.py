@@ -1,5 +1,16 @@
 from email.message import EmailMessage
 import datetime
+import os
+
+
+def frontend_url(path):
+    base_url = os.getenv(
+        "FRONTEND_BASE_URL",
+        "http://localhost:8080"
+    ).rstrip("/")
+
+    return f"{base_url}/{path.lstrip('/')}"
+
 
 def invitation_email(user_email, sender_email):
     msg = EmailMessage()
@@ -10,7 +21,7 @@ def invitation_email(user_email, sender_email):
     text = f"""\
     Hello!\n\n
     You have been invited to the Essentials Hub dashboard!\n\n
-    Please use this link to create your account: http://localhost:8080/create-account-page/create-account-page.html
+    Please use this link to create your account: {frontend_url("create-account-page/create-account-page.html")}
     """
 
     html = f"""\
@@ -19,7 +30,7 @@ def invitation_email(user_email, sender_email):
             <p>Hello!<br><br>
             You have been invited to the Essentials Hub dashboard.<br><br>
             Please use this link to create your account:
-            <a href="http://localhost:8080/create-account-page/create-account-page.html">Create account</a>
+            <a href="{frontend_url("create-account-page/create-account-page.html")}">Create account</a>
             </p>
         </body>
     </html>
@@ -71,7 +82,7 @@ def monthly_reminder_email(contributor_name, contributor_email, sender_email):
     {contributor_name},\n\n
     Please upload your department's data for the month of {last_month.strftime("%B")} \
         before {due_date.strftime("%m/%d")}.\n\n
-    Follow this link: http://localhost:8080/file-upload-page/file-upload-page-contributor.html
+    Follow this link: {frontend_url("file-upload-page/file-upload-page.html")}
     """
     
     html = f"""\
@@ -81,7 +92,7 @@ def monthly_reminder_email(contributor_name, contributor_email, sender_email):
             Please upload your department's data for {last_month.strftime("%B")}
             before {due_date.strftime("%m/%d")}.<br><br>
             Follow this link: 
-            <a href="http://localhost:8080/file-upload-page/file-upload-page-contributor.html">Upload data</a>
+            <a href="{frontend_url("file-upload-page/file-upload-page.html")}">Upload data</a>
             </p>
         </body>
     </html>
@@ -105,7 +116,7 @@ def monthly_notification_email(viewer_name, viewer_email, sender_email):
     text = f"""\
     {viewer_name},\n\n
     There is new data to view on your Essentials Hub dashboard for the month of {last_month.strftime("%B")}.\n\n
-    Please sign into your account here: http://localhost:8080/login-page/login-page.html
+    Please sign into your account here: {frontend_url("login-page/login-page.html")}
     """
     
     html = f"""\
@@ -114,7 +125,7 @@ def monthly_notification_email(viewer_name, viewer_email, sender_email):
             <p>{viewer_name},<br><br>
             There is new data to view on your Essentials Hub dashboard for the month of {last_month.strftime("%B")}.<br><br>
             Please sign into your account here: 
-            <a href="http://localhost:8080/login-page/login-page.html">Sign in</a>
+            <a href="{frontend_url("login-page/login-page.html")}">Sign in</a>
             </p>
         </body>
     </html>
