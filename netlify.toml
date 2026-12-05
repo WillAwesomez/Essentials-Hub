@@ -11,4 +11,4 @@
 [[redirects]]
   from = "/"
   to = "/landing-page/landing-page.html"
-  status = 200
+  status = 302
