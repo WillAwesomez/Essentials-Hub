@@ -4,6 +4,9 @@
 
 USE essentials_hub;
 
+-- Allow the controlled cleanup DELETE in this seed script.
+SET SQL_SAFE_UPDATES = 0;
+
 
 -- =====================================================
 -- REMOVE PREVIOUS SAMPLE ANALYTICS DATA!!!
@@ -817,22 +820,7 @@ JOIN services s
 ORDER BY su.usage_date;
 
 
-UPDATE students
-SET campus_id = 'AB12345'
-WHERE student_id = 1;
+-- campus_id length and uniqueness are already enforced by schema.sql.
 
-UPDATE students
-SET campus_id = 'CD67890'
-WHERE student_id = 2;
-
-UPDATE students
-SET campus_id = 'EF54321'
-WHERE student_id = 3;
-
-
-ALTER TABLE students
-MODIFY campus_id VARCHAR(7) NOT NULL;
-
-ALTER TABLE students
-ADD CONSTRAINT uq_students_campus_id
-UNIQUE (campus_id);
+-- Restore safe-update mode for this session.
+SET SQL_SAFE_UPDATES = 1;
