@@ -103,21 +103,49 @@ if not session_secret:
         "SM_KEY is not configured"
     )
 
+# Local development defaults to the existing localhost frontend.
+# In production, FRONTEND_ORIGINS can be set to one or more
+# comma-separated frontend origins.
+frontend_origins = [
+    origin.strip()
+    for origin in os.getenv(
+        "FRONTEND_ORIGINS",
+        (
+            "http://localhost:8080,"
+            "http://127.0.0.1:8080"
+        )
+    ).split(",")
+    if origin.strip()
+]
+
+# Local HTTP development needs a non-secure cookie. Railway will
+# set SESSION_HTTPS_ONLY=true so the production session cookie is
+# only sent over HTTPS.
+session_https_only = (
+    os.getenv(
+        "SESSION_HTTPS_ONLY",
+        "false"
+    ).strip().lower()
+    in {
+        "1",
+        "true",
+        "yes",
+        "on"
+    }
+)
+
 app = FastAPI(lifespan=lifespan)
 
 app.add_middleware(
     SessionMiddleware,
     secret_key=session_secret,
     same_site="lax",
-    https_only=False
+    https_only=session_https_only
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:8080",
-        "http://127.0.0.1:8080"
-    ],
+    allow_origins=frontend_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
